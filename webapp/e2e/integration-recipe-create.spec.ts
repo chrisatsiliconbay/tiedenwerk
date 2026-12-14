@@ -179,6 +179,22 @@ test.describe("parseRecipeCreate", () => {
 });
 
 test.describe("createRecipe", () => {
+  test("imports a picture before inserting and returns the local URL", async () => {
+    const fake = fakeDb();
+    const image_url = "https://images.example.org/pasta.jpg";
+    const result = parseRecipeCreate({ ...valid(), image_url });
+    if (!result.ok) throw new Error(result.error);
+    const local = "/storage/v1/object/public/recipe-images/" + OURS + "/pasta.webp";
+    const recipe = await createRecipe(OURS, result.value, fake.db, async (family, url) => {
+      expect([family, url]).toEqual([OURS, image_url]);
+      expect(fake.log).toEqual([]);
+      return local;
+    });
+    expect(fake.tables.recipes[0].image_url).toBe(local);
+    expect(recipe.image_url).toBe(local);
+    expect(parseRecipeCreate({ ...valid(), image_url: null }).ok).toBe(false);
+  });
+
   const create = async (body: Record<string, unknown>, fake = fakeDb()) => {
     const parsed = parseRecipeCreate(body);
     if (!parsed.ok) throw new Error(parsed.error);

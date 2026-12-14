@@ -152,6 +152,15 @@ export async function keepRemoteImage(
   }
   if (!data) throw last ?? new KeepImageError("unreachable");
 
+  return storeScaledImage(data, familyId, deps, edge);
+}
+
+export async function storeScaledImage(
+  data: Uint8Array,
+  familyId: string,
+  deps: Pick<KeepImageDeps, "scale" | "stamp" | "store" | "urlFor">,
+  edge: number = KEPT_IMAGE_EDGE,
+): Promise<string> {
   let scaled: Uint8Array;
   try {
     scaled = await deps.scale(data, edge);

@@ -26,6 +26,7 @@
  * defaults, so all of this is tested without a stack.
  */
 
+import { IMAGE_INPUT_HINT, saveRecipeImage, validRecipeImage } from "@/lib/integration-recipe-image";
 import { createAdminClient } from "@/lib/db/server";
 import type { TableUpdate } from "@/types/database";
 import { asJson } from "@/lib/db/json";
@@ -436,6 +437,7 @@ export interface NewIngredient {
 }
 
 export interface NewRecipe {
+  imageUrl?: string;
   title: string;
   description: string | null;
   servings: number;
@@ -544,6 +546,7 @@ function parseTitle(value: unknown): Result<string> {
 export function parseRecipeCreate(body: Record<string, unknown>): Result<NewRecipe> {
   const bad = (error: string): Result<NewRecipe> => ({ ok: false, error });
 
+  if (body.image_url !== undefined && !validRecipeImage(body.image_url)) return bad(IMAGE_INPUT_HINT);
   const title = parseTitle(body.title);
   if (!title.ok) return bad(title.error);
   const description = optionalText(body.description, MAX_RECIPE_DESCRIPTION, "description");
@@ -564,6 +567,7 @@ export function parseRecipeCreate(body: Record<string, unknown>): Result<NewReci
   return {
     ok: true,
     value: {
+      ...(body.image_url !== undefined ? { imageUrl: body.image_url } : {}),
       title: title.value,
       description: description.value,
       servings: servings.value ?? DEFAULT_SERVINGS,
@@ -598,13 +602,14 @@ async function discardRecipe(db: RecipeDb, familyId: string, recipeId: string) {
  * Save a recipe to the family's collection as the recipe page does: the
  * recipe (total time is prep plus cook, as the form computes it; steps
  * numbered from 1), its ingredients in the order given, and its tags through
- * the page's own syncRecipeTags. No picture, no source, not a favourite.
+ * the page's own syncRecipeTags. An optional photo is imported before any row changes.
  *
  * All or nothing: if the ingredients or the tags cannot be stored, the
  * recipe is taken back out and the error thrown. Answers what was stored,
  * with the ids add_meal and add_recipe_to_shopping_list take.
  */
-export async function createRecipe(familyId: string, input: NewRecipe, db: RecipeDb = createAdminClient()): Promise<RecipeDetail> {
+export async function createRecipe(familyId: string, input: NewRecipe, db: RecipeDb = createAdminClient(), importImage = saveRecipeImage): Promise<RecipeDetail> {
+  const image = input.imageUrl ? await importImage(familyId, input.imageUrl) : null;
   const total = input.prepTimeMinutes === null && input.cookTimeMinutes === null
     ? null
     : (input.prepTimeMinutes ?? 0) + (input.cookTimeMinutes ?? 0);
@@ -612,6 +617,7 @@ export async function createRecipe(familyId: string, input: NewRecipe, db: Recip
     .from("recipes")
     .insert({
       family_id: familyId,
+      ...(image ? { image_url: image } : {}),
       title: input.title,
       description: input.description,
       servings: input.servings,
@@ -658,7 +664,7 @@ export async function createRecipe(familyId: string, input: NewRecipe, db: Recip
     difficulty: null,
     tags: input.tags,
     is_favorite: false,
-    image_url: null,
+    image_url: image,
     description: input.description,
     source_url: null,
     ingredients: [...stored]
@@ -683,7 +689,7 @@ export async function createRecipe(familyId: string, input: NewRecipe, db: Recip
 
 /** What a PATCH may send; anything else is refused, so a misspelt field is never silently ignored. */
 export const RECIPE_UPDATE_FIELDS = [
-  "title", "description", "servings", "prep_time_minutes", "cook_time_minutes", "tags", "ingredients", "instructions",
+  "title", "description", "servings", "prep_time_minutes", "cook_time_minutes", "tags", "ingredients", "instructions", "image_url",
 ] as const;
 
 /**
@@ -693,6 +699,7 @@ export const RECIPE_UPDATE_FIELDS = [
  * to clear them.
  */
 export interface RecipePatch {
+  imageUrl?: string | null;
   title?: string;
   description?: string | null;
   servings?: number;
@@ -710,6 +717,10 @@ export function parseRecipeUpdate(body: Record<string, unknown>): Result<RecipeP
   if (unknown) return bad(`\`${unknown}\` cannot be changed here; send ${RECIPE_UPDATE_FIELDS.join(", ")}`);
 
   const patch: RecipePatch = {};
+  if ("image_url" in body) {
+    if (body.image_url !== null && !validRecipeImage(body.image_url)) return bad(IMAGE_INPUT_HINT);
+    patch.imageUrl = body.image_url;
+  }
   if ("title" in body) {
     const title = parseTitle(body.title);
     if (!title.ok) return bad(title.error);
@@ -780,6 +791,7 @@ export async function updateRecipe(
   recipeId: string,
   patch: RecipePatch,
   db: RecipeDb = createAdminClient(),
+  importImage = saveRecipeImage,
 ): Promise<RecipeDetail | null> {
   const old = await loadRecipe(familyId, recipeId, db);
   if (!old) return null;
@@ -787,6 +799,11 @@ export async function updateRecipe(
   const prep = patch.prepTimeMinutes !== undefined ? patch.prepTimeMinutes : old.prep_time_minutes ?? null;
   const cook = patch.cookTimeMinutes !== undefined ? patch.cookTimeMinutes : old.cook_time_minutes ?? null;
   const row: TableUpdate<"recipes"> = {};
+  // Check family ownership before fetching or storing anything. Old or
+  // abandoned files are removed by the reference-aware storage sweep.
+  if (patch.imageUrl !== undefined) {
+    row.image_url = patch.imageUrl === null ? null : await importImage(familyId, patch.imageUrl);
+  }
   if (patch.title !== undefined) row.title = patch.title;
   if (patch.description !== undefined) row.description = patch.description;
   if (patch.servings !== undefined) row.servings = patch.servings;
@@ -873,7 +890,7 @@ export async function updateRecipe(
     difficulty: old.difficulty ?? null,
     tags: patch.tags ?? oldTags,
     is_favorite: old.is_favorite === true,
-    image_url: old.image_url ?? null,
+    image_url: row.image_url !== undefined ? row.image_url : old.image_url ?? null,
     description: patch.description !== undefined ? patch.description : old.description ?? null,
     source_url: old.source_url ?? null,
     ingredients: [...ingredients]

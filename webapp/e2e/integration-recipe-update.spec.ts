@@ -198,11 +198,11 @@ test.describe("parseRecipeUpdate", () => {
 
   test("nothing to change, or a field that cannot be changed, is refused", () => {
     expect(parseRecipeUpdate({}).ok).toBe(false);
-    for (const key of ["image_url", "is_favorite", "source_url", "family_id", "id", "steps"]) {
+    for (const key of ["is_favorite", "source_url", "family_id", "id", "steps"]) {
       const result = parseRecipeUpdate({ title: "x", [key]: "y" });
       expect(result, key).toEqual({ ok: false, error: expect.stringContaining(`\`${key}\` cannot be changed here`) });
     }
-    expect(RECIPE_UPDATE_FIELDS).toEqual(["title", "description", "servings", "prep_time_minutes", "cook_time_minutes", "tags", "ingredients", "instructions"]);
+    expect(RECIPE_UPDATE_FIELDS).toEqual(["title", "description", "servings", "prep_time_minutes", "cook_time_minutes", "tags", "ingredients", "instructions", "image_url"]);
   });
 
   test("bad values are refused, not dropped", () => {
@@ -220,6 +220,30 @@ test.describe("parseRecipeUpdate", () => {
 });
 
 test.describe("updateRecipe", () => {
+  test("set, replace and remove just the photo, preserving ingredient IDs", async () => {
+    const fake = fakeDb();
+    const input = parsed({ image_url: "https://images.example.org/soup.png" });
+    for (const image of ["one.webp", "two.webp"]) {
+      const result = await updateRecipe(OURS, RECIPE, input, fake.db, async () => image);
+      expect(result?.image_url).toBe(image);
+      expect(fake.tables.recipes[0].image_url).toBe(image);
+      expect(result?.ingredients.map(i => i.id)).toEqual(["ing-1", "ing-2"]);
+    }
+    const result = await updateRecipe(OURS, RECIPE, parsed({ image_url: null }), fake.db);
+    expect(result?.image_url).toBeNull();
+    expect(fake.tables.recipes[0].image_url).toBeNull();
+  });
+
+  test("ownership precedes import, and a bad photo cannot change even the title", async () => {
+    const fake = fakeDb();
+    const before = JSON.stringify(fake.tables);
+    const input = parsed({ image_url: "https://images.example.org/soup.png", title: "New" });
+    const fail = async (): Promise<string> => { throw new Error("not a photo"); };
+    for (const id of [FOREIGN, BINNED]) expect(await updateRecipe(OURS, id, input, fake.db, fail)).toBeNull();
+    await expect(updateRecipe(OURS, RECIPE, input, fake.db, fail)).rejects.toThrow("not a photo");
+    expect(JSON.stringify(fake.tables)).toBe(before);
+  });
+
   test("another family's recipe and a binned one are not found, and nothing is written", async () => {
     for (const id of [FOREIGN, BINNED, "66666666-6666-4666-8666-666666666666"]) {
       const fake = fakeDb();

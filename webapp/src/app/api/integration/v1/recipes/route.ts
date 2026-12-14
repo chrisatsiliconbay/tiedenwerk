@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withIntegrationAuth } from "@/lib/integration-route";
+import { recipeImageError } from "@/lib/integration-recipe-image";
 import { logApiError } from "@/lib/api-error";
 import { publicOrigin } from "@/lib/oauth/origin";
 import { absoluteStorageUrl } from "@/lib/db/public-url";
@@ -55,7 +56,7 @@ export async function GET(request: NextRequest) {
  * recipe" does (lib/integration-recipes.ts): `title`, optional `description`,
  * `servings` (default 4), `prep_time_minutes`, `cook_time_minutes`, `tags`,
  * `ingredients` (each `name`, optional `quantity`, `unit`, `group`, `notes`)
- * and `instructions` as ordered steps. No picture. `meals:write`: saving a
+ * and `instructions` as ordered steps. Optional image_url. `meals:write`: saving a
  * recipe is planning food, the same risk as adding a meal, and a new scope
  * would make every assistant connect again. A create, so an Idempotency-Key
  * is required: a retried "save that recipe" must not save it twice.
@@ -93,13 +94,16 @@ export async function POST(request: NextRequest) {
 
     try {
       const recipe = await createRecipe(context.familyId, parsed.value);
-      const response = { recipe };
+      const origin = publicOrigin(request.headers, request.nextUrl.origin);
+      const response = { recipe: { ...recipe, image_url: absoluteStorageUrl(recipe.image_url, origin) } };
       await storeResult({
         familyId: context.familyId, key: key.key, service: "recipes.create",
         requestHash: hash, status: 201, response,
       });
       return NextResponse.json(response, { status: 201 });
     } catch (err) {
+      const imageError = recipeImageError(err);
+      if (imageError) return imageError;
       await logApiError("integration/recipes/create", err);
       return NextResponse.json({ error: "Could not save the recipe", code: "internal_error" }, { status: 500 });
     }

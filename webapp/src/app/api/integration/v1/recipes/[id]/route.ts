@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withIntegrationAuth } from "@/lib/integration-route";
+import { recipeImageError } from "@/lib/integration-recipe-image";
 import { logApiError } from "@/lib/api-error";
 import { publicOrigin } from "@/lib/oauth/origin";
 import { absoluteStorageUrl } from "@/lib/db/public-url";
@@ -48,7 +49,7 @@ export async function GET(
  *
  * Change a saved recipe (lib/integration-recipes.ts): `title`,
  * `description`, `servings`, `prep_time_minutes`, `cook_time_minutes`,
- * `tags`, `ingredients` and `instructions`, checked as on create. Only the
+ * `image_url`, `tags`, `ingredients` and `instructions`, checked as on create. Only the
  * fields sent change; `ingredients`, `instructions` and `tags` replace the
  * whole list. All or nothing. `meals:write`, the scope that saves recipes.
  *
@@ -110,6 +111,8 @@ export async function PATCH(
       });
       return NextResponse.json(response);
     } catch (err) {
+      const imageError = recipeImageError(err);
+      if (imageError) return imageError;
       await logApiError("integration/recipes/update", err);
       return NextResponse.json({ error: "Could not change the recipe", code: "internal_error" }, { status: 500 });
     }

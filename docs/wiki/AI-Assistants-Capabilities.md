@@ -211,8 +211,8 @@ see the list and use the + button on the item that's already there.
 | `remove_meal` | Remove a meal plan entry | `meals:write` | Changes. Goes to the recycle bin; `restore_meal` brings it back |
 | `search_recipes` | Find the family's own saved recipes by title or tag; with neither, favourites first | `family:read` | Reads. At most 50 results. Never searches the web |
 | `get_recipe` | One recipe: servings, times, tags, ingredients and the steps | `family:read` | Reads |
-| `create_recipe` | Save a recipe to your collection: title, a short description, servings, prep and cook time, tags, ingredients (quantity, unit, name, group, notes) and the steps in order. No picture | `meals:write` | Adds. The assistant looks for a saved recipe first and asks before saving a second one with the same name |
-| `update_recipe` | Change a saved recipe: its title, description, servings, times, tags, ingredients or steps | `meals:write` | Changes. Only what you asked for; a new ingredient list or new steps replace the old ones whole, and the assistant says in one line what will change first. All or nothing. The previous version is not kept |
+| `create_recipe` | Save a recipe to your collection: title, a short description, servings, prep and cook time, tags, ingredients (quantity, unit, name, group, notes) and the steps in order, plus an optional dish photo | `meals:write` | Adds. The assistant looks for a saved recipe first and asks before saving a second one with the same name |
+| `update_recipe` | Change a saved recipe: its title, description, servings, times, tags, ingredients, steps or photo | `meals:write` | Changes. Only what you asked for; a new ingredient list or new steps replace the old ones whole, and the assistant says in one line what will change first. All or nothing. The previous version is not kept |
 | `add_recipe_to_shopping_list` | Put a recipe's ingredients on the shopping list, all of them or only the ones picked, scaled to the servings asked for (up to 50) | `shopping:write` | Adds, outside Tiedenwerk when Bring! sync is on, and Tiedenwerk can't take them back off the Bring! list. Each ingredient keeps its quantity. One that's already on the list and not ticked off is [merged into that item](#adding-something-thats-already-on-the-list) rather than added again |
 
 > "Put the ingredients for the lasagne recipe on the shopping list." ·
@@ -249,6 +249,12 @@ recipe, and the assistant reads it itself and saves the recipe as written there.
 A quantity the source doesn't give stays empty rather than guessed, and the
 description says where it came from ("From: …"). It copies only the recipe, not
 the page around it.
+
+**Recipe photos.** Try “Use this photo for the lasagne” or “Remove the photo
+from the lasagne recipe.” The assistant can add or replace a photo using a
+direct public HTTPS image link (up to 20 MiB) or an inline image (up to 5 MiB)
+if your client supports it. Tiedenwerk saves a WebP copy of the JPEG, PNG or
+WebP you supply. If the import fails, your existing recipe and photo stay intact.
 
 **Changing a saved recipe.** The assistant changes only what you asked for and
 leaves the rest as it was. When it is about to replace the ingredient list or
