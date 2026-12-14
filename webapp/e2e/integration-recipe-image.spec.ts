@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { recipeImageError, saveRecipeImage, validRecipeImage } from "../src/lib/integration-recipe-image";
-import { KeepImageError } from "../src/lib/recipe-image-keep";
+import { keepRemoteImage, KeepImageError } from "../src/lib/recipe-image-keep";
 
 const family = "11111111-1111-4111-8111-111111111111";
 
@@ -21,7 +21,7 @@ test("decode actual uploads into local WebP files, ignoring metadata and refusin
   const old = process.env.FILES_DIR;
   process.env.FILES_DIR = root;
   try {
-    for (const format of ["png", "jpeg", "webp"] as const) {
+    for (const format of ["png", "jpeg", "webp", "avif"] as const) {
       const bytes = await sharp({ create: { width: 2000, height: 1000, channels: 3, background: "#2b6" } })
         .withMetadata().toFormat(format).toBuffer();
       const url = await saveRecipeImage(family, `data:image/${format};base64,${bytes.toString("base64")}`);
@@ -38,4 +38,34 @@ test("decode actual uploads into local WebP files, ignoring metadata and refusin
     if (old === undefined) delete process.env.FILES_DIR;
     else process.env.FILES_DIR = old;
   }
+});
+
+test("remote image failures identify the cause without leaking private details", async () => {
+  for (const [fetchRemote, message] of [
+    ...[403, 404, 429].map(status => [async () => new Response(null, { status }), "HTTP " + status] as const),
+    [async () => { throw new DOMException("secret", "TimeoutError"); }, "timed out"],
+    [async () => { throw new Error("secret"); }, "could not be reached"],
+    [async () => new Response("secret", { headers: { "content-type": "text/html" } }), "direct image link"],
+    [async () => new Response(null, { headers: { "content-length": "30000000" } }), "20 MiB"],
+  ] as const) {
+    const err = await keepRemoteImage("https://example.org/a?secret", family, {
+      fetchRemote, isBlocked: () => false, scale: async data => data,
+      stamp: () => "unused", store: async () => {}, urlFor: key => key,
+    }).catch(error => error);
+    const response = recipeImageError(err);
+    expect(response?.status).toBe(400);
+    const body = await response!.json();
+    expect(body.error).toContain(message);
+    expect(body.error).not.toContain("secret");
+  }
+});
+
+test("a real JPEG mislabeled as text still goes through the decoder", async () => {
+  const bytes = await sharp({ create: { width: 4, height: 4, channels: 3, background: "blue" } }).jpeg().toBuffer();
+  const result = await keepRemoteImage("https://example.org/a", family, {
+    fetchRemote: async () => new Response(new Uint8Array(bytes), { headers: { "content-type": "text/plain" } }),
+    isBlocked: () => false, scale: data => sharp(data).webp().toBuffer(),
+    stamp: () => "test", store: async () => {}, urlFor: key => key,
+  });
+  expect(result).toBe(family + "/test.webp");
 });

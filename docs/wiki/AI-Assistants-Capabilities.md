@@ -253,7 +253,7 @@ the page around it.
 **Recipe photos.** Try “Use this photo for the lasagne” or “Remove the photo
 from the lasagne recipe.” The assistant can add or replace a photo using a
 direct public HTTPS image link (up to 20 MiB) or an inline image (up to 5 MiB)
-if your client supports it. Tiedenwerk saves a WebP copy of the JPEG, PNG or
+if your client supports it. Tiedenwerk saves a WebP copy of the JPEG, PNG, AVIF or
 WebP you supply. If the import fails, your existing recipe and photo stay intact.
 
 **Changing a saved recipe.** The assistant changes only what you asked for and

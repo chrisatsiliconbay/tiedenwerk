@@ -10,8 +10,8 @@ import { validateExternalUrl } from "@/lib/validate-external-url";
 
 const MAX_UPLOAD = 5 * 1024 * 1024;
 export const MAX_IMAGE_INPUT = 4 * Math.ceil(MAX_UPLOAD / 3) + 23;
-const inline = /^data:image\/(jpeg|png|webp);base64,/;
-export const IMAGE_INPUT_HINT = "Use a public HTTPS image URL or a base64 JPEG, PNG or WebP data URL (up to 5 MiB inline).";
+const inline = /^data:image\/(jpeg|png|webp|avif);base64,/;
+export const IMAGE_INPUT_HINT = "Use a public HTTPS image URL or a base64 JPEG, PNG, AVIF or WebP data URL (up to 5 MiB inline).";
 
 export function validRecipeImage(input: unknown): input is string {
   if (typeof input !== "string" || input.length > MAX_IMAGE_INPUT) return false;
@@ -42,13 +42,14 @@ export async function saveRecipeImage(familyId: string, input: string): Promise<
   const deps: KeepImageDeps = {
     ...storage,
     fetchRemote: (url, signal) => safeFetch(url, {
-      signal, headers: { "User-Agent": KEEP_IMAGE_USER_AGENT, Accept: "image/jpeg, image/png, image/webp" },
+      signal, headers: { "User-Agent": KEEP_IMAGE_USER_AGENT, Accept: "image/jpeg, image/png, image/webp, image/avif" },
     }),
     isBlocked: (err) => err instanceof BlockedAddressError,
     scale: async (bytes, edge) => {
       const image = sharp(bytes, { limitInputPixels: 80_000_000 });
-      const { format } = await image.metadata();
-      if (!["jpeg", "png", "webp"].includes(format) || (prefix && prefix[1] !== format)) {
+      const meta = await image.metadata();
+      const format = meta.format === "heif" && meta.compression === "av1" ? "avif" : meta.format;
+      if (!["jpeg", "png", "webp", "avif"].includes(format) || (prefix && prefix[1] !== format)) {
         throw new Error("Unsupported recipe picture");
       }
       return image.rotate().resize(edge, edge, { fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
@@ -66,5 +67,18 @@ export function recipeImageError(err: unknown): NextResponse | undefined {
   if (err.reason === "storage") {
     return NextResponse.json({ error: "Recipe image storage unavailable", code: "internal_error" }, { status: 503 });
   }
-  return NextResponse.json({ error: "Cannot import image_url. " + IMAGE_INPUT_HINT, code: "invalid_request" }, { status: 400 });
+  // Never echo raw network errors, signed URLs or decoder details.
+  const reason = {
+    blocked: "The image address or redirect is blocked. Use a public HTTPS image or upload the photo inline.",
+    unreachable: err.timedOut
+      ? "The image download timed out after 20 seconds. Try a smaller image or upload it inline."
+      : err.httpStatus
+        ? `The image host returned HTTP ${err.httpStatus}. Use a working direct image link or upload the photo inline.`
+        : "The image host could not be reached. Check the link or upload the photo inline.",
+    not_an_image: "The link did not return an image. Use a direct image link instead of a webpage.",
+    too_large: "The remote image exceeds 20 MiB. Use a smaller image.",
+    undecodable: "The image is damaged, exceeds 80 megapixels or has an unsupported format. " + IMAGE_INPUT_HINT,
+  }[err.reason];
+  console.warn("[integration-recipes] image import failed", err.reason, err.httpStatus ?? (err.timedOut ? "timeout" : ""));
+  return NextResponse.json({ error: "image_url: " + reason, code: "invalid_request" }, { status: 400 });
 }

@@ -1030,7 +1030,7 @@ paths:
                 image_url:
                   type: string
                   description: |
-                    Supply a JPEG, PNG or WebP via a direct public HTTPS URL (4096 characters,
+                    Supply a JPEG, PNG, AVIF or WebP via a direct public HTTPS URL (4096 characters,
                     20 MiB maximum) or a base64 data URL (5 MiB decoded). Tiedenwerk saves
                     a WebP copy for the family. A failed import leaves recipes unchanged.
                 description: { type: string, maxLength: 2000 }
@@ -1151,7 +1151,7 @@ paths:
                 image_url:
                   type: [string, "null"]
                   description: |
-                    Supply a JPEG, PNG or WebP via a direct public HTTPS URL (4096 characters,
+                    Supply a JPEG, PNG, AVIF or WebP via a direct public HTTPS URL (4096 characters,
                     20 MiB maximum) or a base64 data URL (5 MiB decoded). Tiedenwerk saves
                     a WebP copy for the family. A failed import leaves recipes unchanged.
                     Omit to keep the current photo or send null to remove it.
