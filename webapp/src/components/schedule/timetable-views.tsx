@@ -90,7 +90,7 @@ export function FocusDay({
       aria-labelledby="focus-day-title"
       data-focus-day={date}
       data-focus-kind={kind}
-      className={cn("grid gap-4", wall ? "grid-cols-[3fr_2fr] gap-6" : "md:grid-cols-[3fr_2fr]")}
+      className={cn("grid gap-4", wall ? "grid-cols-[3fr_2fr] gap-6" : "md:grid-cols-[3fr_2fr] lg:col-start-2 lg:row-start-1 lg:grid-cols-1")}
     >
       {/* The day's lessons */}
       <Card className="overflow-hidden">
@@ -173,7 +173,7 @@ export function FocusDay({
       </Card>
 
       {/* What goes in the bag for that day */}
-      <Card className="overflow-hidden self-start">
+      <Card className={cn("overflow-hidden self-start", !wall && "lg:order-first")}>
         <div className="flex items-center justify-between gap-3 border-b border-border/50 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">
             <Backpack className={cn("shrink-0 text-primary", wall ? "size-7" : "size-5")} strokeWidth={1.75} aria-hidden="true" />

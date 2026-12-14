@@ -141,6 +141,7 @@
       "cameraNotReady": "The camera isn’t ready yet. Wait a moment and try again."
     },
     "cameraViewer": {
+      "retryAll": "Retry failed streams",
       "errorConnectionLost": "Connection lost",
       "errorWebRTC": "WebRTC error",
       "errorVideoLoad": "Video could not be loaded",
@@ -532,6 +533,7 @@
     "description": "Live WebRTC streams from your security cameras via go2rtc."
   },
   "notes": {
+    "otherNotes": "Other notes",
     "title": "Notes",
     "newButton": "New note",
     "subtitleCount": "{count, plural, one {# note} other {# notes}}",
@@ -640,6 +642,8 @@
     "weekNext": "Next week"
   },
   "birthdays": {
+    "monthOverview": "Month overview",
+    "nextBirthday": "Next birthday",
     "title": "Birthdays",
     "subtitleUpcoming": "{count} in the next 30 days",
     "newButton": "New birthday",
@@ -760,6 +764,9 @@
     "ownEntryRemoved": "Your own entry for {name} removed"
   },
   "todos": {
+    "byPerson": "By person",
+    "byDate": "By date",
+    "unassigned": "Unassigned",
     "fieldIcon": "Task icon",
     "fieldPoints": "Points on completion",
     "fieldPointsHint": "For tasks assigned to children. Set to 0 to disable points.",
@@ -876,7 +883,7 @@
   "meals": {
     "title": "Meals",
     "fabAria": "Add meal",
-    "shoppingButton": "Shop",
+    "shoppingButton": "Shopping list",
     "recipesButton": "Recipes",
     "prevWeekAria": "Previous week",
     "nextWeekAria": "Next week",
@@ -4527,6 +4534,8 @@
     "searchPast": "Past",
     "searchMore": "{count, plural, one {Show # more} other {Show # more}}",
     "dayList": {
+      "overlap": "Overlap {time}",
+      "free": "Free {time}",
       "until": "until {time}",
       "loading": "Loading events…",
       "loadFailed": "This day's events couldn't be loaded.",
@@ -6060,6 +6069,7 @@
     "toastClearPartial": "Some items could not be removed"
   },
   "stonks": {
+    "watchlistTitle": "Watchlist",
     "title": "Stonks",
     "emptyState": "Your watchlist is empty. Add a symbol to get started.",
     "addFirst": "Add your first ticker",
@@ -6877,6 +6887,8 @@
     }
   },
   "media": {
+    "offlinePlayers": "No players are reachable.",
+    "checkConnection": "Check connection",
     "title": "Media",
     "navLabel": "Media",
     "settingsTitle": "Media players",

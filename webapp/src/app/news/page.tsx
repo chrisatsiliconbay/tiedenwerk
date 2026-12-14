@@ -66,13 +66,13 @@ export default function NewsPage() {
         />
 
         {/* Toolbar */}
-        <div className="flex flex-wrap gap-2 items-center mb-6">
+        <div className="my-4 flex flex-wrap items-center gap-2">
           <Input
             type="search"
             placeholder={t("searchPlaceholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 min-w-[200px]"
+            className="min-w-0 flex-1"
           />
           <Button
             variant="outline"
@@ -183,54 +183,35 @@ function NewsCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
     >
-      <button
-        onClick={onOpen}
-        className="block w-full text-left"
-        type="button"
-      >
-        <Card className="p-4 hover:bg-muted/30 transition-colors">
-          <div className="flex gap-4">
-            {item.image && (
-               
-              <img
-                src={item.image}
-                alt=""
-                className="size-24 shrink-0 rounded-md object-cover bg-muted"
-                loading="lazy"
-              />
-            )}
-            <div className="flex-1 min-w-0 space-y-1">
-              <div className="flex items-center gap-2 text-2xs text-muted-foreground">
-                <Badge variant="outline" className="text-3xs py-0 px-1.5">
-                  {item.sourceName}
-                </Badge>
-                {relativeDate && <span>· {relativeDate}</span>}
-              </div>
-              <h2 className="font-medium leading-tight line-clamp-2">{item.title}</h2>
-              {item.description && (
-                <p className="text-xs text-muted-foreground line-clamp-2">
-                  {item.description}
-                </p>
-              )}
-              <div className="pt-2 flex items-center gap-3">
-                <span className="inline-flex items-center gap-1 text-xs text-month-primary">
-                  {t("readArticle")}
-                </span>
-                <a
-                  href={item.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="inline-flex size-11 -my-3.5 shrink-0 items-center justify-center rounded-md text-xs text-muted-foreground hover:text-foreground"
-                  aria-label={t("openOriginal")}
-                >
-                  <ExternalLink className="size-3" />
-                </a>
-              </div>
-            </div>
-          </div>
-        </Card>
-      </button>
+      <Card className="flex items-center gap-1 p-2 transition-colors hover:bg-muted/30">
+        <button
+          type="button"
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 text-left"
+          aria-label={t("readArticle") + " · " + item.title}
+          onClick={onOpen}
+        >
+          {item.image && (
+            <img src={item.image} alt="" className="size-14 shrink-0 rounded-lg bg-muted object-cover sm:size-16" loading="lazy" />
+          )}
+          <span className="min-w-0 space-y-1">
+            <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <Badge variant="outline">{item.sourceName}</Badge>
+              {relativeDate}
+            </span>
+            <span className="block font-semibold leading-snug [overflow-wrap:anywhere]">{item.title}</span>
+            {item.description && <span className="hidden text-sm text-muted-foreground sm:line-clamp-1">{item.description}</span>}
+          </span>
+        </button>
+        <a
+          href={item.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent"
+          aria-label={t("openOriginal") + " · " + item.title}
+        >
+          <ExternalLink className="size-4" />
+        </a>
+      </Card>
     </motion.article>
   );
 }

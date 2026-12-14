@@ -61,6 +61,7 @@ import { WhatsNewDialog } from "@/components/whats-new-dialog";
 import { SettingsSearch } from "@/components/settings/settings-search";
 import { LegacyImageNotice } from "@/components/settings/legacy-image-notice";
 import { SETTINGS_ENTRIES, isEntryVisible, type SettingsCategory } from "@/lib/settings-search/registry";
+import { PageHeader } from "@/components/page-header";
 import { SettingsCategories, useOpenSettingsCategory, type SettingsCategoryItem } from "@/components/settings/settings-categories";
 import { useInstanceSetup } from "@/hooks/use-instance-setup";
 import { useEnabledPlugins, isPluginEnabled } from "@/hooks/use-enabled-plugins";
@@ -960,22 +961,16 @@ export default function SettingsPage() {
         above the bottom bar without scrolling. */}
     <main
       id="main-content"
-      className="min-h-page p-4 md:p-8 md:pt-16 [@media(min-width:768px)_and_(max-height:960px)]:pt-8 [@media(min-width:768px)_and_(max-height:960px)]:pb-2 relative safe-area-inset"
+      className="min-h-page p-4 md:p-8 [@media(min-width:768px)_and_(max-height:960px)]:pt-8 [@media(min-width:768px)_and_(max-height:960px)]:pb-2 relative safe-area-inset"
     >
-      <div className="relative z-10 max-w-2xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-6 [@media(max-height:960px)]:mb-4">
-          <div className="p-2.5 rounded-xl bg-primary/10">
-            <Settings className="size-6 text-primary" strokeWidth={1.75} />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-2xl font-display font-light">{t("title")}</h1>
-            <p className="text-sm text-muted-foreground truncate">
-              {family?.name || t("subtitleNoFamily")}
-              {device?.name ? ` · ${device.name}` : ""}
-            </p>
-          </div>
-        </div>
+      <div className="relative z-10 max-w-3xl mx-auto">
+        <PageHeader
+          icon={Settings}
+          title={t("title")}
+          backHref="/"
+          className="mb-5"
+          subtitle={[family?.name || t("subtitleNoFamily"), device?.name].filter(Boolean).join(" · ")}
+        />
 
         {/* Everything that needs someone, above the categories and never
             inside one, so closing a category can't hide it. */}

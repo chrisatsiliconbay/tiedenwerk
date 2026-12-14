@@ -308,7 +308,7 @@ export default function RecipesPage() {
           {shown.length === 0 ? (
             empty
           ) : viewMode === "grid" ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {shown.map((recipe) => (
                 <RecipeCard
                   key={recipe.id}
@@ -380,12 +380,12 @@ function RecipeCard({
   return (
     <Link href={`/recipes/${recipe.id}`} className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <Card className="h-full overflow-hidden transition-shadow group-hover:ring-2 group-hover:ring-primary/40">
-        <div className="relative aspect-[16/10] bg-muted">
+        <div className="relative">
           {recipe.image_url ? (
-            <img src={recipe.image_url} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+            <img src={recipe.image_url} alt="" loading="lazy" decoding="async" className="aspect-[16/9] w-full bg-muted object-cover" />
           ) : (
-            <div className="flex size-full items-center justify-center bg-gradient-to-br from-muted to-muted/50">
-              <ChefHat className="size-14 text-muted-foreground/25" aria-hidden="true" />
+            <div className="flex items-center px-4 pt-4">
+              <ChefHat className="size-6 text-month-primary" aria-hidden="true" />
             </div>
           )}
           <FavoriteButton recipe={recipe} onToggle={onToggleFavorite} className="absolute right-2 top-2 border border-border bg-card text-foreground" />

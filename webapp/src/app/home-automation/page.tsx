@@ -301,6 +301,7 @@ export default function HausautomationPage() {
 
   const header = (
     <PageHeader
+      backHref="/"
       icon={Home}
       title={t("title")}
       subtitle={t("subtitleRooms")}
@@ -355,10 +356,10 @@ export default function HausautomationPage() {
     return (
       <main
         id="main-content"
-        className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset"
+        className="min-h-page p-4 md:p-8 relative safe-area-inset"
       >
         <div className="page-gradient" />
-        <div className="relative z-10 max-w-6xl xl:max-w-none mx-auto flex flex-col gap-6">
+        <div className="relative z-10 max-w-7xl mx-auto flex flex-col gap-6">
           {header}
           {tabs}
           <HaDashboardFrame dashboard={activeDashboard} baseUrl={embedBaseUrl(settings)} />
@@ -370,10 +371,10 @@ export default function HausautomationPage() {
   return (
     <main
       id="main-content"
-      className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset"
+      className="min-h-page p-4 md:p-8 relative safe-area-inset"
     >
       <div className="page-gradient" />
-      <div className="relative z-10 max-w-6xl xl:max-w-none mx-auto flex flex-col gap-6">
+      <div className="relative z-10 max-w-7xl mx-auto flex flex-col gap-6">
         {header}
         {tabs}
 
@@ -670,13 +671,13 @@ export default function HausautomationPage() {
 
 /**
  * The rooms, as cards. One column below `lg`; from `lg` as many columns of at
- * least 26rem as fit — two on the kitchen's 1080×1920 portrait panel, three or
- * four on a 1920×1080 landscape one (the page drops its `max-w-6xl` from `xl`).
+ * least 25rem as fit. The centered content area fits three columns on a
+ * wide screen and two on the 1080px portrait panel.
  * `items-start`: a room with two devices is not stretched to its neighbour's
  * height, and its heading stays at the top of its column.
  */
 const ROOM_GRID =
-  "flex flex-col gap-8 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(26rem,1fr))] lg:items-start lg:gap-x-6 lg:gap-y-8";
+  "flex flex-col gap-8 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(25rem,1fr))] lg:items-start lg:gap-x-6 lg:gap-y-8";
 
 /** A room heading plus its tiles. `room` null is the "No room" group. */
 function RoomGroup({
@@ -700,7 +701,7 @@ function RoomGroup({
       data-room-card
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col gap-3"
+      className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/60 p-4"
     >
       {/*
         Name, chips, "All off" on one line where they fit. Where they do not
@@ -734,7 +735,7 @@ function RoomGroup({
           and their names came out as "F." and "C.". `items-start`: a
           sensor's tile is as tall as a sensor, not as the thermostat beside it.
         */
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] items-start gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] items-start gap-3">
           {children}
         </div>
       )}

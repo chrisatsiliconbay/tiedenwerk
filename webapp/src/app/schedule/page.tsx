@@ -238,7 +238,7 @@ export default function SchedulePage() {
   const shell = (body: React.ReactNode, header: Partial<React.ComponentProps<typeof PageHeader>> = {}) => (
     <main id="main-content" className="min-h-page relative overflow-hidden">
       <div className="page-gradient" />
-      <div className={`relative z-10 mx-auto max-w-6xl p-4 md:p-8 safe-area-inset ${wall ? "max-w-none" : ""}`}>
+      <div className={`relative z-10 mx-auto max-w-7xl p-4 md:p-8 safe-area-inset ${wall ? "max-w-none" : ""}`}>
         <PageHeader icon={GraduationCap} title={t("title")} backHref="/" className="mb-6" {...header} />
         {body}
       </div>
@@ -363,38 +363,40 @@ export default function SchedulePage() {
             />
           )}
 
-          {focusDate && (
-            <FocusDay
-              wall={wall}
-              title={focusTitle}
-              date={focusDate}
-              kind={focus}
-              rows={rows}
-              lessons={focusLessons}
-              currentPeriod={focus === "today" ? currentPeriod : null}
-              now={now}
-              style={style}
-              formatTime={formatWallClock}
-              packHeading={packHeading}
-              pack={pack}
-              packed={packedKeys}
-              onTogglePacked={togglePacked}
-            />
-          )}
+          <div className={focusDate && !wall ? "grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]" : "grid gap-5"}>
+            {focusDate && (
+              <FocusDay
+                wall={wall}
+                title={focusTitle}
+                date={focusDate}
+                kind={focus}
+                rows={rows}
+                lessons={focusLessons}
+                currentPeriod={focus === "today" ? currentPeriod : null}
+                now={now}
+                style={style}
+                formatTime={formatWallClock}
+                packHeading={packHeading}
+                pack={pack}
+                packed={packedKeys}
+                onTogglePacked={togglePacked}
+              />
+            )}
 
-          <section aria-labelledby="week-title" className="flex flex-col gap-3">
-            <h2 id="week-title" className={TYPE.section}>
-              {isWeekday ? t("weekThis") : t("weekNext")}
-            </h2>
-            <WeekView
-              days={weekDays}
-              rows={rows}
-              todayIndex={currentDayIndex}
-              currentPeriod={currentPeriod}
-              style={style}
-              formatTime={formatWallClock}
-            />
-          </section>
+            <section aria-labelledby="week-title" className={`flex min-w-0 flex-col gap-3 ${wall ? "" : "lg:col-start-1 lg:row-start-1"}`}>
+              <h2 id="week-title" className={TYPE.section}>
+                {isWeekday ? t("weekThis") : t("weekNext")}
+              </h2>
+              <WeekView
+                days={weekDays}
+                rows={rows}
+                todayIndex={currentDayIndex}
+                currentPeriod={currentPeriod}
+                style={style}
+                formatTime={formatWallClock}
+              />
+            </section>
+          </div>
         </>
       )}
     </div>,

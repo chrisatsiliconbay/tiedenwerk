@@ -18,19 +18,19 @@ export default function CamerasPage() {
   const tCommon = useTranslations("common");
 
   return (
-    <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
+    <main id="main-content" className="min-h-page p-4 md:p-8 relative safe-area-inset">
       <div className="page-gradient" />
       <div className="relative z-10 max-w-7xl mx-auto flex flex-col gap-6">
-        <PageHeader
+        <PageHeader backHref="/"
           icon={Video}
           title={t("title")}
           actions={
-            <Link href="/settings/cameras">
-              <Button variant="outline" size="sm">
+            <Button asChild variant="outline" size="sm">
+              <Link href="/settings/cameras">
                 <Settings className="size-4 mr-2" />
                 {tCommon("settings")}
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           }
         />
         <DriverCard />

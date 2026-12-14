@@ -196,6 +196,39 @@ test("a day whose events failed to load says so, not that it has none", async ({
   expect(hits, "the events stub was used").toBeGreaterThan(0);
 });
 
+test("day timeline separates overlapping appointments and adds in the free hour", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  const calendar = psql(`SELECT calendar_id FROM events WHERE id = '${googleEventId}'`);
+  psql(`INSERT INTO events (calendar_id, title, location, start_at, end_at, all_day) VALUES
+    ('${calendar}', 'Dentist appointment', 'Dr. Becker', '2026-12-14 14:00+01', '2026-12-14 15:30+01', false),
+    ('${calendar}', 'Soccer practice', 'School field', '2026-12-14 14:30+01', '2026-12-14 16:00+01', false),
+    ('${calendar}', 'Piano lesson', 'Mrs. Lin', '2026-12-14 17:00+01', '2026-12-14 18:30+01', false)`);
+  await establishSession(page, joinCode, `${DEVICE}-${testInfo.project.name}`);
+  await page.goto("/calendar?date=2026-12-14", { waitUntil: "domcontentloaded" });
+  const phone = (page.viewportSize()?.width ?? 0) < 640;
+  if (phone) {
+    const day = page.getByRole("button", { name: /^Monday,? (?:14 December|December 14)/ });
+    await day.dispatchEvent("click", undefined, { timeout: 60000 });
+  }
+  const timeline = page.locator(phone ? "[data-day-sheet] [data-day-timeline]" : "[data-day-timeline]");
+  await expect(timeline).toContainText("Overlap 14:30–15:30", { timeout: 60000 });
+  const dentist = timeline.getByRole("button", { name: /Dentist appointment/ });
+  const soccer = timeline.getByRole("button", { name: /Soccer practice/ });
+  await expect(dentist).toContainText("Dr. Becker");
+  await expect(soccer).toContainText("School field");
+  const a = (await dentist.boundingBox())!;
+  const b = (await soccer.boundingBox())!;
+  expect(a.x + a.width).toBeLessThanOrEqual(b.x);
+  expect(b.y).toBeGreaterThan(a.y);
+  expect(b.y).toBeLessThan(a.y + a.height);
+  expect(await timeline.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await timeline.getByRole("button", { name: /Free 16:00–17:00/ }).click();
+  const add = page.locator("[data-add-sheet]");
+  await expect(add.locator("#add-start-date")).toHaveAttribute("aria-label", /Monday,? (?:14 December|December 14)/);
+  await expect(add.locator("#add-start-time")).toHaveValue("16:00");
+  await expect(add.locator("#add-end-time")).toHaveValue("17:00");
+});
+
 test("a 12-hour household can edit and save a timed event", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   psql(`UPDATE settings SET value = '{"palette":"tiedenwerk","use24Hour":false,"showSeconds":false,"themeOverride":null}' WHERE family_id = '${familyId}' AND key = 'theme'`);

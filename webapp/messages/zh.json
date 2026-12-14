@@ -141,6 +141,7 @@
       "cameraNotReady": "相机还没准备好，请稍等再试。"
     },
     "cameraViewer": {
+      "retryAll": "重试失败的视频流",
       "errorConnectionLost": "连接丢失",
       "errorWebRTC": "WebRTC 错误",
       "errorVideoLoad": "视频无法加载",
@@ -532,6 +533,7 @@
     "description": "通过 go2rtc 提供的安防摄像头 WebRTC 直播流。"
   },
   "notes": {
+    "otherNotes": "其他便签",
     "title": "笔记",
     "newButton": "新建笔记",
     "subtitleCount": "{count, plural, one {# 条笔记} other {# 条笔记}}",
@@ -640,6 +642,8 @@
     "weekNext": "下周"
   },
   "birthdays": {
+    "monthOverview": "每月概览",
+    "nextBirthday": "下一个生日",
     "title": "生日",
     "subtitleUpcoming": "未来 30 天有 {count} 个",
     "newButton": "新建生日",
@@ -760,6 +764,9 @@
     "ownEntryRemoved": "已移除 {name} 的自有条目"
   },
   "todos": {
+    "byPerson": "按成员",
+    "byDate": "按日期",
+    "unassigned": "未分配",
     "fieldIcon": "任务图标",
     "fieldPoints": "完成积分",
     "fieldPointsHint": "适用于指派给孩子的任务。设为 0 可禁用积分。",
@@ -876,7 +883,7 @@
   "meals": {
     "title": "餐食",
     "fabAria": "添加餐食",
-    "shoppingButton": "采购",
+    "shoppingButton": "购物清单",
     "recipesButton": "食谱",
     "prevWeekAria": "上一周",
     "nextWeekAria": "下一周",
@@ -4527,6 +4534,8 @@
     "searchPast": "已过去",
     "searchMore": "{count, plural, other {再显示 # 条}}",
     "dayList": {
+      "overlap": "时间重叠 {time}",
+      "free": "空闲 {time}",
       "until": "至 {time}",
       "loading": "正在加载日程…",
       "loadFailed": "无法加载这一天的日程。",
@@ -6060,6 +6069,7 @@
     "toastClearPartial": "有些物品无法移除"
   },
   "stonks": {
+    "watchlistTitle": "关注列表",
     "title": "Stonks",
     "emptyState": "你的自选列表为空。添加一个代码来开始。",
     "addFirst": "添加你的第一个代码",
@@ -6877,6 +6887,8 @@
     }
   },
   "media": {
+    "offlinePlayers": "所有播放器均不可用。",
+    "checkConnection": "检查连接",
     "title": "媒体",
     "navLabel": "媒体",
     "settingsTitle": "媒体播放器",

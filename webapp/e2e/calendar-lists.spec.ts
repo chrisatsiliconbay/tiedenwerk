@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { dayTimeline } from "../src/lib/calendar-timeline";
 import { dayListEntries } from "../src/lib/calendar-day-list";
 import { searchEventRows } from "../src/lib/calendar-search";
 import { isReadOnlyCalendar, takesNewEvents } from "../src/lib/calendar-write-mode";
@@ -109,5 +110,46 @@ test.describe("which calendars take events", () => {
       expect(isReadOnlyCalendar(c)).toBe(false);
       expect(takesNewEvents(c)).toBe(true);
     }
+  });
+});
+
+test.describe("selected day timeline", () => {
+  const day = at(2026, 12, 14);
+  const clock = (hour: number, minute = 0) => at(2026, 12, 14, hour, minute);
+
+  test("a birthday stays above the grid and a nested overlap is counted once", () => {
+    const birthday = ev("Birthday", day, clock(24), true);
+    const result = dayTimeline([
+      birthday,
+      ev("Dentist", clock(14), clock(15, 30)),
+      ev("Practice", clock(14, 30), clock(16)),
+      ev("Call", clock(15), clock(15, 15)),
+      ev("Piano", clock(17), clock(18, 30)),
+    ], day);
+    expect(result.allDay).toEqual([birthday]);
+    expect(result.overlaps).toEqual([{ from: 870, to: 930 }]);
+    expect(result.gaps).toEqual([{ from: 960, to: 1020 }]);
+    expect(result.placements.at(-1)?.width).toBe(1);
+  });
+
+  test("short adjacent appointments occupy separate rows at full width", () => {
+    const result = dayTimeline([
+      ev("A", clock(8), clock(8, 5)), ev("B", clock(8, 5), clock(8, 10)),
+    ], day);
+    expect(result.placements.map(p => p.width)).toEqual([1, 1]);
+    expect(result.overlaps).toEqual([]);
+    expect(result.gaps).toEqual([]);
+  });
+
+  test("midnight is exclusive and clipping preserves the original event for editing", () => {
+    const trip = ev("Trip", clock(23), clock(26));
+    const first = dayTimeline([trip], day).placements[0].event;
+    expect(first.original).toBe(trip);
+    expect([first.from, first.to]).toEqual([1380, 1440]);
+    const second = dayTimeline([trip], clock(24)).placements[0].event;
+    expect([second.from, second.to]).toEqual([0, 120]);
+    const late = ev("Ends at midnight", clock(22), clock(24));
+    expect(dayTimeline([late], day).placements[0].event.to).toBe(1440);
+    expect(dayTimeline([late], clock(24)).placements).toEqual([]);
   });
 });

@@ -3,8 +3,8 @@
 import { TYPE } from "@/components/type-scale";
 import { type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { differenceInMinutes, isBefore, isWithinInterval } from "date-fns";
-import { Cake, CalendarDays, Loader2, MapPin, Trash2 } from "lucide-react";
+import { addDays, differenceInMinutes, isBefore, isWithinInterval } from "date-fns";
+import { Cake, CalendarDays, ChevronLeft, ChevronRight, Loader2, MapPin, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useTimeFormat } from "@/hooks/use-time-format";
@@ -14,17 +14,8 @@ import { personText } from "@/lib/person-color";
 import { birthdayKeyOfEvent } from "@/lib/birthday-list";
 import { dayListEntries, type DayListWhen } from "@/lib/calendar-day-list";
 import type { CalendarEvent } from "@/lib/calendar-event";
+import { dayTimeline, type Interval } from "@/lib/calendar-timeline";
 
-/*
-  One list for a day: when, what, who, where. It replaces the 180px mini
-  timeline and the separate "Details" list beside it, where 18px blocks for a
-  15-hour day cut titles to nothing, and a long title pushed half the panel
-  out of view. Here a title wraps, a place wraps, and the list is as tall as
-  the day it shows: the page scrolls, not a box inside it.
-
-  Two looks: the page's, and the wall's, which has roomier rows. The type is
-  the same in both (TYPE: the wall uses every screen's sizes, owner 2026-12-10).
-*/
 const LOOK = {
   default: {
     list: "gap-2",
@@ -184,6 +175,7 @@ interface DayPanelProps extends Omit<DayEventListProps, "size"> {
   onSelectDate: (date: Date) => void;
   /** Without its own date heading: the sheet that holds it has one. */
   hideHeading?: boolean;
+  onAddSlot?: (start: Date, end: Date) => void;
 }
 
 /** The selected day beside or under the grid, and in the phone's day sheet. */
@@ -200,25 +192,45 @@ export function DayPanel({
   upcoming,
   onSelectDate,
   hideHeading = false,
+  onAddSlot,
 }: DayPanelProps) {
   const t = useTranslations("calendar");
   const intlLocale = useIntlLocale();
   const { formatTime } = useTimeFormat();
   const count = state === "ready" ? dayListEntries(events, day).length : 0;
 
+  const daySteps = (
+    <div className="flex shrink-0 gap-1">
+      {[-1, 1].map(step => {
+        const target = addDays(day, step);
+        const Icon = step < 0 ? ChevronLeft : ChevronRight;
+        return (
+          <Button
+            key={step}
+            variant="outline"
+            size="icon"
+            className="size-9"
+            aria-label={formatDay(target, intlLocale, "dayMonthYear")}
+            onClick={() => onSelectDate(target)}
+          >
+            <Icon className="size-4" />
+          </Button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <section aria-label={formatDay(day, intlLocale, "longWeekdayDayMonthLong")} data-day-panel>
-      {!hideHeading && (
-        <div className="mb-3 flex items-start justify-between gap-2">
+      {hideHeading ? (
+        <div className="mb-2 flex justify-end">{daySteps}</div>
+      ) : (
+        <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className={TYPE.section}>{formatDay(day, intlLocale, "longWeekdayDayMonthLong")}</h2>
           <div className="flex shrink-0 items-center gap-1.5">
             {/* By the date, not by whether a day was tapped: tapping today kept it today. */}
-            {isToday && <Badge variant="secondary">{t("todayBadge")}</Badge>}
-            {count > 0 && (
-              <Badge variant="outline" className="tabular-nums">
-                {count}
-              </Badge>
-            )}
+            {isToday && <Badge variant="secondary" className="text-xs">{t("todayBadge")}</Badge>}
+            {daySteps}
           </div>
         </div>
       )}
@@ -237,7 +249,7 @@ export function DayPanel({
           </Button>
         </div>
       ) : count > 0 ? (
-        <DayEventList day={day} events={events} people={people} now={now} onOpenEvent={onOpenEvent} />
+        <DayTimeline onAddSlot={onAddSlot} day={day} events={events} people={people} now={now} onOpenEvent={onOpenEvent} />
       ) : (
         <>
           <div className="flex flex-col items-center justify-center py-6 text-muted-foreground">
@@ -273,5 +285,123 @@ export function DayPanel({
         </>
       )}
     </section>
+  );
+}
+
+function DayTimeline({
+  day, events, people, now, onOpenEvent, onAddSlot,
+}: DayEventListProps & Pick<DayPanelProps, "onAddSlot">) {
+  const { formatTime, use24Hour } = useTimeFormat();
+  const t = useTranslations("calendar");
+  const { allDay, placements, hours, lines, gaps, overlaps } = dayTimeline(events, day);
+  const at = (minute: number) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minute);
+  const range = ({ from, to }: Interval) => `${formatTime(at(from))}–${formatTime(at(to))}`;
+  const line = (minute: number) => lines.indexOf(minute) + 1;
+  const span = ({ from, to }: Interval) => `${line(from)} / ${line(to)}`;
+  // Each boundary gets a grid line. Tracks grow for short events and wrapped titles
+  // so adjacent cards never cover each other, even with larger text settings.
+  const tracks = lines.slice(1).map((end, i) => `minmax(${end - lines[i]}px, auto)`).join(" ");
+  const columns = Math.max(1, ...placements.map(p => Math.round(1 / p.width)));
+
+  return (
+    <>
+      {allDay.some(e => birthdayKeyOfEvent(e.id)) && (
+        <div className="mb-2 flex flex-wrap gap-1.5">
+          {allDay.filter(e => birthdayKeyOfEvent(e.id)).map(event => (
+            <button
+              key={event.id}
+              type="button"
+              data-event-row={event.id}
+              className="flex min-h-9 min-w-0 items-center gap-1.5 rounded-lg bg-secondary px-2 text-left text-sm"
+              onClick={() => onOpenEvent(event)}
+            >
+              <Cake aria-hidden="true" className="size-4 shrink-0" />
+              <span className="[overflow-wrap:anywhere]">{event.title}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {allDay.length > 0 && (
+        <DayEventList day={day} events={allDay.filter(e => !birthdayKeyOfEvent(e.id))} people={people} now={now} onOpenEvent={onOpenEvent} />
+      )}
+      {placements.length > 0 && (
+        <div data-day-timeline>
+          <div className="my-3 flex flex-wrap justify-between gap-2 text-xs font-medium tabular-nums">
+            {overlaps.map(o => (
+              <span key={o.from} className="rounded-md bg-amber-500/15 px-2 py-1 text-foreground">
+                {t("dayList.overlap", { time: range(o) })}
+              </span>
+            ))}
+            {gaps.length > 0 && (
+              <span className="py-1 text-primary">{t("dayList.free", { time: range(gaps[0]) })}</span>
+            )}
+          </div>
+          <div className="overflow-x-auto pt-2">
+            <div
+              className="grid grid-cols-[minmax(0,1fr)]"
+              style={{
+                gridTemplateRows: tracks,
+                marginLeft: use24Hour ? "2.75rem" : "4.5rem",
+                minWidth: columns > 2 ? `${columns * 8}rem` : undefined,
+              }}
+            >
+              {hours.map(h => (
+                <div key={h} aria-hidden="true" className="relative col-start-1 border-t border-border/70" style={{ gridRow: line(h) }}>
+                  <span className="absolute right-full top-0 -translate-y-1/2 whitespace-nowrap pr-2 text-xs tabular-nums text-muted-foreground">
+                    {formatTime(at(h))}
+                  </span>
+                </div>
+              ))}
+              {placements.map(({ event: slot, left, width }) => {
+                const event = slot.original;
+                const person = people?.find(p => p.id === event.person_id);
+                const ongoing = event.start <= now && now < event.end;
+                const minutes = differenceInMinutes(event.start, now);
+                return (
+                  <button
+                    key={event.id}
+                    type="button"
+                    data-event-row={event.id}
+                    className="relative col-start-1 my-0.5 flex min-h-11 min-w-0 flex-col items-start justify-center rounded-xl border-l-4 px-2 py-1.5 text-left [overflow-wrap:anywhere] hover:brightness-110 focus-visible:outline-ring"
+                    style={{
+                      gridRow: span(slot),
+                      marginLeft: `${left * 100}%`,
+                      width: `calc(${width * 100}% - 3px)`,
+                      borderColor: event.color,
+                      backgroundColor: `color-mix(in srgb, ${event.color} 14%, hsl(var(--card)))`,
+                    }}
+                    onClick={() => onOpenEvent(event)}
+                  >
+                    <span className="text-xs font-medium tabular-nums" style={{ color: personText(event.color) }}>
+                      {range(slot)}
+                    </span>
+                    <span className="text-sm font-semibold leading-tight">{event.title}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {[person?.name, event.location].filter(Boolean).join(" · ")}
+                    </span>
+                    {ongoing && <span className="text-xs text-primary">{t("nowBadge")}</span>}
+                    {!ongoing && minutes > 0 && minutes <= 60 && (
+                      <span className="text-xs text-primary">{t("inMinutes", { minutes })}</span>
+                    )}
+                  </button>
+                );
+              })}
+              {gaps.filter(g => g.to - g.from >= 15).map(gap => (
+                <button
+                  key={gap.from}
+                  type="button"
+                  disabled={!onAddSlot}
+                  className="relative col-start-1 my-1 min-h-11 rounded-lg border border-dashed border-primary/30 text-xs text-primary enabled:hover:bg-primary/10"
+                  style={{ gridRow: span(gap) }}
+                  onClick={() => onAddSlot?.(at(gap.from), at(Math.min(gap.to, gap.from + 60)))}
+                >
+                  {onAddSlot && "＋ "}{t("dayList.free", { time: range(gap) })}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

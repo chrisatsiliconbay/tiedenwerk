@@ -35,7 +35,7 @@ export default function VehiclesPage() {
   if (vehicles.length === 0) {
     return (
       <main id="main-content" className="p-4 md:p-8 max-w-2xl mx-auto">
-        <PageHeader title={t("title")} icon={Car} />
+        <PageHeader backHref="/" title={t("title")} icon={Car} />
         {/* A failed fetch also lands here with an empty list — offering
             "add your first vehicle" would be the wrong thing to do. */}
         {error ? (
@@ -54,10 +54,11 @@ export default function VehiclesPage() {
   const active = vehicles.find((v) => v.id === activeId) ?? vehicles[0];
 
   return (
-    <main id="main-content" className="p-4 md:p-8 max-w-6xl mx-auto space-y-6">
-      <PageHeader
+    <main id="main-content" className="min-h-page p-4 md:p-8 max-w-7xl mx-auto space-y-6 safe-area-inset">
+      <PageHeader backHref="/"
         title={t("title")}
         icon={Car}
+        subtitle={active.nickname}
         actions={
           <Button asChild variant="outline" size="sm" className="min-h-11">
             <Link href="/settings/vehicles">{t("manage")}</Link>

@@ -180,7 +180,7 @@ export function todoSections<T extends DueTask>(
     }
     const due = todoDueKey(todo, now, todayKey, timeZone);
     if (due !== null && due < todayKey) s.overdue.push(todo);
-    else if (isRecurringTaskDue(todo, now, timeZone)) s.recurring.push(todo);
+    else if ((!due || due === todayKey) && isRecurringTaskDue(todo, now, timeZone)) s.recurring.push(todo);
     else if (due === todayKey) s.today.push(todo);
     else s.upcoming.push(todo);
   }

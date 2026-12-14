@@ -149,8 +149,23 @@ export function EnergyPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Landscape: the flow and the figures side by side, the charts below.
-          The figures move into that column; they are not repeated (KB-37). */}
+      <SegmentedControl data-testid="energy-period" value={period} onValueChange={(v) => setPeriod(v as TimePeriod)} className="h-auto w-full sm:w-auto sm:self-start" aria-label={t("periodAria")}>
+        {PERIODS.map((p) => (
+          <SegmentedControlItem key={p} value={p} className="min-h-11 flex-1 px-4">
+            {p === "today" ? t("tabToday") : p === "week" ? t("tabWeek") : p === "month" ? t("tabMonth") : t("tabYear")}
+          </SegmentedControlItem>
+        ))}
+      </SegmentedControl>
+      <EnergyCharts
+        config={config}
+        period={period}
+        periodLabel={periodLabel}
+        enabled={enabled}
+        powerEntityIds={powerEntityIds}
+        batterySoc={live.socPct}
+        dayStart={dayStart}
+      />
+
       <div data-testid="energy-top" className="grid gap-6 xl:grid-cols-2 xl:items-start">
         <Card data-testid="energy-flow-card">
           <CardContent className="flex flex-col gap-4 p-4 sm:p-6">
@@ -171,13 +186,6 @@ export function EnergyPage() {
         </Card>
 
         <section data-testid="energy-figures" className="flex flex-col gap-4">
-          <SegmentedControl value={period} onValueChange={(v) => setPeriod(v as TimePeriod)} className="h-auto w-full sm:w-auto sm:self-start" aria-label={t("periodAria")}>
-            {PERIODS.map((p) => (
-              <SegmentedControlItem key={p} value={p} className="min-h-11 flex-1 px-4">
-                {p === "today" ? t("tabToday") : p === "week" ? t("tabWeek") : p === "month" ? t("tabMonth") : t("tabYear")}
-              </SegmentedControlItem>
-            ))}
-          </SegmentedControl>
           {statsFailed ? (
             <ErrorState className="py-6" message={t("statsLoadFailed")} onRetry={retryStats} />
           ) : statsLoading ? (
@@ -190,16 +198,6 @@ export function EnergyPage() {
           )}
         </section>
       </div>
-
-      <EnergyCharts
-        config={config}
-        period={period}
-        periodLabel={periodLabel}
-        enabled={enabled}
-        powerEntityIds={powerEntityIds}
-        batterySoc={live.socPct}
-        dayStart={dayStart}
-      />
 
       {/* Not when the totals failed: the error above says so. */}
       {!statsFailed && !statsLoading && <BatteryInsights ctx={ctx} />}

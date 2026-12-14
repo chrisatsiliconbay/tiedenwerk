@@ -163,7 +163,7 @@ export function SettingsCategories({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-base font-semibold leading-snug">{t(`names.${c.id}`)}</span>
-                  <span className="block truncate text-xs text-muted-foreground" data-testid="settings-category-summary">
+                  <span className="block line-clamp-2 text-sm text-muted-foreground" data-testid="settings-category-summary">
                     {c.summary}
                   </span>
                 </span>

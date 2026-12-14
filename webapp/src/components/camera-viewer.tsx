@@ -33,6 +33,7 @@ import { pressable } from "@/lib/pressable";
 
 interface CameraViewerProps {
   camera: CameraConfig;
+  reportFailure?: (id: string, failed: boolean) => void;
   showControls?: boolean;
   autoPlay?: boolean;
   className?: string;
@@ -86,6 +87,7 @@ function LivePill({ label }: { label: string }) {
 
 export function CameraViewer({
   camera,
+  reportFailure,
   showControls = true,
   autoPlay = true,
   className = "",
@@ -98,6 +100,9 @@ export function CameraViewer({
   const { family } = useFamilyStore();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    reportFailure?.(camera.id, !!error);
+  }, [reportFailure, camera.id, error]);
   const [fullscreenOpen, setFullscreenOpen] = useState(fullscreenOnly || defaultFullscreen);
   // The tile can mount before the page has read which camera to open: it
   // opens full screen in the render that is told to.
@@ -509,11 +514,16 @@ export function CameraViewer({
 
     if (error) {
       return (
-        <div className={`${containerClass} bg-black/90 flex flex-col items-center justify-center gap-2`}>
-          <VideoOff className="size-8 text-white/40" />
-          <span className="text-sm font-medium text-white/80">{name}</span>
-          <span className="text-xs text-white/50 text-center px-4">{error}</span>
-          <Button variant="outline" size="sm" className="mt-1" onClick={retryStream}>
+        <div className={`flex flex-wrap items-center gap-3 bg-card p-4 text-foreground ${isFullscreen ? "size-full justify-center" : ""}`}>
+          <VideoOff className="size-6 shrink-0 text-muted-foreground" />
+          <div className="min-w-0 flex-1">
+            <p className="break-words font-medium">{name}</p>
+            <p className="text-sm text-muted-foreground">{error}</p>
+          </div>
+          <Button variant="outline" size="sm" className="min-h-11" onClick={(event) => {
+            event.stopPropagation();
+            retryStream();
+          }}>
             <RefreshCw className="size-4 mr-2" />
             {t("retry")}
           </Button>
@@ -813,6 +823,24 @@ interface CameraGridProps {
 
 export function CameraGrid({ cameras, columns = 2, openCameraId = null }: CameraGridProps) {
   const t = useTranslations("components.cameraViewer");
+  const [failed, setFailed] = useState<Set<string>>(new Set());
+  const [attempts, setAttempts] = useState<Record<string, number>>({});
+  const reportFailure = useCallback((id: string, value: boolean) => {
+    setFailed(previous => {
+      if (previous.has(id) === value) return previous;
+      const next = new Set(previous);
+      if (value) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
+  const retryFailed = () => {
+    setAttempts(previous => {
+      const next = { ...previous };
+      for (const id of failed) next[id] = (previous[id] ?? 0) + 1;
+      return next;
+    });
+  };
   const gridCols = {
     1: "grid-cols-1",
     2: "grid-cols-1 md:grid-cols-2",
@@ -833,10 +861,23 @@ export function CameraGrid({ cameras, columns = 2, openCameraId = null }: Camera
   }
 
   return (
-    <div className={`grid ${gridCols[columns]} gap-4`}>
-      {cameras.map((camera) => (
-        <CameraViewer key={camera.id} camera={camera} defaultFullscreen={camera.id === openCameraId} />
-      ))}
+    <div className="space-y-3">
+      {cameras.filter(c => failed.has(c.id)).length > 1 && (
+        <Button variant="outline" className="min-h-11 gap-2" onClick={retryFailed}>
+          <RefreshCw className="size-4" aria-hidden="true" />
+          {t("retryAll")}
+        </Button>
+      )}
+      <div className={`grid items-start ${gridCols[columns]} gap-4`}>
+        {cameras.map((camera) => (
+          <CameraViewer
+            key={camera.id + ":" + (attempts[camera.id] ?? 0)}
+            camera={camera}
+            reportFailure={reportFailure}
+            defaultFullscreen={!attempts[camera.id] && camera.id === openCameraId}
+          />
+        ))}
+      </div>
     </div>
   );
 }

@@ -140,6 +140,7 @@ export default function TodosPage() {
 
         <div className="relative z-10 p-4 pb-24 sm:pb-8 md:p-8 max-w-6xl mx-auto safe-area-inset overflow-x-hidden">
           <PageHeader
+            icon={ListPlus}
             title={t("title")}
             // One line, the sections' own numbers. Nothing while loading:
             // there is nothing to count yet, and "0" would be a claim.

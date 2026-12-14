@@ -62,7 +62,7 @@ export default function MealPlannerPage() {
   // menu holds until the screen changes class.
   const narrow = useMediaQuery("(max-width: 767px)");
   const [picked, setPicked] = useState<{ narrow: boolean; mode: "grid" | "list" } | null>(null);
-  const viewMode: "grid" | "list" = picked && picked.narrow === narrow ? picked.mode : narrow ? "list" : "grid";
+  const viewMode: "grid" | "list" = picked && picked.narrow === narrow ? picked.mode : "list";
 
   const { weekStart, weekDates, goToPrevWeek, goToNextWeek, goToCurrentWeek, goToDay, weekRangeDisplay, isCurrentWeek, today } =
     useMealWeek(intlLocale);

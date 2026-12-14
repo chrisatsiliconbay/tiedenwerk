@@ -125,7 +125,7 @@ export function SettingsSearch({
           }}
           placeholder={t("settingsSearch.placeholder")}
           aria-label={t("settingsSearch.placeholder")}
-          className="h-11 pl-9 pr-10 [&::-webkit-search-cancel-button]:hidden"
+          className="h-12 rounded-xl border-primary/40 bg-card pl-9 pr-10 [&::-webkit-search-cancel-button]:hidden"
           data-testid="settings-search-input"
           autoComplete="off"
           enterKeyHint="go"

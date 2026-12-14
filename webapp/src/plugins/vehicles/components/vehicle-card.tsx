@@ -1,5 +1,6 @@
 "use client";
 
+import { TYPE } from "@/components/type-scale";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
@@ -135,7 +136,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
       <div className="flex flex-col gap-6" data-testid="vehicle-loading" aria-busy="true">
         <Card>
           <div className="flex flex-col gap-6 p-6">
-            <Skeleton className="mx-auto h-[170px] w-full max-w-[400px] rounded-xl" />
+            <Skeleton className="mx-auto h-36 w-full max-w-lg sm:h-52 rounded-xl" />
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-2 w-full rounded-full" />
           </div>
@@ -223,8 +224,8 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
             </Button>
           </div>
 
-          <div className="mb-6 flex justify-center">
-            <VehiclePicture vehicle={vehicle} className="h-[170px] w-full max-w-[400px]" />
+          <div className="mb-4 flex justify-center">
+            <VehiclePicture vehicle={vehicle} className="h-36 w-full max-w-lg sm:h-52" />
           </div>
 
           <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
@@ -272,7 +273,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
       </Card>
 
       <section aria-label={t("statusHeading")}>
-        <h2 className="sr-only">{t("statusHeading")}</h2>
+        <h2 className={`mb-3 ${TYPE.section}`}>{t("statusHeading")}</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="vehicle-tiles">
           {STATUS_TILES.map(([key, label]) => {
             const id = config[key];

@@ -76,7 +76,7 @@ export function PlayerCard({
   return (
     <div
       className={`flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 transition-opacity ${
-        isUnavailable ? "opacity-50" : ""
+        isUnavailable ? "border-dashed" : ""
       }`}
     >
       <div className="flex items-center gap-3">

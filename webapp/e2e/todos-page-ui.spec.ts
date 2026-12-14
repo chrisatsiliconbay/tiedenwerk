@@ -78,6 +78,8 @@ test("the header line is the sections' own numbers, and rows have no delete butt
           (${q(familyId)}, ${q(`${prefix} today`)}, CURRENT_DATE);
         INSERT INTO todos (family_id, title, completed) VALUES (${q(familyId)}, ${q(`${prefix} done`)}, true);`);
   await openTodos(page);
+  await expect(page.getByTestId("todos-by-person")).toHaveAttribute("data-state", "on");
+  await page.getByTestId("todos-by-date").click();
   await expect(row(page, `${prefix} today`)).toBeVisible({ timeout: 30_000 });
   const summary = await page.getByTestId("todo-summary").textContent();
   const [today, overdue, done] = (summary ?? "").match(/\d+/g)!.map(Number);
@@ -108,6 +110,8 @@ test("a chore ticked today keeps its place with a green check, and a second tap 
         SELECT family_id, id, 'completed', CURRENT_DATE - 1, last_completed FROM todos WHERE title = ${q(`${prefix} chore`)};`);
   const before = psql(`SELECT to_char(last_completed AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI') FROM todos WHERE title = ${q(`${prefix} chore`)}`);
   await openTodos(page);
+  await expect(page.getByTestId("todos-by-person")).toHaveAttribute("data-state", "on");
+  await page.getByTestId("todos-by-date").click();
   const chore = row(page, `${prefix} chore`);
   const section = page.getByTestId("todo-section-recurring");
   await expect(section.locator("[data-testid=todo-row]", { hasText: `${prefix} chore` })).toBeVisible({ timeout: 30_000 });
@@ -136,6 +140,8 @@ test("a chore ticked today stays exactly where it was, among several in its sect
         (${q(familyId)}, ${q(`${prefix} late 1`)}, 'weekly', 'medium', now() - interval '10 days', CURRENT_DATE - 10),
         (${q(familyId)}, ${q(`${prefix} late 2`)}, 'weekly', 'medium', now() - interval '9 days', CURRENT_DATE - 9);`);
   await openTodos(page);
+  await expect(page.getByTestId("todos-by-person")).toHaveAttribute("data-state", "on");
+  await page.getByTestId("todos-by-date").click();
   const order = (section: string) =>
     page.getByTestId(`todo-section-${section}`).locator("[data-testid=todo-row]", { hasText: prefix })
       .evaluateAll((rows) => rows.map((r) => `${r.querySelector("p span.line-clamp-2")?.textContent?.replace(/^.* /, "")}${r.hasAttribute("data-done") ? "✓" : ""}`));
