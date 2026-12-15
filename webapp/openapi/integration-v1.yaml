@@ -1005,8 +1005,8 @@ paths:
         What the recipe page's "new recipe" writes: the recipe (total time
         is prep plus cook; steps numbered from 1 in the order sent), its
         ingredients in the order sent, and its tags, an existing tag of the
-        family being reused whatever its case. No picture, no source, not a
-        favourite. Every field is checked and a wrong one refused (400);
+        family being reused whatever its case. New recipes have no source and
+        start outside favourites. Every field is checked and a wrong one refused (400);
         nothing is written then. All or nothing: if the ingredients or tags
         cannot be stored, the recipe is taken back out. The answer is the
         recipe as `GET /recipes/{id}` gives it, with each ingredient's `id`
@@ -1027,6 +1027,12 @@ paths:
               required: [title, ingredients, instructions]
               properties:
                 title: { type: string, minLength: 1, maxLength: 200, description: Trimmed first. }
+                image_url:
+                  type: string
+                  description: |
+                    Supply a JPEG, PNG, AVIF or WebP via a direct public HTTPS URL (4096 characters,
+                    20 MiB maximum) or a base64 data URL (5 MiB decoded). Tiedenwerk saves
+                    a WebP copy for the family. A failed import leaves recipes unchanged.
                 description: { type: string, maxLength: 2000 }
                 servings: { type: integer, minimum: 1, maximum: 50, default: 4 }
                 prep_time_minutes: { type: integer, minimum: 0, maximum: 1440 }
@@ -1068,6 +1074,7 @@ paths:
         "409": { description: Idempotency key reused with different arguments. }
         "429": { $ref: "#/components/responses/RateLimited" }
         "500": { description: The recipe could not be saved. }
+        "503": { description: Recipe image storage unavailable. }
 
   /recipes/{id}:
     get:
@@ -1102,7 +1109,7 @@ paths:
       description: |
         What the recipe page's edit writes, with the create's checks. Only
         the fields sent change; a field this route does not change (the
-        picture, the favourite, the source) is refused with `400`, so a
+        favourite flag or the source) is refused with `400`, so a
         misspelt one is never silently ignored. `ingredients` and
         `instructions` replace the whole list, in the order sent; `tags`
         makes the tags exactly the list sent (`[]` removes them all);
@@ -1141,6 +1148,13 @@ paths:
               additionalProperties: false
               properties:
                 title: { type: string, minLength: 1, maxLength: 200, description: Trimmed first. }
+                image_url:
+                  type: [string, "null"]
+                  description: |
+                    Supply a JPEG, PNG, AVIF or WebP via a direct public HTTPS URL (4096 characters,
+                    20 MiB maximum) or a base64 data URL (5 MiB decoded). Tiedenwerk saves
+                    a WebP copy for the family. A failed import leaves recipes unchanged.
+                    Omit to keep the current photo or send null to remove it.
                 description: { type: [string, "null"], maxLength: 2000 }
                 servings: { type: integer, minimum: 1, maximum: 50 }
                 prep_time_minutes: { type: [integer, "null"], minimum: 0, maximum: 1440 }
@@ -1185,6 +1199,7 @@ paths:
         "409": { description: Idempotency key reused with different arguments. }
         "429": { $ref: "#/components/responses/RateLimited" }
         "500": { description: The recipe could not be changed; nothing was. }
+        "503": { description: Recipe image storage unavailable. }
 
   /recipes/{id}/shopping:
     post:

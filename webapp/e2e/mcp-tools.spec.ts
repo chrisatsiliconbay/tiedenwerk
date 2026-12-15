@@ -1891,10 +1891,28 @@ test.describe("create_recipe", () => {
   };
   const describe = (name: string) => (registeredTools(buildServer(["meals:write"]).server)[name] as unknown as { description: string }).description;
 
+  test("recipe images reach the integration API, including an explicit removal", async () => {
+    const { server, calls } = buildServer(["meals:write"], () => ({ recipe: {} }));
+    const recipe_id = "4f1c2b8e-9a3d-4e2f-8b7a-1c2d3e4f5a6b";
+    const image_url = "https://images.example.org/pasta.jpg";
+    const tools = registeredTools(server);
+    for (const [name, args] of [
+      ["create_recipe", { ...RECIPE, image_url }],
+      ["update_recipe", { recipe_id, image_url }],
+      ["update_recipe", { recipe_id, image_url: null }],
+    ] as const) {
+      const schema = (tools[name] as unknown as { inputSchema: { parse: (v: unknown) => unknown } }).inputSchema;
+      expect(schema.parse(args)).toEqual(args);
+      expect(() => schema.parse({ ...args, image_url: "file:///photo" })).toThrow();
+      await tool(server, name).handler(args);
+    }
+    expect(calls.map(c => c.body)).toEqual([{ ...RECIPE, image_url }, { image_url }, { image_url: null }]);
+  });
+
   test("POSTs the recipe to /recipes as given, and is a create", async () => {
     const { server, calls } = buildServer(["meals:write"], () => ({ recipe: { id: "r1", ingredients: [] } }));
     const t = tool(server, "create_recipe");
-    expect(t.annotations).toEqual({ title: "Save recipe", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false });
+    expect(t.annotations).toEqual({ title: "Save recipe", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true });
     const result = await t.handler(RECIPE);
     expect(result.isError).toBeUndefined();
     expect(calls).toEqual([{ path: "/recipes", body: RECIPE }]);
@@ -1971,7 +1989,7 @@ test.describe("update_recipe", () => {
   test("PATCHes /recipes/{id} with only the fields given, with an Idempotency-Key, and is an edit", async () => {
     const { server, calls } = buildServer(["meals:write"], () => ({ recipe: { id: ID, ingredients: [] } }));
     const t = tool(server, "update_recipe");
-    expect(t.annotations).toEqual({ title: "Edit recipe", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false });
+    expect(t.annotations).toEqual({ title: "Edit recipe", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true });
     const result = await t.handler({
       recipe_id: ID,
       ingredients: [{ name: "Crème fraîche", quantity: 200, unit: "g" }],
@@ -2043,7 +2061,7 @@ test.describe("update_recipe", () => {
     for (const phrase of [
       "update_recipe changes a saved one",
       "photo of a cookbook page or from a link",
-      "Tiedenwerk itself does not fetch links or read photos",
+      "Tiedenwerk does not extract recipe text from links or photos",
       "saved without one",
       "From: <book title or website>",
       "not a page's story or comments",

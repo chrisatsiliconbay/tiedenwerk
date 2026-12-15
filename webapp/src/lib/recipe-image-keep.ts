@@ -30,7 +30,7 @@ export const REMOTE_IMAGE_TIMEOUT_MS = 20_000;
 export type KeepImageFailure = "blocked" | "unreachable" | "not_an_image" | "too_large" | "undecodable" | "storage";
 
 export class KeepImageError extends Error {
-  constructor(readonly reason: KeepImageFailure, detail?: string) {
+  constructor(readonly reason: KeepImageFailure, detail?: string, readonly httpStatus?: number, readonly timedOut = false) {
     super(detail ? `${reason}: ${detail}` : reason);
   }
 }
@@ -115,18 +115,30 @@ async function readUpTo(response: Response, limit: number): Promise<Uint8Array> 
 
 /** One address: its bytes, or a KeepImageError saying why not. */
 async function fetchPicture(url: string, deps: KeepImageDeps): Promise<Uint8Array> {
+  const signal = AbortSignal.timeout(REMOTE_IMAGE_TIMEOUT_MS);
   try {
-    const response = await deps.fetchRemote(url, AbortSignal.timeout(REMOTE_IMAGE_TIMEOUT_MS));
-    if (!response.ok) throw new KeepImageError("unreachable", `status ${response.status}`);
-    const type = (response.headers.get("content-type") ?? "").toLowerCase();
-    // Some hosts send no type or a generic one for a picture; the decoder is the judge of those.
-    if (type && !type.startsWith("image/") && !type.startsWith("application/octet-stream") && !type.startsWith("binary/")) {
-      throw new KeepImageError("not_an_image", type.slice(0, 60));
+    const response = await deps.fetchRemote(url, signal);
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      throw new KeepImageError("unreachable", `status ${response.status}`, response.status);
     }
-    return await readUpTo(response, MAX_REMOTE_IMAGE_BYTES);
+    const type = (response.headers.get("content-type") ?? "").toLowerCase();
+    const bytes = await readUpTo(response, MAX_REMOTE_IMAGE_BYTES);
+    // A CDN can label a real photo as text. Accept only familiar raster
+    // signatures in that case, then require the normal full decode.
+    if (type && !type.startsWith("image/") && !type.startsWith("application/octet-stream") && !type.startsWith("binary/")) {
+      const header = String.fromCharCode(...bytes.subarray(0, 12));
+      const raster = header.startsWith("\xff\xd8\xff") || header.startsWith("\x89PNG\r\n\x1a\n") ||
+        (header.startsWith("RIFF") && header.slice(8) === "WEBP") || header.slice(4) === "ftypavif";
+      if (!raster) throw new KeepImageError("not_an_image", type.slice(0, 60));
+    }
+    return bytes;
   } catch (error) {
     if (error instanceof KeepImageError) throw error;
     if (deps.isBlocked(error)) throw new KeepImageError("blocked");
+    if (signal.aborted || (error instanceof Error && error.name === "TimeoutError")) {
+      throw new KeepImageError("unreachable", "timeout", undefined, true);
+    }
     throw new KeepImageError("unreachable", error instanceof Error ? error.message : String(error));
   }
 }
@@ -152,6 +164,15 @@ export async function keepRemoteImage(
   }
   if (!data) throw last ?? new KeepImageError("unreachable");
 
+  return storeScaledImage(data, familyId, deps, edge);
+}
+
+export async function storeScaledImage(
+  data: Uint8Array,
+  familyId: string,
+  deps: Pick<KeepImageDeps, "scale" | "stamp" | "store" | "urlFor">,
+  edge: number = KEPT_IMAGE_EDGE,
+): Promise<string> {
   let scaled: Uint8Array;
   try {
     scaled = await deps.scale(data, edge);

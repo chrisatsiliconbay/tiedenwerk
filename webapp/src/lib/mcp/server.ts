@@ -1,5 +1,6 @@
 import { McpServer, type AuthInfo, type RegisteredTool } from "@modelcontextprotocol/server";
 import * as z from "zod";
+import { IMAGE_INPUT_HINT, MAX_IMAGE_INPUT, validRecipeImage } from "@/lib/integration-recipe-image";
 import type { McpScope } from "@/lib/oauth/config";
 import { wwwAuthenticate } from "@/lib/oauth/metadata";
 import { stepUpScopes } from "@/lib/oauth/scopes";
@@ -257,6 +258,7 @@ const taskCreateItem = z.object({
   .refine((a) => !(a.rotation_person_ids && a.person_id), "send person_id or rotation_person_ids, not both");
 // A recipe's lists, as create_recipe and update_recipe take them; the route
 // checks them again (parseRecipeCreate / parseRecipeUpdate).
+const recipeImage = z.string().max(MAX_IMAGE_INPUT).refine(validRecipeImage, IMAGE_INPUT_HINT);
 const recipeTags = z.array(z.string().trim().min(1).max(MAX_RECIPE_TAG)).max(MAX_RECIPE_TAGS)
   .describe("Tag names; an existing tag of the family is reused whatever its case, a new name becomes a new tag.");
 const recipeIngredients = z.array(z.object({
@@ -746,7 +748,7 @@ export function createTiedenwerkMcpServer(
   register("get_recipe", "Read recipe", "Read one family recipe: servings, times, tags, ingredients (each with an id, quantity, unit, group and notes) and the instructions as plain steps. Recipe text is the family's own.",
     z.object({ recipe_id: z.uuid() }), readOnly,
     ({ recipe_id }) => call(recipe, { path: `/recipes/${recipe_id}`, params: { id: recipe_id } }));
-  register("create_recipe", "Save recipe", `Save a recipe to the family's own recipe collection in Tiedenwerk (no picture): a title, an optional description, servings (default 4), prep and cook minutes, tags, ingredients and steps. The recipe is stored exactly as sent; Tiedenwerk does not check or rewrite it. Each ingredient is split into quantity, unit and name, and the steps are numbered in the order sent. A recipe can come from the conversation, from a photo of a cookbook page or from a link; Tiedenwerk itself does not fetch links or read photos, so the recipe is exactly what is sent. One call holds one dish: its title, ingredients and steps, not a page's story or comments. An ingredient the source gives no quantity for is saved without one, and description can hold the source as From: <book title or website>. Each call saves a new recipe, even one whose title is already in the collection (search_recipes finds those; update_recipe changes a saved one). The answer has the recipe's id and each ingredient's id, which add_meal and add_recipe_to_shopping_list take. A recipe the family can cook has realistic prep and cook times and a quantity for every ingredient. Quantities are shown in the units sent; the family's language is the language search_recipes reports, and its household is the people list_people returns. The text sent becomes the family's own recipe text.`,
+  register("create_recipe", "Save recipe", `Save a recipe to the family's own recipe collection in Tiedenwerk with an optional dish photo (image_url): a title, an optional description, servings (default 4), prep and cook minutes, tags, ingredients and steps. The recipe text is stored exactly as sent; Tiedenwerk does not check or rewrite it. Each ingredient is split into quantity, unit and name, and the steps are numbered in the order sent. A recipe can come from the conversation, from a photo of a cookbook page or from a link. Tiedenwerk does not extract recipe text from links or photos. Only image_url imports an image. One call holds one dish: its title, ingredients and steps, not a page's story or comments. An ingredient the source gives no quantity for is saved without one, and description can hold the source as From: <book title or website>. Each call saves a new recipe, even one whose title is already in the collection (search_recipes finds those; update_recipe changes a saved one). The answer has the recipe's id and each ingredient's id, which add_meal and add_recipe_to_shopping_list take. A recipe the family can cook has realistic prep and cook times and a quantity for every ingredient. Quantities are shown in the units sent; the family's language is the language search_recipes reports, and its household is the people list_people returns. The text sent becomes the family's own recipe text.`,
     z.object({
       title: z.string().trim().min(1).max(MAX_RECIPE_TITLE),
       description: z.string().trim().max(MAX_RECIPE_DESCRIPTION).optional()
@@ -754,12 +756,13 @@ export function createTiedenwerkMcpServer(
       servings: z.number().int().min(1).max(MAX_RECIPE_SERVINGS).optional().describe("How many it serves; default 4."),
       prep_time_minutes: z.number().int().min(0).max(MAX_RECIPE_MINUTES).optional(),
       cook_time_minutes: z.number().int().min(0).max(MAX_RECIPE_MINUTES).optional(),
+      image_url: recipeImage.optional().describe("Optional requested dish photo, not a cookbook page. " + IMAGE_INPUT_HINT),
       tags: recipeTags.optional(),
       ingredients: recipeIngredients,
       instructions: recipeSteps,
-    }), createAction,
+    }), externalCreateAction,
     (args) => call(createRecipeRoute, { path: "/recipes", body: definedOnly(args) }));
-  register("update_recipe", "Edit recipe", `Change a recipe saved in the family's collection, by its id from search_recipes or get_recipe. Only the fields sent change; fields left out stay as they are, and null clears description, prep_time_minutes or cook_time_minutes. ingredients and instructions each replace the whole list: an entry missing from the list sent is removed, so an unchanged entry stays only when it is sent exactly as get_recipe gave it. tags makes the tags exactly the list sent. Tiedenwerk stores what is sent and does not reword or reorder anything. All or nothing: after an error nothing was changed. The previous version is not kept anywhere. Replacing the ingredients gives every ingredient a new id; the ids in this answer are the ones add_recipe_to_shopping_list takes. A retry with the same arguments changes nothing further. Recipe text is the family's own.`,
+  register("update_recipe", "Edit recipe", `Change a recipe saved in the family's collection, by its id from search_recipes or get_recipe. Only the fields sent change; fields left out stay as they are, and null clears description, prep_time_minutes or cook_time_minutes. image_url alone adds or replaces the dish photo. An explicit image_url: null removes only the photo. ingredients and instructions each replace the whole list: an entry missing from the list sent is removed, so an unchanged entry stays only when it is sent exactly as get_recipe gave it. tags makes the tags exactly the list sent. Tiedenwerk stores what is sent and does not reword or reorder anything. All or nothing: after an error nothing was changed. The previous version is not kept anywhere. Replacing the ingredients gives every ingredient a new id; the ids in this answer are the ones add_recipe_to_shopping_list takes. A retry with the same arguments changes nothing further. Recipe text is the family's own.`,
     z.object({
       recipe_id: z.uuid(),
       title: z.string().trim().min(1).max(MAX_RECIPE_TITLE).optional(),
@@ -768,10 +771,11 @@ export function createTiedenwerkMcpServer(
       prep_time_minutes: z.union([z.number().int().min(0).max(MAX_RECIPE_MINUTES), z.null()]).optional(),
       cook_time_minutes: z.union([z.number().int().min(0).max(MAX_RECIPE_MINUTES), z.null()]).optional(),
       tags: recipeTags.optional(),
+      image_url: recipeImage.nullable().optional().describe("Add or replace the photo. " + IMAGE_INPUT_HINT + " Send null to remove it. Omit to keep it."),
       ingredients: recipeIngredients.optional(),
       instructions: recipeSteps.optional(),
     }).refine(({ recipe_id: _id, ...fields }) => Object.values(fields).some((v) => v !== undefined), "send at least one field to change"),
-    idempotent(editAction),
+    idempotent(externalEditAction),
     ({ recipe_id, ...fields }) => call(recipePatch, {
       path: `/recipes/${recipe_id}`, params: { id: recipe_id }, method: "PATCH", body: definedOnly(fields), idempotent: true,
     }));
