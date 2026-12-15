@@ -7,7 +7,6 @@ import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { LineChart } from "lucide-react";
 import { useTickers } from "@/hooks/use-tickers";
-import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
@@ -36,7 +35,7 @@ export default function StonksPage() {
   if (tickers.length === 0) {
     return (
       <main id="main-content" className="p-4 md:p-8 max-w-2xl mx-auto">
-        <PageHeader title={t("title")} icon={LineChart} />
+        <PageHeader backHref="/" title={t("title")} icon={LineChart} />
         {/* A failed fetch also lands here with an empty list — offering
             "add your first ticker" would be the wrong thing to do. */}
         {error ? (
@@ -56,8 +55,8 @@ export default function StonksPage() {
   const driver = getDriver("yahoo-finance");
 
   return (
-    <main id="main-content" className="p-4 md:p-8 max-w-6xl mx-auto space-y-6">
-      <PageHeader
+    <main id="main-content" className="min-h-page p-4 md:p-8 max-w-7xl mx-auto space-y-6 safe-area-inset">
+      <PageHeader backHref="/"
         title={t("title")}
         icon={LineChart}
         actions={
@@ -66,18 +65,6 @@ export default function StonksPage() {
           </Button>
         }
       />
-
-      {tickers.length > 1 && (
-        <SegmentedControl value={active.id} onValueChange={setActiveId} className="w-full justify-start overflow-x-auto">
-{/* Scrollable: one trigger per ticker overflows a phone screen. */}
-          
-          {tickers.map((tk) => (
-            <SegmentedControlItem key={tk.id} value={tk.id}>
-              {tk.nickname ?? tk.symbol}
-            </SegmentedControlItem>
-          ))}
-        </SegmentedControl>
-      )}
 
       {driver ? (
         <motion.div
@@ -90,6 +77,24 @@ export default function StonksPage() {
         </motion.div>
       ) : (
         <Card className="p-6">{t("driverMissing")}</Card>
+      )}
+      {tickers.length > 1 && (
+        <Card className="space-y-3 p-4">
+          <h2 className="font-display text-lg font-semibold">{t("watchlistTitle")}</h2>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+            {tickers.map(tk => (
+              <Button
+                key={tk.id}
+                variant={active.id === tk.id ? "default" : "outline"}
+                aria-pressed={active.id === tk.id}
+                onClick={() => setActiveId(tk.id)}
+                className="h-auto min-h-11 justify-start whitespace-normal text-left [overflow-wrap:anywhere]"
+              >
+                {tk.nickname ?? tk.symbol}
+              </Button>
+            ))}
+          </div>
+        </Card>
       )}
     </main>
   );

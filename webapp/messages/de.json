@@ -141,6 +141,7 @@
       "cameraNotReady": "Die Kamera ist noch nicht bereit. Einen Moment, dann nochmal."
     },
     "cameraViewer": {
+      "retryAll": "Fehlgeschlagene Streams erneut laden",
       "errorConnectionLost": "Verbindung unterbrochen",
       "errorWebRTC": "WebRTC Fehler",
       "errorVideoLoad": "Video konnte nicht geladen werden",
@@ -532,6 +533,7 @@
     "description": "Live-WebRTC-Streams von deinen Sicherheitskameras über go2rtc."
   },
   "notes": {
+    "otherNotes": "Weitere Notizen",
     "title": "Notizen",
     "newButton": "Neue Notiz",
     "subtitleCount": "{count, plural, one {# Notiz} other {# Notizen}}",
@@ -640,6 +642,8 @@
     "weekNext": "Nächste Woche"
   },
   "birthdays": {
+    "monthOverview": "Monatsübersicht",
+    "nextBirthday": "Nächster Geburtstag",
     "title": "Geburtstage",
     "subtitleUpcoming": "{count} in den nächsten 30 Tagen",
     "newButton": "Neuer Geburtstag",
@@ -760,6 +764,9 @@
     "ownEntryRemoved": "Eigener Eintrag für {name} entfernt"
   },
   "todos": {
+    "byPerson": "Nach Person",
+    "byDate": "Nach Datum",
+    "unassigned": "Nicht zugewiesen",
     "fieldIcon": "Aufgaben-Icon",
     "fieldPoints": "Punkte bei Erledigung",
     "fieldPointsHint": "Nur für Aufgaben von Kindern. 0 deaktiviert Punkte.",
@@ -876,7 +883,7 @@
   "meals": {
     "title": "Mahlzeiten",
     "fabAria": "Mahlzeit hinzufügen",
-    "shoppingButton": "Einkaufen",
+    "shoppingButton": "Einkaufsliste",
     "recipesButton": "Rezepte",
     "prevWeekAria": "Vorherige Woche",
     "nextWeekAria": "Nächste Woche",
@@ -4542,6 +4549,8 @@
     "searchPast": "Vergangen",
     "searchMore": "{count, plural, one {# weiteren anzeigen} other {# weitere anzeigen}}",
     "dayList": {
+      "overlap": "Überschneidung {time}",
+      "free": "Frei {time}",
       "until": "bis {time}",
       "loading": "Termine werden geladen…",
       "loadFailed": "Die Termine dieses Tages konnten nicht geladen werden.",
@@ -6075,6 +6084,7 @@
     "toastClearPartial": "Einige Artikel konnten nicht entfernt werden"
   },
   "stonks": {
+    "watchlistTitle": "Beobachtungsliste",
     "title": "Stonks",
     "emptyState": "Deine Watchlist ist leer. Füge ein Symbol hinzu, um zu starten.",
     "addFirst": "Erste Aktie hinzufügen",
@@ -6918,6 +6928,8 @@
     }
   },
   "media": {
+    "offlinePlayers": "Kein Player ist erreichbar.",
+    "checkConnection": "Verbindung prüfen",
     "title": "Medien",
     "navLabel": "Medien",
     "settingsTitle": "Mediengeräte",

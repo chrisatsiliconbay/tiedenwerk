@@ -71,7 +71,7 @@ export function MealWeekList({
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-      <div className="flex flex-col gap-3" data-meal-view="list">
+      <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3" data-meal-view="list">
         {weekDates.map((date) => {
           const dayEntries = mealPlanData?.entries.filter((e) => e.date === date) || [];
           const d = new Date(date + "T12:00:00");

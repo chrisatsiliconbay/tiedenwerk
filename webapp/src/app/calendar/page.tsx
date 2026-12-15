@@ -569,7 +569,8 @@ export default function CalendarPage() {
 
   // The add form opens on the day that is picked, not on today; on the
   // default calendar when that one takes new events, else on the first that does.
-  const openAddDialog = () => {
+  const openAddDialog = (times = newEventForm(displayDate)) => {
+    setDaySheetOpen(false);
     const calendarId =
       writableCalendars.find((c) => c.id === defaultCalendarId)?.id ?? writableCalendars[0]?.id ?? "";
     setNewEvent({
@@ -578,7 +579,7 @@ export default function CalendarPage() {
       calendar_id: calendarId,
       person_id: null,
       repeat: NO_REPEAT,
-      times: newEventForm(selectedDate ?? familyTime.now()),
+      times,
     });
   };
 
@@ -1040,6 +1041,7 @@ export default function CalendarPage() {
       upcoming={listState === "ready" ? upcomingAfter(displayDate) : []}
       onSelectDate={selectDate}
       hideHeading={hideHeading}
+      onAddSlot={writableCalendars.length ? (start, end) => openAddDialog(eventFormFromEvent({ start, end, allDay: false })) : undefined}
     />
   );
 
@@ -1108,7 +1110,7 @@ export default function CalendarPage() {
             backHref="/"
             className="mb-3"
             actions={
-              <Button size="sm" className="hidden sm:inline-flex gap-2" onClick={openAddDialog}>
+              <Button size="sm" className="hidden sm:inline-flex gap-2" onClick={() => openAddDialog()}>
                 <Plus className="size-4" />
                 {t("newEventButton")}
               </Button>
@@ -1284,7 +1286,7 @@ export default function CalendarPage() {
               )}
             </motion.div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_27rem]">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -1326,10 +1328,7 @@ export default function CalendarPage() {
               {dayPanel(true)}
               <Button
                 className="h-11 w-full gap-2"
-                onClick={() => {
-                  setDaySheetOpen(false);
-                  openAddDialog();
-                }}
+                onClick={() => openAddDialog()}
               >
                 <Plus className="size-4" />
                 {t("newEventButton")}
@@ -1692,7 +1691,7 @@ export default function CalendarPage() {
           {/* Mobile add FAB — desktop uses the header button */}
           <FAB
             icon={Plus}
-            onClick={openAddDialog}
+            onClick={() => openAddDialog()}
             ariaLabel={t("newEventButton")}
             className="sm:hidden"
           />

@@ -23,7 +23,8 @@ import { normalizeHolidayName, type HolidayEntry } from "@/lib/holiday-entries";
 import { schoolBreaksOn } from "@/lib/calendar-school-breaks";
 import { useTranslations } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
-import { Trash2 } from "lucide-react";
+import { birthdayKeyOfEvent } from "@/lib/birthday-list";
+import { Cake, Trash2 } from "lucide-react";
 import { EventPill } from "@/components/event-pill";
 import { useTimeFormat } from "@/hooks/use-time-format";
 import { useWeekStart } from "@/hooks/use-week-start";
@@ -215,8 +216,12 @@ export function MonthView({
                 // of each week row it continues into, as a multi-day bar is
                 // in any calendar.
                 const namedBreak = breaks.find((b) => b.first || dayIndex === 0);
-                const visibleEvents = dayEvents.slice(0, MAX_EVENTS_PER_CELL);
-                const overflowCount = dayEvents.length - MAX_EVENTS_PER_CELL;
+                // On busy days reserve the first two lines for appointments.
+                const birthdays = dayEvents.filter(e => birthdayKeyOfEvent(e.id));
+                const groupBirthdays = birthdays.length > 0 && dayEvents.length > MAX_EVENTS_PER_CELL;
+                const appointments = groupBirthdays ? dayEvents.filter(e => !birthdayKeyOfEvent(e.id)) : dayEvents;
+                const visibleEvents = appointments.slice(0, MAX_EVENTS_PER_CELL - Number(groupBirthdays));
+                const overflowCount = appointments.length - visibleEvents.length;
 
                 // The day-selection button covers the whole cell and the
                 // content above it is pointer-events-none, so hover and
@@ -434,6 +439,12 @@ export function MonthView({
                             </Tooltip>
                           );
                         })}
+                        {groupBirthdays && (
+                          <div className="flex items-center gap-1 pl-1.5 text-xs" title={birthdays.map(e => e.title).join(", ")}>
+                            <Cake className="size-3" aria-label={t("birthdayFilter")} />
+                            {birthdays.length}
+                          </div>
+                        )}
                         {overflowCount > 0 && (
                           <div className="pl-1.5 font-medium text-muted-foreground" style={{ fontSize: "var(--event-pill-size)" }}>
                             {t("monthView.moreCount", { count: overflowCount })}

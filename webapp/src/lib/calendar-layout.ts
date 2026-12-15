@@ -43,10 +43,10 @@ export interface EventPlacement<T> {
  */
 const MIN_SLOT_MINUTES = 24;
 
-function slotEnd(event: LayoutableEvent): number {
+function slotEnd(event: LayoutableEvent, minimum = MIN_SLOT_MINUTES): number {
   const start = event.start.getTime();
   const end = event.end.getTime();
-  return Math.max(end, start + MIN_SLOT_MINUTES * 60_000);
+  return Math.max(end, start + minimum * 60_000);
 }
 
 /**
@@ -59,6 +59,7 @@ function slotEnd(event: LayoutableEvent): number {
  */
 export function layoutDayEvents<T extends LayoutableEvent>(
   events: T[],
+  minimum = MIN_SLOT_MINUTES,
 ): EventPlacement<T>[] {
   if (events.length === 0) return [];
 
@@ -68,7 +69,7 @@ export function layoutDayEvents<T extends LayoutableEvent>(
   const sorted = [...events].sort((a, b) => {
     const startDiff = a.start.getTime() - b.start.getTime();
     if (startDiff !== 0) return startDiff;
-    const endDiff = slotEnd(b) - slotEnd(a);
+    const endDiff = slotEnd(b, minimum) - slotEnd(a, minimum);
     if (endDiff !== 0) return endDiff;
     return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
   });
@@ -78,7 +79,7 @@ export function layoutDayEvents<T extends LayoutableEvent>(
   let clusterEnd = -Infinity;
 
   const flush = () => {
-    if (cluster.length > 0) placements.push(...placeCluster(cluster));
+    if (cluster.length > 0) placements.push(...placeCluster(cluster, minimum));
     cluster = [];
     clusterEnd = -Infinity;
   };
@@ -88,7 +89,7 @@ export function layoutDayEvents<T extends LayoutableEvent>(
     // overlap anything before it, because the list is sorted by start.
     if (event.start.getTime() >= clusterEnd) flush();
     cluster.push(event);
-    clusterEnd = Math.max(clusterEnd, slotEnd(event));
+    clusterEnd = Math.max(clusterEnd, slotEnd(event, minimum));
   }
   flush();
 
@@ -96,7 +97,7 @@ export function layoutDayEvents<T extends LayoutableEvent>(
 }
 
 /** Assign columns within one cluster and widen events into free space. */
-function placeCluster<T extends LayoutableEvent>(cluster: T[]): EventPlacement<T>[] {
+function placeCluster<T extends LayoutableEvent>(cluster: T[], minimum: number): EventPlacement<T>[] {
   // columns[i] holds the events already placed in column i, in start order.
   const columns: T[][] = [];
   const columnOf = new Map<T, number>();
@@ -107,7 +108,7 @@ function placeCluster<T extends LayoutableEvent>(cluster: T[]): EventPlacement<T
     // because each column's events are appended in start order.
     let target = columns.findIndex((column) => {
       const last = column[column.length - 1];
-      return slotEnd(last) <= event.start.getTime();
+      return slotEnd(last, minimum) <= event.start.getTime();
     });
 
     if (target === -1) {
@@ -131,8 +132,8 @@ function placeCluster<T extends LayoutableEvent>(cluster: T[]): EventPlacement<T
     for (let next = column + 1; next < columnCount; next++) {
       const blocked = columns[next].some(
         (other) =>
-          other.start.getTime() < slotEnd(event) &&
-          slotEnd(other) > event.start.getTime(),
+          other.start.getTime() < slotEnd(event, minimum) &&
+          slotEnd(other, minimum) > event.start.getTime(),
       );
       if (blocked) break;
       span++;

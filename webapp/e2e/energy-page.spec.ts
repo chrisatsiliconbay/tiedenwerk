@@ -352,7 +352,7 @@ test.describe("energy page", () => {
 
   test.describe("week, month and year totals", () => {
     async function pick(label: string) {
-      const button = [...dom.document.querySelectorAll("[data-testid=energy-figures] button")].find((b) => b.textContent === label);
+      const button = [...dom.document.querySelectorAll("[data-testid=energy-period] button")].find((b) => b.textContent === label);
       expect(button, label).toBeTruthy();
       button!.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
       await dom.wait(400);

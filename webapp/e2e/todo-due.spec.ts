@@ -170,6 +170,13 @@ test.describe("sections and the header line", () => {
     expect(s.counts.done).toBe(s.completed.length + s.recurring.filter((t) => isDoneToday(t, now, today, BERLIN)).length);
   });
 
+  test("a weekly chore first due tomorrow cannot inflate today's count", () => {
+    const tomorrow = task({ recurrence: "weekly", due_date: "2026-12-10" });
+    const s = todoSections([dueToday, choreDue, tomorrow], now, today, BERLIN);
+    expect(s.counts.today).toBe(2);
+    expect(s.upcoming).toEqual([tomorrow]);
+  });
+
   test("the order inside a section is kept as given (the page sorts first)", () => {
     const s = todoSections([later, undated], now, today, BERLIN);
     expect(s.upcoming).toEqual([later, undated]);

@@ -1,6 +1,6 @@
 "use client";
 
-import { Zap } from "lucide-react";
+import { Settings, Zap } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
@@ -17,9 +17,9 @@ export default function EnergyPage() {
   const t = useTranslations("energy");
 
   return (
-    <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
+    <main id="main-content" className="min-h-page p-4 md:p-8 relative safe-area-inset">
       <div className="page-gradient" />
-      <div className="relative z-10 max-w-6xl mx-auto flex flex-col gap-6">
+      <div className="relative z-10 max-w-7xl mx-auto flex flex-col gap-6">
         <PageHeader
           icon={Zap}
           title={t("title")}
@@ -27,7 +27,7 @@ export default function EnergyPage() {
           actions={
             <Button variant="ghost" size="icon" asChild aria-label={t("settingsAria")}>
               <Link href="/settings/energy">
-                <Zap className="size-5" />
+                <Settings className="size-5" />
               </Link>
             </Button>
           }

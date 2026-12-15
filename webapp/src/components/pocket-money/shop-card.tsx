@@ -35,6 +35,7 @@ export function ShopCard({
   look,
   owned,
   available,
+  showIdeas = true,
   onOpen,
 }: {
   /** The creature's name, or the child's. */
@@ -46,6 +47,7 @@ export function ShopCard({
   look: CreatureLook;
   owned: ReadonlySet<string>;
   available: number;
+  showIdeas?: boolean;
   onOpen: () => void;
 }) {
   const t = useTranslations("rewardsPage");
@@ -84,7 +86,7 @@ export function ShopCard({
         </div>
       )}
 
-      {ideas.length > 0 && (
+      {showIdeas && ideas.length > 0 && (
         <div className="space-y-1.5">
           <p className="text-sm font-medium text-muted-foreground lg:text-base">{t("shopCardIdeas")}</p>
           <ul className="grid grid-cols-3 gap-2">

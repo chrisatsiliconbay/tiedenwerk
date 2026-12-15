@@ -175,7 +175,9 @@ async function checkShortcutRows(page: Page, width: number) {
   // Full width: as wide as the page's content, the rooms' grid included.
   for (const box of [favBox!, scenesBox!]) {
     expect(box.x + box.width).toBeLessThanOrEqual(width);
-    expect(box.width).toBeGreaterThan(width - 2 * 64 - 2);
+    expect(box.width).toBeGreaterThan(Math.min(1280, width - 2 * 64) - 2);
+    expect(box.width).toBeLessThanOrEqual(1280);
+    expect(Math.abs(box.x - (width - box.width) / 2)).toBeLessThanOrEqual(10);
   }
   for (const box of await chips.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))) {
     expect(box.height).toBeGreaterThanOrEqual(44 - 0.5);
@@ -235,7 +237,7 @@ async function smallControls(page: Page): Promise<string[]> {
   );
 }
 
-test("the room screen fills the wall screen, and the detail sheet is a centred dialog on landscape", async ({ page, baseURL }, testInfo) => {
+test("the room screen stays centered on the wall screen, and the detail sheet is a centred dialog on landscape", async ({ page, baseURL }, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "sets its own viewports; desktop and webkit cover both engines");
   test.setTimeout(120_000);
 

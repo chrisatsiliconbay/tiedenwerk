@@ -605,7 +605,7 @@ export default function ShoppingPage() {
                                     </span>
                                     {meta && (
                                       <span
-                                        className={cn("block tabular-nums [overflow-wrap:anywhere]", TYPE.meta)}
+                                        className="mt-1 inline-block max-w-full rounded-lg bg-muted px-2 py-0.5 text-sm leading-snug text-foreground tabular-nums [overflow-wrap:anywhere]"
                                         data-testid="shopping-item-quantity"
                                       >
                                         {meta}

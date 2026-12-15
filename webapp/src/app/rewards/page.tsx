@@ -24,6 +24,7 @@ import { CreatureLookEditor } from "@/components/pocket-money/creature-look-edit
 import { CelebrationOverlay } from "@/components/pocket-money/celebration-overlay";
 import { StagesSheet } from "@/components/pocket-money/stages-sheet";
 import { PointsSummary, RewardsPanel } from "@/components/pocket-money/rewards-panel";
+import { useMediaQuery } from "@/hooks/use-fit-to-width";
 import { CreatureShop } from "@/components/pocket-money/creature-shop";
 import { ShopCard } from "@/components/pocket-money/shop-card";
 import { useCreatureMood } from "@/hooks/use-creature-mood";
@@ -88,7 +89,7 @@ export default function RewardsPage() {
   if (failed) {
     return (
       <main id="main-content" className="mx-auto w-full max-w-2xl space-y-6 p-4 sm:p-6 safe-area-inset" data-testid="rewards-error">
-        <PageHeader title={t("title")} icon={Gift} />
+        <PageHeader backHref="/" title={t("title")} icon={Gift} />
         <ErrorState
           message={t("loadFailed")}
           onRetry={() => {
@@ -123,7 +124,7 @@ export default function RewardsPage() {
   if (children.length === 0) {
     return (
       <main id="main-content" className="p-6 max-w-2xl mx-auto space-y-6 safe-area-inset">
-        <PageHeader title={t("title")} icon={Gift} />
+        <PageHeader backHref="/" title={t("title")} icon={Gift} />
         <EmptyState
           icon={PawPrint}
           title={t("emptyTitle")}
@@ -148,6 +149,7 @@ export default function RewardsPage() {
       data-child={active.person.id}
     >
       <PageHeader
+        backHref="/"
         title={t("title")}
         icon={Gift}
         // One row on a phone too: the title and a 44 px icon button, not
@@ -286,6 +288,7 @@ function ChildRewards({ person, creature }: { person: Person; creature: Creature
 
   const [lookOpen, setLookOpen] = useState(false);
   const [stagesOpen, setStagesOpen] = useState(false);
+  const inlineShop = useMediaQuery("(min-width: 768px)");
   const [shopOpen, setShopOpen] = useState(false);
   const [celebration, setCelebration] = useState<CelebrationKind | null>(null);
   const [celebrationFrom, setCelebrationFrom] = useState(1);
@@ -350,8 +353,8 @@ function ChildRewards({ person, creature }: { person: Person; creature: Creature
 
   return (
     <>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-10">
-        <div className="space-y-5 lg:sticky lg:top-4">
+      <div className="mx-auto max-w-5xl space-y-6">
+        <div className="space-y-5">
           <section className="flex flex-col items-center space-y-3 text-center" aria-labelledby="creature-heading" data-testid="rewards-creature">
             {look.name && (
               <p className="text-2xl font-bold leading-tight" data-testid="creature-name">
@@ -453,11 +456,11 @@ function ChildRewards({ person, creature }: { person: Person; creature: Creature
         <div className="space-y-6">
           <RewardsPanel personId={person.id} personName={person.name} showPoints={false} />
 
-          {/* RFC-017 step 3: the shop, while a parent leaves it on, as one
-              card whose whole shop opens in a sheet. Turned off, it is gone;
-              what was bought stays on. */}
+          {/* The full catalogue is inline again. Keep the dedicated shop dialog
+              available without mounting two copies of the purchase controls. */}
           {shopOn && ownedReady && pointsReady && (
             <ShopCard
+              showIdeas={!inlineShop}
               name={creatureName}
               species={species}
               tier={stage.tier}
@@ -466,6 +469,19 @@ function ChildRewards({ person, creature }: { person: Person; creature: Creature
               owned={owned}
               available={totals.available}
               onOpen={() => setShopOpen(true)}
+            />
+          )}
+          {shopOn && ownedReady && pointsReady && inlineShop && !shopOpen && (
+            <CreatureShop
+              personId={person.id}
+              name={creatureName}
+              species={species}
+              tier={stage.tier}
+              style={style}
+              look={look}
+              owned={owned}
+              totals={totals}
+              showHeading={false}
             />
           )}
           {shopOn && !(ownedReady && pointsReady) && <Skeleton className="h-48 w-full" data-testid="creature-shop-loading" />}

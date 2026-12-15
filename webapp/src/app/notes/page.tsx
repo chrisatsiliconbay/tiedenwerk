@@ -1,5 +1,6 @@
 "use client";
 
+import { TYPE } from "@/components/type-scale";
 import { useMemo, useState } from "react";
 import { Plus, Search, StickyNote, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -155,18 +156,29 @@ export default function NotesPage() {
             />
           )
         ) : (
-          <div className={GRID} data-testid="notes-grid">
-            {ordered.map((note) => {
-              const author = note.person_id ? people?.find((p) => p.id === note.person_id) : undefined;
+          <div className="space-y-6" data-testid="notes-grid">
+            {[true, false].map((pinned) => {
+              const group = ordered.filter((note) => Boolean(note.pinned) === pinned);
+              if (!group.length) return null;
               return (
-                <NoteCard
-                  key={note.id}
-                  note={note}
-                  author={author}
-                  paperColor={paperColor}
-                  onWall={note.id === wallId}
-                  onOpen={() => sheet.openEdit(note)}
-                />
+                <section key={String(pinned)}>
+                  <h2 className={`mb-3 ${TYPE.section}`}>{pinned ? t("subtitlePinned", { count: group.length }) : t("otherNotes")}</h2>
+                  <div className={GRID}>
+                    {group.map((note) => {
+                      const author = note.person_id ? people?.find((p) => p.id === note.person_id) : undefined;
+                      return (
+                        <NoteCard
+                          key={note.id}
+                          note={note}
+                          author={author}
+                          paperColor={paperColor}
+                          onWall={note.id === wallId}
+                          onOpen={() => sheet.openEdit(note)}
+                        />
+                      );
+                    })}
+                  </div>
+                </section>
               );
             })}
           </div>

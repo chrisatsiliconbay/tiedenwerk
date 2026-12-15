@@ -6,6 +6,7 @@ import { TrendingUp, TrendingDown, Minus, LineChart } from "lucide-react";
 import type { Ticker } from "@/types/database";
 import type { Timeframe } from "@/lib/stonks/types";
 import { useQuotes, useChart } from "@/hooks/use-stonks";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { Badge } from "@/components/ui/badge";
@@ -63,7 +64,8 @@ function YahooFinanceCard({ ticker }: { ticker: Ticker }) {
   const tCommon = useTranslations("stonks");
   const [timeframe, setTimeframe] = useState<Timeframe>("1d");
   const { data: quotes = [], isPending: quotesLoading } = useQuotes([ticker.symbol]);
-  const { data: candles = [], isPending: chartLoading } = useChart(ticker.symbol, timeframe);
+  const retry = useTranslations("components");
+  const { data: candles = [], isPending: chartLoading, refetch, isFetching } = useChart(ticker.symbol, timeframe);
 
   const quote = quotes[0];
 
@@ -125,8 +127,9 @@ function YahooFinanceCard({ ticker }: { ticker: Ticker }) {
         ) : candles.length > 0 ? (
           <CandleChart candles={candles} height={400} />
         ) : (
-          <div className="h-[400px] flex items-center justify-center text-muted-foreground">
+          <div className="flex min-h-40 flex-col items-center justify-center gap-3 text-muted-foreground">
             {t("chartUnavailable")}
+            <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>{retry("retry")}</Button>
           </div>
         )}
       </Card>

@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
+import { GiftIdeasList } from "@/components/gift-ideas-list";
 import { BirthdayYearRing } from "@/components/birthday-year-ring";
 import { BirthdayImportDialog } from "@/components/birthday-import-dialog";
 import { PageHeader } from "@/components/page-header";
@@ -111,6 +112,13 @@ export default function BirthdaysPage() {
 
   const entries = useMemo(() => birthdayEntries(birthdays, people, familyDay), [birthdays, people, familyDay]);
   const sections = useMemo(() => birthdaySections(entries), [entries]);
+  const [selectedMonth, setSelectedMonth] = useState<number | null>(null);
+  const byMonth = useMemo(() => {
+    const months = Array.from({ length: 12 }, (): BirthdayEntry[] => []);
+    for (const entry of entries) months[entry.next.getMonth()].push(entry);
+    for (const month of months) month.sort((a, b) => a.next.getDate() - b.next.getDate());
+    return months;
+  }, [entries]);
   const within30 = entries.filter((e) => e.daysUntil <= 30).length;
 
   // The open birthday's sheet. The calendar links here with ?open=<key>.
@@ -196,7 +204,7 @@ export default function BirthdaysPage() {
 
   // A month on the ring: the first birthday in it, scrolled to and focused.
   const jumpToMonth = (month: number) => {
-    const row = document.querySelector<HTMLElement>(`[data-birthday-row][data-month="${month}"]`);
+    const row = document.querySelector<HTMLElement>(`[data-section] [data-birthday-row][data-month="${month}"]`);
     if (!row) {
       toast(t("monthEmpty", { month: monthNames[month] }));
       return;
@@ -340,23 +348,101 @@ export default function BirthdaysPage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2 }}
-            className={sideBySide ? "grid grid-cols-[minmax(0,1fr)_minmax(0,24rem)] gap-6" : "flex flex-col"}
+            className="space-y-5"
           >
-            <div className="flex min-w-0 flex-col gap-6">
-              {near.map((s) => section(s.id, s.entries))}
-              {/* One column (a phone, a portrait tablet, the wall): the ring after the next 30 days. */}
-              {!sideBySide && ring}
-              {later && section("later", later.entries)}
-              <Button variant="outline" className="min-h-11 gap-2 self-center sm:hidden" onClick={() => setIsImportOpen(true)}>
-                <Upload className="size-4" aria-hidden="true" />
-                {t("import.button")}
-              </Button>
-            </div>
-            {sideBySide && (
-              <div>
-                <div className="sticky top-4">{ring}</div>
+            <Card className="p-4">
+              <h2 className={`mb-3 ${TYPE.section}`}>{t("monthOverview")}</h2>
+              <div className="grid grid-cols-4 gap-1 min-[370px]:grid-cols-6 md:grid-cols-12" data-testid="birthday-months">
+                {monthNames.map((name, month) => {
+                  const group = byMonth[month];
+                  const current = familyDay.getMonth() === month;
+                  const expanded = selectedMonth === month;
+                  return (
+                    <button
+                      key={month}
+                      type="button"
+                      className={cn(
+                        "flex min-h-14 flex-col items-center gap-1 rounded-lg px-1 py-2 text-sm hover:bg-accent",
+                        current && "font-semibold text-primary",
+                        expanded && "bg-primary/10 ring-1 ring-inset ring-primary",
+                      )}
+                      aria-label={name + " · " + group.length}
+                      aria-current={current ? "date" : undefined}
+                      aria-expanded={expanded}
+                      aria-controls="birthday-month-list"
+                      onClick={() => setSelectedMonth(expanded ? null : month)}
+                    >
+                      {format(new Date(2000, month, 1), "MMM", { locale: dateLocale })}
+                      <span className={cn("h-1 w-full rounded-full bg-muted", group.length && "bg-primary/50", current && "bg-primary")} />
+                      <span aria-hidden="true" className="flex items-center justify-center gap-1 tabular-nums">
+                        {group.slice(0, 3).map((entry) => (
+                          <span key={entry.key} className="size-1.5 rounded-full bg-primary" style={{ backgroundColor: entry.color ?? undefined }} />
+                        ))}
+                        {group.length}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
+              <div id="birthday-month-list" hidden={selectedMonth === null}>
+                {selectedMonth !== null && (
+                  <>
+                    <div className="mt-3 flex items-center justify-between border-t pt-2">
+                      <h3 className={TYPE.section}>{monthNames[selectedMonth]}</h3>
+                      <Button variant="ghost" className="min-h-11" onClick={() => setSelectedMonth(null)}>{tCommon("close")}</Button>
+                    </div>
+                    {byMonth[selectedMonth].length ? (
+                      <ul className="divide-y divide-border">
+                        {byMonth[selectedMonth].map((entry) => (
+                          <BirthdayRow key={entry.key} entry={entry} ideas={entry.birthday ? ideaCounts?.get(entry.birthday.id) ?? 0 : 0} onOpen={openSheet} />
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className={TYPE.meta}>{t("monthEmpty", { month: monthNames[selectedMonth] })}</p>
+                    )}
+                  </>
+                )}
+              </div>
+            </Card>
+            {next && (
+              <Card className="overflow-hidden">
+                <button
+                  className="flex w-full flex-wrap items-center gap-5 bg-month-primary/5 p-5 text-left hover:bg-accent"
+                  onClick={() => openSheet(next)}
+                >
+                  <span className="grid min-h-20 min-w-20 place-items-center rounded-full border-2 border-month-primary p-3 font-semibold text-month-primary">
+                    {nextWhen && t(nextWhen.key, { count: nextWhen.count })}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={TYPE.label}>{t("nextBirthday")}</span>
+                    <span className={`block break-words ${TYPE.section}`}>{next.name}</span>
+                    {format(next.next, "PPP", { locale: dateLocale })}
+                    {nextTurns && " · " + t(nextTurns, { age: next.turns ?? 0 })}
+                  </span>
+                </button>
+                <div className="border-t p-4">
+                  <h2 className={`mb-3 ${TYPE.section}`}>{t("giftIdeasHeading")}</h2>
+                  <GiftIdeasList key={next.key} birthdayId={next.birthday?.id ?? null} ensureBirthday={() => createGiftRow(next)} />
+                </div>
+              </Card>
             )}
+            <div className={sideBySide ? "grid grid-cols-[minmax(0,1fr)_minmax(0,24rem)] gap-6" : "flex flex-col"}>
+              <div className="flex min-w-0 flex-col gap-6">
+                {near.map((s) => section(s.id, s.entries))}
+                {/* One column (a phone, a portrait tablet, the wall): the ring after the next 30 days. */}
+                {!sideBySide && ring}
+                {later && section("later", later.entries)}
+                <Button variant="outline" className="min-h-11 gap-2 self-center sm:hidden" onClick={() => setIsImportOpen(true)}>
+                  <Upload className="size-4" aria-hidden="true" />
+                  {t("import.button")}
+                </Button>
+              </div>
+              {sideBySide && (
+                <div>
+                  <div className="sticky top-4">{ring}</div>
+                </div>
+              )}
+            </div>
           </motion.div>
         )}
       </div>

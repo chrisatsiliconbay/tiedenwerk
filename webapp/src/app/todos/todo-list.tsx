@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, Circle, Calendar as CalendarIcon, Repeat, Trash2, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -76,6 +78,7 @@ export function TodoList({
   // Each section's number is its open rows, Erledigt's its ticked-off ones
   // (chores ticked today count as done), so the header line adds up from these.
   const shown = sections.open;
+  const [byPerson, setByPerson] = useState(true);
 
   let index = 0;
   const renderSection = (key: SectionKey, sIndex: number) => {
@@ -130,22 +133,65 @@ export function TodoList({
   const hasNow = nowKeys.some((k) => sections[k].length > 0);
   const hasLater = laterKeys.some((k) => sections[k].length > 0);
 
+  const assigned = new Map<string | null, Todo[]>();
+  for (const task of [...sections.overdue, ...sections.recurring, ...sections.today, ...sections.upcoming]) {
+    const id = rowProps.getPersonById(rowProps.personOf(task))?.id ?? null;
+    const group = assigned.get(id) ?? [];
+    group.push(task);
+    assigned.set(id, group);
+  }
+
   return (
-    <AnimatePresence mode="popLayout">
-      <div className="flex flex-col gap-4 wall-portrait:grid wall-portrait:grid-cols-2 wall-portrait:items-start" data-testid="todo-columns">
-        {hasNow && (
-          <div className="flex flex-col gap-4" data-testid="todo-column-now">
-            <p className={`hidden px-1 wall-portrait:block ${TYPE.label}`}>{t("columnNow")}</p>
-            {nowKeys.map(renderSection)}
+    <>
+      <SegmentedControl
+        className="mb-4 h-auto"
+        value={byPerson ? "person" : "date"}
+        onValueChange={(value) => setByPerson(value === "person")}
+        aria-label={t("title")}
+      >
+        <SegmentedControlItem className="min-h-11" value="person" data-testid="todos-by-person">{t("byPerson")}</SegmentedControlItem>
+        <SegmentedControlItem className="min-h-11" value="date" data-testid="todos-by-date">{t("byDate")}</SegmentedControlItem>
+      </SegmentedControl>
+      {byPerson ? (
+        <div className="space-y-5">
+          <div className="grid items-start gap-4 lg:grid-cols-2 wall-portrait:grid-cols-2">
+            {Array.from(assigned, ([id, tasks]) => {
+              const person = rowProps.getPersonById(id);
+              return (
+                <Card key={id ?? "unassigned"} className="min-w-0 overflow-hidden p-0">
+                  <h2 className={`flex items-center gap-2 border-b px-4 py-3 ${TYPE.section}`}>
+                    {person && <span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: person.color }} />}
+                    <span className="break-words">{person?.name ?? t("unassigned")}</span>
+                  </h2>
+                  <ul className="divide-y divide-border/40">
+                    {tasks.map(task => (
+                      <TodoRow key={task.id} task={task} itemIndex={index++} RECURRENCE_LABELS={RECURRENCE_LABELS} {...rowProps} />
+                    ))}
+                  </ul>
+                </Card>
+              );
+            })}
           </div>
-        )}
-        {hasLater && (
-          <div className="flex flex-col gap-4" data-testid="todo-column-later">
-            <p className={`hidden px-1 wall-portrait:block ${TYPE.label}`}>{t("columnLater")}</p>
-            {laterKeys.map((k, i) => renderSection(k, i + 3))}
+          {renderSection("completed", 0)}
+        </div>
+      ) : (
+        <AnimatePresence mode="popLayout">
+          <div className="flex flex-col gap-4 wall-portrait:grid wall-portrait:grid-cols-2 wall-portrait:items-start" data-testid="todo-columns">
+            {hasNow && (
+              <div className="flex flex-col gap-4" data-testid="todo-column-now">
+                <h2 className={`hidden px-1 wall-portrait:block ${TYPE.label}`}>{t("columnNow")}</h2>
+                {nowKeys.map(renderSection)}
+              </div>
+            )}
+            {hasLater && (
+              <div className="flex flex-col gap-4" data-testid="todo-column-later">
+                <h2 className={`hidden px-1 wall-portrait:block ${TYPE.label}`}>{t("columnLater")}</h2>
+                {laterKeys.map((k, i) => renderSection(k, i + 3))}
+              </div>
+            )}
           </div>
-        )}
-      </div>
-    </AnimatePresence>
+        </AnimatePresence>
+      )}
+    </>
   );
 }

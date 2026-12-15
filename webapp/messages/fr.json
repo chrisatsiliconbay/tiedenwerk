@@ -141,6 +141,7 @@
       "cameraNotReady": "La caméra n’est pas encore prête. Patientez un instant puis réessayez."
     },
     "cameraViewer": {
+      "retryAll": "Relancer les flux en échec",
       "errorConnectionLost": "Connexion perdue",
       "errorWebRTC": "Erreur WebRTC",
       "errorVideoLoad": "La vidéo n'a pas pu être chargée",
@@ -532,6 +533,7 @@
     "description": "Flux WebRTC en direct de vos caméras de sécurité via go2rtc."
   },
   "notes": {
+    "otherNotes": "Autres notes",
     "title": "Notes",
     "newButton": "Nouvelle note",
     "subtitleCount": "{count, plural, one {# note} other {# notes}}",
@@ -640,6 +642,8 @@
     "weekNext": "La semaine prochaine"
   },
   "birthdays": {
+    "monthOverview": "Aperçu mensuel",
+    "nextBirthday": "Prochain anniversaire",
     "title": "Anniversaires",
     "subtitleUpcoming": "{count} dans les 30 prochains jours",
     "newButton": "Nouvel anniversaire",
@@ -760,6 +764,9 @@
     "ownEntryRemoved": "Fiche ajoutée pour {name} supprimée"
   },
   "todos": {
+    "byPerson": "Par personne",
+    "byDate": "Par date",
+    "unassigned": "Sans attribution",
     "fieldIcon": "Icône de la tâche",
     "fieldPoints": "Points à la réalisation",
     "fieldPointsHint": "Pour les tâches attribuées aux enfants. 0 désactive les points.",
@@ -876,7 +883,7 @@
   "meals": {
     "title": "Repas",
     "fabAria": "Ajouter un repas",
-    "shoppingButton": "Courses",
+    "shoppingButton": "Liste de courses",
     "recipesButton": "Recettes",
     "prevWeekAria": "Semaine précédente",
     "nextWeekAria": "Semaine suivante",
@@ -4542,6 +4549,8 @@
     "searchPast": "Passés",
     "searchMore": "{count, plural, one {Afficher # de plus} other {Afficher # de plus}}",
     "dayList": {
+      "overlap": "Chevauchement {time}",
+      "free": "Libre {time}",
       "until": "jusqu'à {time}",
       "loading": "Chargement des événements…",
       "loadFailed": "Impossible de charger les événements de ce jour.",
@@ -6075,6 +6084,7 @@
     "toastClearPartial": "Certains articles n'ont pas pu être supprimés"
   },
   "stonks": {
+    "watchlistTitle": "Liste de suivi",
     "title": "Actions",
     "emptyState": "Votre liste de suivi est vide. Ajoutez un symbole pour commencer.",
     "addFirst": "Ajouter votre premier ticker",
@@ -6918,6 +6928,8 @@
     }
   },
   "media": {
+    "offlinePlayers": "Aucun lecteur disponible.",
+    "checkConnection": "Vérifier la connexion",
     "title": "Média",
     "navLabel": "Média",
     "settingsTitle": "Lecteurs multimédias",
