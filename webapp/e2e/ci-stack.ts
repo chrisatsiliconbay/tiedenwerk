@@ -58,6 +58,7 @@ export const BLOCKING_SERIAL: readonly string[] = [
  * adding its name here.
  */
 export const BLOCKING_CHROMIUM: readonly string[] = [
+  "dialog-actions-layout.spec.ts", "screensaver-transitions.spec.ts",
   "smoke.spec.ts", "same-origin-live.spec.ts", "calendar-layout.spec.ts", "rls-coverage.spec.ts",
   "health-endpoint.spec.ts", "home-hero-layout.spec.ts", "dialog-ceiling-layout.spec.ts",
   "timer-widget-layout.spec.ts", "task-events-ui.spec.ts", "tasks-widget-ui.spec.ts",
@@ -147,6 +148,7 @@ export function quarantinePattern(list: readonly Quarantined[] = QUARANTINE): Re
  * the Chromium job.
  */
 export const WEBKIT: readonly string[] = [
+  "dialog-actions-layout.spec.ts", "screensaver-transitions.spec.ts",
   "same-origin-live.spec.ts", "home-hero-layout.spec.ts", "dialog-ceiling-layout.spec.ts", "timer-widget-layout.spec.ts",
   "media-widget-layout.spec.ts", "messages-broadcast.spec.ts", "automation-layout.spec.ts", "holiday-region-ui.spec.ts",
   "time-zone-ui.spec.ts", "holiday-widget-ui.spec.ts", "school-sync-ui.spec.ts", "route-transition-layout.spec.ts",

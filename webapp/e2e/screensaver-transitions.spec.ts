@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 
 const css = readFileSync("src/app/globals.css", "utf8");
 
+// CI installs browsers in the stack jobs only. Local runs need no server.
+test.skip(!!process.env.CI && !process.env.PLAYWRIGHT_BASE_URL, "Runs in browser CI");
+
 test("delayed idle panels stay hidden until their entrance and photos retain full coverage", async ({ page }) => {
   await page.setContent(`<html data-motion="full"><style>${css}</style><body>
     <div class="screensaver-photo screensaver-photo-out"></div>

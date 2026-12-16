@@ -72,14 +72,11 @@ test.afterAll(() => {
   expect(psql(`SELECT count(*) FROM devices WHERE hardware_id LIKE '%${DEVICE}%'`)).toBe("0");
 });
 
-/**
- * The whole shop is a sheet behind the Shop card since the Rewards page
- * redesign: open it, and answer the shop inside it.
- */
+// Wide screens also render a shop inline. Only the dialog counts as open.
 async function openShop(page: Page) {
   const open = page.getByTestId("shop-open");
   await expect(open).toBeVisible({ timeout: 60_000 });
-  const shop = page.getByTestId("creature-shop");
+  const shop = page.getByTestId("shop-sheet").getByTestId("creature-shop");
   await expect(async () => {
     if (!(await shop.isVisible())) await open.click();
     await expect(shop).toBeVisible({ timeout: 5_000 });

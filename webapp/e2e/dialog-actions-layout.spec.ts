@@ -4,6 +4,9 @@ import tailwind from "tailwindcss";
 import { dialogPadding, dialogHeader, dialogFooter, dialogTitle } from "../src/components/ui/dialog-styles";
 import { buttonVariants } from "../src/components/ui/button";
 
+// CI installs browsers in the stack jobs only. Local runs need no server.
+test.skip(!!process.env.CI && !process.env.PLAYWRIGHT_BASE_URL, "Runs in browser CI");
+
 test("form and confirmation actions wrap inside the panel at large text sizes", async ({ page }) => {
   const markup = ["pr-10", ""].map(inset => `
     <section class="grid gap-4 ${dialogPadding} mx-4 max-w-lg [&>*]:min-w-0">

@@ -27,7 +27,7 @@ test("empty lists show one compact message each, with larger text on the wall", 
     for (const status of await statuses.all()) {
       await expect(status).toBeVisible();
       await expect(status).not.toBeEmpty();
-      expect(await status.evaluate(el => el.scrollWidth <= el.clientWidth && el.offsetHeight <= 88)).toBe(true);
+      expect(await status.evaluate(el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().height <= 88)).toBe(true);
       if (width === 1080) {
         expect(await status.locator("p").evaluate(el => parseFloat(getComputedStyle(el).fontSize)))
           .toBeGreaterThanOrEqual(16);
