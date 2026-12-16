@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Plus, Trash2 } from "lucide-react";
+import { Users, Plus, Trash2 } from "lucide-react";
+import { WizardHeading } from "@/components/setup/wizard-heading";
 import { WizardProgress } from "@/components/setup/wizard-progress";
 import { WizardStepFooter } from "@/components/setup/wizard-step-footer";
 import { PersonColorPicker } from "@/components/person-color-picker";
@@ -90,19 +91,19 @@ export default function SetupPeoplePage() {
     <>
       <WizardProgress current="people" />
       <Card>
-        <CardContent className="p-6 md:p-8">
-          <h1 className="text-2xl font-display tracking-tight mb-2">{t("title")}</h1>
-          <p className="text-muted-foreground text-sm mb-6">{t("description")}</p>
+        <CardContent className="p-4 sm:p-6 md:p-8">
+          <WizardHeading icon={Users} title={t("title")} description={t("description")} />
 
           <div className="flex flex-col gap-3">
             {drafts.map((d) => (
               <div
                 key={d.id}
-                className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 md:p-4"
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 rounded-2xl border border-border bg-secondary/25 p-3 md:p-4"
               >
                 <PersonAvatar name={d.name || "?"} color={d.color} size={44} />
-                <div className="flex flex-1 flex-col gap-2 min-w-0">
+                <div className={drafts.length > 1 ? "min-w-0" : "col-span-2 min-w-0"}>
                   <Input
+                    aria-label={t("namePlaceholder")}
                     placeholder={t("namePlaceholder")}
                     value={d.name}
                     onChange={(e) => updateDraft(d.id, { name: e.target.value })}
@@ -112,8 +113,21 @@ export default function SetupPeoplePage() {
                       {tRole(d.isChild, d.birthDate)}
                     </p>
                   )}
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <div className="flex items-center gap-2">
+                </div>
+                {drafts.length > 1 && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-11"
+                    onClick={() => removeRow(d.id)}
+                    aria-label={t("remove")}
+                  >
+                    <Trash2 className="size-4" strokeWidth={1.75} />
+                  </Button>
+                )}
+                <div className="col-span-full space-y-3">
+                  <div className="grid items-end gap-2 sm:grid-cols-[auto_1fr] sm:gap-5">
+                    <div className="flex min-h-11 items-center gap-2">
                       <Switch
                         aria-label={t("isChildAria", { name: d.name || "" })}
                         id={`is-child-${d.id}`}
@@ -124,29 +138,23 @@ export default function SetupPeoplePage() {
                         {t("isChildLabel")}
                       </Label>
                     </div>
-                    <Input
-                      type="date"
-                      aria-label={t("birthDateLabel")}
-                      value={d.birthDate}
-                      onChange={(e) => updateDraft(d.id, { birthDate: e.target.value })}
-                      className="w-auto flex-1 min-w-0"
-                    />
+                    <div className="grid min-w-0 gap-1.5">
+                      <Label htmlFor={`birth-date-${d.id}`}>{t("birthDateLabel")}</Label>
+                      <Input
+                        id={`birth-date-${d.id}`}
+                        type="date"
+                        value={d.birthDate}
+                        onChange={(e) => updateDraft(d.id, { birthDate: e.target.value })}
+                        className="min-w-0 max-w-full"
+                      />
+                    </div>
                   </div>
                   <PersonColorPicker
+                    className="gap-3 px-1 py-1 [&_button]:size-8"
                     value={d.color}
                     onChange={(hex) => updateDraft(d.id, { color: hex })}
                   />
                 </div>
-                {drafts.length > 1 && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => removeRow(d.id)}
-                    aria-label={t("remove")}
-                  >
-                    <Trash2 className="size-4" strokeWidth={1.75} />
-                  </Button>
-                )}
               </div>
             ))}
           </div>

@@ -46,7 +46,7 @@ export function TodoFilterBar({
       <div
         role="group"
         aria-label={t("filterByPerson")}
-        className="-mx-4 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
       >
         <PersonChip
           name={t("filterAll")}

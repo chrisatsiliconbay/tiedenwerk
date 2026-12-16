@@ -109,3 +109,34 @@ test("a section of the settings page itself opens in place", async ({ page }) =>
   await expect(section).toHaveClass(/settings-anchor-highlight/);
   await expect(section).toBeInViewport();
 });
+
+test("arrow keys browse results and Escape returns to the query before clearing it", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  const input = await openSettings(page);
+  await input.fill("Kalender");
+  const results = page.getByTestId("settings-search-result");
+  await expect(results.nth(1)).toBeVisible();
+  await input.press("ArrowDown");
+  await expect(results.first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(results.nth(1)).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(results.first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("Kalender");
+  await input.press("Escape");
+  await expect(input).toHaveValue("");
+  await expect(page.getByTestId("settings-categories")).toBeVisible();
+});
+
+test("a long unmatched query fits on a narrow phone and clearing it restores focus", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  const input = await openSettings(page);
+  await input.fill("xyz".repeat(40));
+  await expect(page.getByTestId("settings-search-empty")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await input.locator("..").getByRole("button").click();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
+});

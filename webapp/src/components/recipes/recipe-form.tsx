@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ImageIcon, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { TYPE } from "@/components/type-scale";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,7 +36,7 @@ function LinePreview({ line }: { line: string }) {
   const parsed = lineToIngredient(line);
   const amount = formatAmount(parsed.quantity, parsed.unit, locale);
   return (
-    <p className="mt-1 flex flex-wrap gap-1.5 pl-1 text-xs text-muted-foreground" data-testid="ingredient-preview">
+    <p className="mt-1 flex flex-wrap gap-1.5 [overflow-wrap:anywhere] pl-1 text-xs text-muted-foreground" data-testid="ingredient-preview">
       <span className="rounded bg-muted px-1.5 py-0.5">
         {t("placeholderQuantity")}: {amount || t("previewNone")}
       </span>
@@ -110,7 +111,7 @@ export function RecipeForm({
       }}
     >
       <Card className="p-4 sm:p-6">
-        <h2 className="mb-4 text-lg font-semibold">{t("form.sectionBasic")}</h2>
+        <h2 className={`mb-4 ${TYPE.section}`}>{t("form.sectionBasic")}</h2>
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="title">{t("form.fieldTitle")}</Label>
@@ -140,14 +141,14 @@ export function RecipeForm({
             {values.imageUrl || showPicker ? (
               <RecipeImagePicker value={values.imageUrl} onChange={(url) => set("imageUrl", url)} recipeName={values.title} />
             ) : (
-              <Button type="button" variant="outline" className="w-fit" onClick={() => setShowPicker(true)}>
+              <Button type="button" variant="outline" className="h-auto min-h-11 w-fit max-w-full whitespace-normal [overflow-wrap:anywhere]" onClick={() => setShowPicker(true)}>
                 <ImageIcon className="size-4" />
                 {t("form.addImage")}
               </Button>
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 min-[380px]:grid-cols-2 md:grid-cols-4">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="servings">{t("form.fieldServings")}</Label>
               <Input
@@ -205,12 +206,12 @@ export function RecipeForm({
       </Card>
 
       <Card className="p-4 sm:p-6">
-        <h2 className="text-lg font-semibold">{t("form.sectionIngredients")}</h2>
+        <h2 className={TYPE.section}>{t("form.sectionIngredients")}</h2>
         <p className="mb-4 mt-1 text-sm text-muted-foreground">{t("form.ingredientsHint")}</p>
         <div className="flex flex-col gap-5">
           {groupOrder.map((group) => (
             <div key={group ?? ""} className="flex flex-col gap-3">
-              {group && <h3 className="text-kiosk-label">{group}</h3>}
+              {group && <h3 className={`${TYPE.label} [overflow-wrap:anywhere]`}>{group}</h3>}
               {values.ingredients
                 .filter((l) => l.group === group)
                 .map((l, i) => (
@@ -238,7 +239,7 @@ export function RecipeForm({
                     <LinePreview line={l.line} />
                   </div>
                 ))}
-              <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => addLine(group)}>
+              <Button type="button" variant="outline" size="sm" className="h-auto min-h-11 w-fit max-w-full whitespace-normal [overflow-wrap:anywhere]" onClick={() => addLine(group)}>
                 <Plus className="size-4" />
                 {group ? t("form.addIngredientTo", { group }) : t("form.addIngredient")}
               </Button>
@@ -248,7 +249,7 @@ export function RecipeForm({
       </Card>
 
       <Card className="p-4 sm:p-6">
-        <h2 className="mb-4 text-lg font-semibold">{t("form.sectionInstructions")}</h2>
+        <h2 className={`mb-4 ${TYPE.section}`}>{t("form.sectionInstructions")}</h2>
         <ol className="flex flex-col gap-3">
           {values.steps.map((step, index) => (
             <li key={step.key} className="flex items-start gap-2">
@@ -265,7 +266,7 @@ export function RecipeForm({
                   className="[field-sizing:content] min-h-[4.5rem]"
                 />
                 {step.image_url && (
-                  <div className="mt-2 flex items-center gap-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
                     <img
                       src={step.image_url}
                       alt={t("form.stepImageAlt", { step: index + 1 })}
@@ -275,6 +276,7 @@ export function RecipeForm({
                       type="button"
                       variant="ghost"
                       size="sm"
+                      className="h-auto min-h-11 max-w-full whitespace-normal"
                       onClick={() => set("steps", values.steps.map((s) => (s.key === step.key ? { ...s, image_url: undefined } : s)))}
                     >
                       {t("form.removeStepImage")}
@@ -299,7 +301,7 @@ export function RecipeForm({
           type="button"
           variant="outline"
           size="sm"
-          className="mt-3"
+          className="mt-3 h-auto min-h-11 max-w-full whitespace-normal"
           onClick={() => set("steps", [...values.steps, { key: newKey(), text: "" }])}
         >
           <Plus className="size-4" />
@@ -307,9 +309,9 @@ export function RecipeForm({
         </Button>
       </Card>
 
-      <div className="flex gap-2">
+      <div className="flex flex-col-reverse gap-2 sm:flex-row">
         {cancel}
-        <Button type="submit" disabled={!values.title.trim() || submitting} className="flex-1">
+        <Button type="submit" disabled={!values.title.trim() || submitting} className="h-auto min-h-11 whitespace-normal sm:flex-1">
           {submitting ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
           {submitLabel}
         </Button>

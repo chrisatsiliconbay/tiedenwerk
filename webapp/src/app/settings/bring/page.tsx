@@ -126,7 +126,7 @@ export default function BringSettingsPage() {
             icon={ShoppingCart}
             title={t("title")}
             subtitle={t("subtitle")}
-            className="mb-8"
+            className="mb-6"
           />
           <Card className="p-6">
             <Skeleton className="h-5 w-32 mb-4" />
@@ -147,7 +147,7 @@ export default function BringSettingsPage() {
             icon={ShoppingCart}
             title={t("title")}
             subtitle={t("subtitle")}
-            className="mb-8"
+            className="mb-6"
           />
 
           <IntegrationStatusBanner
@@ -175,15 +175,17 @@ export default function BringSettingsPage() {
               </DialogHeader>
               <div className="flex flex-col gap-4 pt-4">
                 <div className="flex flex-col gap-2">
-                  <Label>{t("emailLabel")}</Label>
+                  <Label htmlFor="bring-email">{t("emailLabel")}</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                     <Input
                       type="email"
+                      id="bring-email"
+                      autoComplete="email"
                       placeholder={t("emailPlaceholder")}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="pl-10"
+                      className="h-11 pl-10"
                     />
                   </div>
                 </div>
@@ -206,7 +208,7 @@ export default function BringSettingsPage() {
                 )}
 
                 <Button
-                  className="w-full"
+                  className="min-h-11 w-full"
                   onClick={handleLogin}
                   disabled={!email || !password || loginMutation.isPending}
                 >
@@ -245,10 +247,10 @@ export default function BringSettingsPage() {
                       onValueChange={handleListChange}
                       disabled={loadingLists}
                     >
-                      <SelectTrigger className="flex-1">
+                      <SelectTrigger aria-label={t("activeListHeading")} className="h-auto min-h-11 min-w-0 flex-1 whitespace-normal text-left [&>span]:line-clamp-none [&>span]:[overflow-wrap:anywhere]">
                         <SelectValue placeholder={loadingLists ? t("listSelectLoading") : t("listSelectPlaceholder")} />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="max-w-[calc(100vw-2rem)] [overflow-wrap:anywhere]">
                         {(lists || []).map((list) => (
                           <SelectItem key={list.id} value={list.id}>
                             {list.name}
@@ -273,9 +275,9 @@ export default function BringSettingsPage() {
                 className="mb-6"
               >
                 <Card className="p-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <Clock className="size-5 text-muted-foreground" />
+                      <Clock className="size-5 shrink-0 text-muted-foreground" />
                       <div>
                         <p className="text-sm font-medium">{t("syncTitle")}</p>
                         <p className="text-xs text-muted-foreground">
@@ -286,6 +288,7 @@ export default function BringSettingsPage() {
                     <Button
                       variant="outline"
                       size="sm"
+                      className="min-h-11 w-full sm:w-auto"
                       onClick={handleSync}
                       disabled={isRefetching || bringSync.isPending}
                     >
@@ -307,42 +310,48 @@ export default function BringSettingsPage() {
                 <h2 className="text-sm font-medium text-muted-foreground mb-3 px-1">
                   {t("settingsHeading")}
                 </h2>
-                <Card className="divide-y divide-border/50">
-                  <div className="flex items-center justify-between p-4">
+                <Card className="gap-0 divide-y divide-border/50 py-0">
+                  <div className="flex items-start justify-between gap-4 p-4">
                     <div>
-                      <Label className="font-medium">{t("autoSyncLabel")}</Label>
-                      <p className="text-xs text-muted-foreground">
+                      <Label htmlFor="bring-autoSync" className="cursor-pointer font-medium">{t("autoSyncLabel")}</Label>
+                      <p id="bring-autoSync-hint" className="mt-1 text-sm text-muted-foreground">
                         {t("autoSyncDescription")}
                       </p>
                     </div>
                     <Switch
-                      aria-label={t("autoSyncDescription")}
+                      id="bring-autoSync"
+                      className="hit-44 mt-1"
+                      aria-describedby="bring-autoSync-hint"
                       checked={settings?.autoSync ?? true}
                       onCheckedChange={(checked) => handleSettingChange("autoSync", checked)}
                     />
                   </div>
-                  <div className="flex items-center justify-between p-4">
+                  <div className="flex items-start justify-between gap-4 p-4">
                     <div>
-                      <Label className="font-medium">{t("twoWayLabel")}</Label>
-                      <p className="text-xs text-muted-foreground">
+                      <Label htmlFor="bring-twoWay" className="cursor-pointer font-medium">{t("twoWayLabel")}</Label>
+                      <p id="bring-twoWay-hint" className="mt-1 text-sm text-muted-foreground">
                         {t("twoWayDescription")}
                       </p>
                     </div>
                     <Switch
-                      aria-label={t("twoWayDescription")}
+                      id="bring-twoWay"
+                      className="hit-44 mt-1"
+                      aria-describedby="bring-twoWay-hint"
                       checked={settings?.twoWaySync ?? true}
                       onCheckedChange={(checked) => handleSettingChange("twoWaySync", checked)}
                     />
                   </div>
-                  <div className="flex items-center justify-between p-4">
+                  <div className="flex items-start justify-between gap-4 p-4">
                     <div>
-                      <Label className="font-medium">{t("categoriesLabel")}</Label>
-                      <p className="text-xs text-muted-foreground">
+                      <Label htmlFor="bring-categories" className="cursor-pointer font-medium">{t("categoriesLabel")}</Label>
+                      <p id="bring-categories-hint" className="mt-1 text-sm text-muted-foreground">
                         {t("categoriesDescription")}
                       </p>
                     </div>
                     <Switch
-                      aria-label={t("categoriesDescription")}
+                      id="bring-categories"
+                      className="hit-44 mt-1"
+                      aria-describedby="bring-categories-hint"
                       checked={settings?.syncCategories ?? true}
                       onCheckedChange={(checked) => handleSettingChange("syncCategories", checked)}
                     />

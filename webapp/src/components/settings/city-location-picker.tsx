@@ -200,18 +200,18 @@ export function CityLocationPicker({ value, onChange }: CityLocationPickerProps)
           <RadioGroup
             value={value.type}
             onValueChange={(newType) => handleLocationTypeChange(newType as "city" | "coordinates")}
-            className="flex flex-col gap-3"
+            className="sm:grid-cols-2"
           >
-            <div className="flex items-center gap-3">
+            <div className="settings-choice">
               <RadioGroupItem value="city" id="city" />
-              <Label htmlFor="city" className="flex items-center gap-2 cursor-pointer">
+              <Label htmlFor="city" className="settings-choice-icon">
                 <MapPin className="size-4" />
                 {t("locationTypeCity")}
               </Label>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="settings-choice">
               <RadioGroupItem value="coordinates" id="coordinates" />
-              <Label htmlFor="coordinates" className="flex items-center gap-2 cursor-pointer">
+              <Label htmlFor="coordinates" className="settings-choice-icon">
                 <Navigation className="size-4" />
                 {t("locationTypeCoordinates")}
               </Label>

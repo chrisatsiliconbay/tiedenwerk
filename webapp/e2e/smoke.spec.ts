@@ -84,7 +84,7 @@ test.describe("Anonymous smoke", () => {
     // the six-cell code input actually renders behind it.
     if (await joinCta.isVisible().catch(() => false)) {
       await joinCta.click();
-      const firstCell = page.getByRole("textbox", { name: "Character 1" });
+      const firstCell = page.locator("#join-code");
       await expect(firstCell).toBeVisible();
     }
 

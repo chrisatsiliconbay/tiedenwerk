@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingStatus } from "@/components/loading-status";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { GiftIdeasList } from "@/components/gift-ideas-list";
@@ -59,15 +60,15 @@ const SECTION_TITLE: Record<SectionId, string> = { soon: "sectionSoon", month: "
 
 function BirthdaysSkeleton() {
   return (
-    <Card className="divide-y divide-border" aria-busy="true">
+    <Card className="divide-y divide-border" aria-hidden="true">
       {[1, 2, 3, 4, 5].map((i) => (
         <div key={i} className="flex items-center gap-4 p-4">
-          <Skeleton className="size-10 rounded-full" />
-          <div className="flex flex-1 flex-col gap-2">
-            <Skeleton className="h-4 w-40" />
-            <Skeleton className="h-3 w-24" />
+          <Skeleton className="size-10 shrink-0 rounded-full" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <Skeleton className="h-4 w-full max-w-40" />
+            <Skeleton className="h-3 w-2/3 max-w-24" />
           </div>
-          <Skeleton className="h-6 w-20 rounded-full" />
+          <Skeleton className="h-6 w-16 shrink-0 rounded-full sm:w-20" />
         </div>
       ))}
     </Card>
@@ -280,6 +281,7 @@ export default function BirthdaysPage() {
     </section>
   );
 
+  const empty = ready && entries.length === 0;
   const near = sections.filter((s) => s.id !== "later");
   const later = sections.find((s) => s.id === "later");
 
@@ -304,7 +306,7 @@ export default function BirthdaysPage() {
           }
           // On a phone the header has no actions: the FAB adds, and Import
           // sits under the list instead of on a line of its own up here.
-          actions={
+          actions={!empty && (
             <div className="hidden items-center gap-2 sm:flex">
               {/* Not on the wall: an address-book file is a job for a phone or a computer. */}
               <Button
@@ -322,27 +324,33 @@ export default function BirthdaysPage() {
                 {t("newButton")}
               </Button>
             </div>
-          }
+          )}
         />
 
         {error ? (
           <ErrorState onRetry={handleRetry} message={t("errorMessage")} />
         ) : isLoading ? (
-          <BirthdaysSkeleton />
+          <>
+            <LoadingStatus />
+            <BirthdaysSkeleton />
+          </>
         ) : entries.length === 0 ? (
-          <Card className="flex flex-col items-center gap-2 p-0 pb-4">
-            <EmptyState
-              icon={Cake}
-              title={t("emptyTitle")}
-              description={t("emptyDescription")}
-              action={{ label: t("emptyAction"), onClick: openNew, variant: "default" }}
-              className="w-full border-0"
-            />
-            <Button variant="outline" className="min-h-11 gap-2 sm:hidden" onClick={() => setIsImportOpen(true)}>
+          <EmptyState
+            icon={Cake}
+            title={t("emptyTitle")}
+            description={t("emptyDescription")}
+            action={{ label: t("emptyAction"), onClick: openNew, variant: "default" }}
+          >
+            <Button
+              variant="outline"
+              className="h-auto min-h-11 max-w-full gap-2 whitespace-normal wall-portrait:hidden"
+              onClick={() => setIsImportOpen(true)}
+              data-testid="birthday-import-open"
+            >
               <Upload className="size-4" aria-hidden="true" />
               {t("import.button")}
             </Button>
-          </Card>
+          </EmptyState>
         ) : (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -352,7 +360,7 @@ export default function BirthdaysPage() {
           >
             <Card className="p-4">
               <h2 className={`mb-3 ${TYPE.section}`}>{t("monthOverview")}</h2>
-              <div className="grid grid-cols-4 gap-1 min-[370px]:grid-cols-6 md:grid-cols-12" data-testid="birthday-months">
+              <div className="grid grid-cols-4 gap-1.5 min-[400px]:grid-cols-6 md:grid-cols-12" data-testid="birthday-months">
                 {monthNames.map((name, month) => {
                   const group = byMonth[month];
                   const current = familyDay.getMonth() === month;
@@ -362,9 +370,9 @@ export default function BirthdaysPage() {
                       key={month}
                       type="button"
                       className={cn(
-                        "flex min-h-14 flex-col items-center gap-1 rounded-lg px-1 py-2 text-sm hover:bg-accent",
-                        current && "font-semibold text-primary",
-                        expanded && "bg-primary/10 ring-1 ring-inset ring-primary",
+                        "flex min-h-14 min-w-0 flex-col items-center gap-1 rounded-xl bg-muted/30 px-1 py-2 text-sm hover:bg-accent",
+                        current && "bg-primary/10 font-semibold text-primary",
+                        expanded && "bg-primary text-primary-foreground hover:bg-primary",
                       )}
                       aria-label={name + " · " + group.length}
                       aria-current={current ? "date" : undefined}
@@ -373,10 +381,10 @@ export default function BirthdaysPage() {
                       onClick={() => setSelectedMonth(expanded ? null : month)}
                     >
                       {format(new Date(2000, month, 1), "MMM", { locale: dateLocale })}
-                      <span className={cn("h-1 w-full rounded-full bg-muted", group.length && "bg-primary/50", current && "bg-primary")} />
-                      <span aria-hidden="true" className="flex items-center justify-center gap-1 tabular-nums">
+                      <span className={cn("h-1 w-full rounded-full bg-muted", group.length && "bg-primary/50", current && "bg-primary", expanded && "bg-primary-foreground/60")} />
+                      <span aria-hidden="true" className="flex flex-wrap items-center justify-center gap-0.5 tabular-nums">
                         {group.slice(0, 3).map((entry) => (
-                          <span key={entry.key} className="size-1.5 rounded-full bg-primary" style={{ backgroundColor: entry.color ?? undefined }} />
+                          <span key={entry.key} className="size-1.5 rounded-full bg-current" style={{ backgroundColor: entry.color ?? undefined }} />
                         ))}
                         {group.length}
                       </span>
@@ -388,7 +396,7 @@ export default function BirthdaysPage() {
                 {selectedMonth !== null && (
                   <>
                     <div className="mt-3 flex items-center justify-between border-t pt-2">
-                      <h3 className={TYPE.section}>{monthNames[selectedMonth]}</h3>
+                      <h3 className={TYPE.section}>{monthNames[selectedMonth]} <span className="household-count">{byMonth[selectedMonth].length}</span></h3>
                       <Button variant="ghost" className="min-h-11" onClick={() => setSelectedMonth(null)}>{tCommon("close")}</Button>
                     </div>
                     {byMonth[selectedMonth].length ? (
@@ -472,7 +480,7 @@ export default function BirthdaysPage() {
       <BirthdayImportDialog open={isImportOpen} onOpenChange={setIsImportOpen} existing={birthdays ?? []} />
 
       {/* The phone's add button; from sm the header has one. */}
-      <FAB icon={Plus} onClick={openNew} ariaLabel={t("newButton")} className="sm:hidden" />
+      {!empty && <FAB icon={Plus} onClick={openNew} ariaLabel={t("newButton")} className="sm:hidden" />}
     </main>
   );
 }

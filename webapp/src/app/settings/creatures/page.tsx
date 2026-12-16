@@ -78,6 +78,7 @@ function useCurrencyName(currency: string): string {
 
 export default function CreaturesSettingsPage() {
   const t = useTranslations("settings.creatures");
+  const tRewards = useTranslations("settings.pocketMoney");
   const { data: people = [] } = usePeople();
   const { data: creatures = [] } = useCreatures();
   const { data: accounts = [] } = usePocketMoneyAccounts();
@@ -91,9 +92,27 @@ export default function CreaturesSettingsPage() {
         <PageHeader title={t("title")} icon={Sparkles} />
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
 
+        <nav aria-label={t("title")} className="flex flex-wrap gap-2">
+          {[
+            ["children", t("pointsLabel")],
+            ["home", t("homeLabel")],
+            ["growth", t("growthLabel")],
+            ["prices", t("pricesLabel")],
+            ["rewards", tRewards("rewardsTitle")],
+          ].map(([id, label]) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-accent focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+
         <RedemptionInbox nameOf={nameOf} />
 
-        <div id="children" data-setting="children" className="space-y-3">
+        <div id="children" data-setting="children" className="scroll-mt-24 space-y-3">
           {kids.length === 0 ? (
             <Card className="p-6 text-center text-sm text-muted-foreground">{t("noKidsHint")}</Card>
           ) : (
@@ -198,7 +217,7 @@ function ChildCreatureCard({
           />
         )}
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">{kid.name}</p>
+          <p className="font-semibold [overflow-wrap:anywhere]">{kid.name}</p>
           <p className="text-xs text-muted-foreground" data-testid="creature-current">
             {creature && on ? tPM(`species.${creature.species}.label` as never) : t("off")}
           </p>
@@ -221,11 +240,11 @@ function ChildCreatureCard({
         <div className="pt-3 border-t border-border space-y-3" data-testid="creature-pick">
           <p className="text-xs text-muted-foreground">{t("pickHint")}</p>
           <SpeciesPicker picked={picked} onPick={setPicked} />
-          <div className="flex gap-2">
-            <Button className="flex-1" disabled={!picked || busy} onClick={create} data-testid="creature-create">
+          <div className="flex flex-wrap gap-2">
+            <Button className="min-h-11 flex-1 basis-44 whitespace-normal" disabled={!picked || busy} onClick={create} data-testid="creature-create">
               {picked ? t("switchOnAs", { species: tPM(`species.${picked}.label` as never) }) : t("switchOn")}
             </Button>
-            <Button variant="outline" onClick={() => setPicking(false)}>
+            <Button variant="outline" className="min-h-11" onClick={() => setPicking(false)}>
               {tCommon("cancel")}
             </Button>
           </div>
@@ -303,8 +322,8 @@ function ChildCreatureCard({
             ) : (
               <ul className="space-y-0.5 text-sm">
                 {purchases.map((p) => (
-                  <li key={p.id} className="flex items-center gap-2" data-testid="purchase-row" data-item={p.item_id}>
-                    <span className="min-w-0 flex-1 truncate">{itemName(p.item_id)}</span>
+                  <li key={p.id} className="flex flex-wrap items-center gap-2" data-testid="purchase-row" data-item={p.item_id}>
+                    <span className="min-w-0 flex-1 basis-32 [overflow-wrap:anywhere]">{itemName(p.item_id)}</span>
                     <span className="tabular-nums text-muted-foreground">⭐ {t("purchaseCost", { count: p.cost })}</span>
                     <time dateTime={p.created_at} className="tabular-nums text-xs text-muted-foreground">
                       {new Date(p.created_at).toLocaleDateString(intlLocale, { day: "numeric", month: "short", year: "numeric" })}
@@ -312,7 +331,7 @@ function ChildCreatureCard({
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-8 px-2 text-xs [@media(pointer:coarse)]:h-11"
+                      className="ml-auto min-h-11 px-2 text-sm"
                       disabled={refund.isPending}
                       onClick={() => setRefunding(p)}
                       aria-label={t("refundAria", { item: itemName(p.item_id) })}

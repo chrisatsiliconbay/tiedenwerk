@@ -1,5 +1,6 @@
 "use client";
 
+import { useHomeGrid } from "@/hooks/use-home-grid";
 import { Fragment } from "react";
 import { useTranslations } from "next-intl";
 import { HomeClockBlock } from "@/components/widgets/home-clock-block";
@@ -69,6 +70,7 @@ export default function DashboardPage() {
 }
 
 function BuiltInHome() {
+  const gridRef = useHomeGrid();
   const t = useTranslations("dashboard");
   // Load theme settings from the database (applies theme CSS class, clock settings)
   const { showSeconds } = useThemeSettings();
@@ -235,12 +237,8 @@ function BuiltInHome() {
             inside were narrow enough to wrap "16° / 12°" (audit KB-02). A
             reading-measure cap belongs on prose, not a dashboard.
 
-            `[&>*]:h-full` used to stretch every card to its row's height so
-            neighbours matched. That is what turned a short card next to a tall
-            one into a visible hole — most obviously the unconfigured Stundenplan
-            widget, which left a ~500x230px void beside it (KB-06). Cards now
-            take their natural height, `auto-rows-min` sizes rows to content and
-            `items-start` keeps them top-aligned, so the grid packs instead.
+            Cards need their intrinsic height for useHomeGrid to measure how
+            much room is free under each one, even across a two-column card.
 
             Width is `w-full max-w-[2200px]`, not `w-[min(96vw,2200px)]`. The
             viewport unit measured the window while this grid sits inside a
@@ -259,7 +257,7 @@ function BuiltInHome() {
             the screens being talked to (RFC-005 §6). */}
         {w.messages && <MessageTakeover />}
 
-        <section className="festival-grid relative z-[1] mt-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 portrait:lg:grid-cols-2 2xl:grid-cols-5 min-[2000px]:grid-cols-6 auto-rows-min items-start gap-4 md:gap-6 w-full max-w-[2200px] mx-auto" aria-label={t("ariaWidgets")}>
+        <section className="festival-grid relative z-[1] mt-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 portrait:lg:grid-cols-2 2xl:grid-cols-5 min-[2000px]:grid-cols-6 auto-rows-min items-start [&>.h-full]:h-auto gap-4 md:gap-6 w-full max-w-[2200px] mx-auto" ref={gridRef} aria-label={t("ariaWidgets")}>
           <FloatingLightsFab />
           {/* First, and across the whole width: this is what the family has to
               act on, and it renders nothing at all when there is nothing — so

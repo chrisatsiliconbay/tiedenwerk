@@ -140,7 +140,7 @@ export default function EditVehiclePage({
                 description={t("confirmDelete", { name: vehicle.nickname })}
                 onConfirm={handleDelete}
               >
-                <Button variant="destructive" size="sm">
+                <Button variant="destructive" size="sm" className="min-h-11">
                   {t("delete")}
                 </Button>
               </ConfirmDestructive>
@@ -152,16 +152,16 @@ export default function EditVehiclePage({
           }
         />
 
-        <Card className="p-6 space-y-4">
+        <Card className="space-y-4 p-4 sm:p-6">
           <div className="space-y-2">
             <Label>{t("image")}</Label>
             <p className="text-sm text-muted-foreground">{t("imageHint")}</p>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             {imageUrl ? (
-              <img src={imageUrl} alt={nickname} className="w-32 h-20 object-contain rounded-md border border-border" />
+              <img src={imageUrl} alt={nickname} className="w-32 h-20 object-contain rounded-xl border border-border" />
             ) : (
-              <div className="w-32 h-20 rounded-md border border-dashed border-border flex items-center justify-center text-muted-foreground">
+              <div className="w-32 h-20 rounded-xl border border-dashed border-border flex items-center justify-center text-muted-foreground">
                 <Car className="size-8" />
               </div>
             )}
@@ -173,11 +173,11 @@ export default function EditVehiclePage({
                 onChange={handleImageChange}
                 className="hidden"
               />
-              <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={upload.isPending}>
+              <Button variant="outline" size="sm" className="min-h-11" onClick={() => fileInputRef.current?.click()} disabled={upload.isPending}>
                 {upload.isPending ? t("uploading") : t("uploadImage")}
               </Button>
               {imageUrl && (
-                <Button variant="ghost" size="sm" onClick={() => setImageUrl(null)}>
+                <Button variant="ghost" size="sm" className="min-h-11" onClick={() => setImageUrl(null)}>
                   {t("removeImage")}
                 </Button>
               )}
@@ -186,14 +186,16 @@ export default function EditVehiclePage({
         </Card>
 
         <Card>
-          <div className="p-6 flex flex-col gap-4">
+          <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-6">
             <div className="flex flex-col gap-2">
               <Label htmlFor="vehicle-nickname">{t("nickname")}</Label>
-              <Input id="vehicle-nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} />
+              <Input className="h-11" id="vehicle-nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} />
             </div>
             <div className="flex flex-col gap-2">
-              <Label>{t("color")}</Label>
+              <Label htmlFor="vehicle-color">{t("color")}</Label>
               <Input
+                id="vehicle-color"
+                className="h-11"
                 type="text"
                 placeholder="#22c55e"
                 value={color}
@@ -208,11 +210,11 @@ export default function EditVehiclePage({
           onConfigChange={(next) => setConfig(next as Record<string, unknown>)}
         />
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Button asChild variant="ghost" size="sm">
             <Link href="/settings/vehicles">{t("back")}</Link>
           </Button>
-          <div className="flex gap-2">
+          <div className="ml-auto flex flex-wrap justify-end gap-2 [&>button]:min-h-11">
             <ConfirmDestructive
               title={t("deleteDialogTitle")}
               description={t("confirmDelete", { name: vehicle.nickname })}

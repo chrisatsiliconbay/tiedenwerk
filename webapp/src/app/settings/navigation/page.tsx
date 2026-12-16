@@ -1,5 +1,7 @@
 "use client";
 
+import { reorderWithKeys } from "@/components/settings/reorder-keys";
+
 import { useState } from "react";
 import { Reorder, useDragControls } from "framer-motion";
 import { useTranslations } from "next-intl";
@@ -75,7 +77,7 @@ export default function NavigationSettingsPage() {
       id="main-content"
       className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset"
     >
-      <div className="relative z-10 max-w-2xl mx-auto space-y-6">
+      <div className="relative z-10 max-w-3xl mx-auto space-y-6">
         <PageHeader
           title={t("title")}
           icon={ListOrdered}
@@ -108,6 +110,7 @@ export default function NavigationSettingsPage() {
                   Icon={item.icon}
                   label={navEntryLabel(item, tNav)}
                   enabled={!hiddenItems.includes(href)}
+                  onMove={(event) => reorderWithKeys(event, order, href, handleReorder)}
                   onEnabledChange={(enabled) => {
                     const next = new Set(getHiddenNavItems());
                     if (enabled) next.delete(href);
@@ -142,7 +145,7 @@ export default function NavigationSettingsPage() {
         <Button
           variant="outline"
           onClick={handleReset}
-          className="w-full"
+          className="h-auto min-h-11 w-full whitespace-normal"
         >
           <RotateCcw className="size-4 mr-2" />
           {t("reset")}
@@ -172,12 +175,12 @@ function PinnedNavItemRow({
   const t = useTranslations("settings.navigation");
 
   return (
-    <div className="flex items-center gap-3 rounded-md bg-white/[0.02] px-3 py-2 select-none mb-1">
-      <span className="text-muted-foreground p-1 -ml-1" aria-hidden="true">
+    <div className="flex items-center gap-2 rounded-xl bg-primary/5 pr-2 py-2 select-none mb-1 sm:gap-3">
+      <span className="grid size-11 shrink-0 place-items-center text-primary" aria-hidden="true">
         <Pin className="size-4" />
       </span>
-      <Icon className="size-5" />
-      <span className="text-sm font-medium">{label}</span>
+      <Icon className="size-5 shrink-0 text-primary" />
+      <span className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">{label}</span>
       <span className="text-xs text-muted-foreground">{t("homeAlwaysFirst")}</span>
       <Switch className="ml-auto" checked={enabled} disabled aria-label={t("showItem", { label })} />
     </div>
@@ -190,6 +193,7 @@ function NavItemRow({
   label,
   enabled,
   isKiosk,
+  onMove,
   onEnabledChange,
 }: {
   href: string;
@@ -197,6 +201,7 @@ function NavItemRow({
   label: string;
   enabled: boolean;
   isKiosk: boolean;
+  onMove: React.KeyboardEventHandler<HTMLButtonElement>;
   onEnabledChange: (enabled: boolean) => void;
 }) {
   // Per-item dragControls + dragListener=false constrains the drag
@@ -210,18 +215,20 @@ function NavItemRow({
       value={href}
       dragListener={false}
       dragControls={controls}
-      className="flex items-center gap-3 rounded-md bg-white/[0.02] hover:bg-accent/50 px-3 py-2 select-none"
+      className="flex items-center gap-2 rounded-xl hover:bg-accent/50 pr-2 py-1 select-none sm:gap-3"
     >
       <button
         type="button"
         onPointerDown={(e) => controls.start(e)}
-        className="touch-none cursor-grab active:cursor-grabbing text-muted-foreground p-1 -ml-1"
-        aria-label={t("dragToReorder")}
+        onKeyDown={onMove}
+        aria-keyshortcuts="ArrowUp ArrowDown"
+        className="grid size-11 shrink-0 touch-none cursor-grab place-items-center rounded-xl text-muted-foreground hover:bg-muted active:cursor-grabbing"
+        aria-label={`${label} · ${t("dragToReorder")}`}
       >
         <GripVertical className="size-4" />
       </button>
-      <Icon className="size-5" />
-      <span className="text-sm font-medium">{label}</span>
+      <Icon className="size-5 shrink-0 text-primary" />
+      <span className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">{label}</span>
       <Switch className="ml-auto" checked={enabled} onCheckedChange={onEnabledChange} disabled={!canHideNavItem(href, isKiosk)} aria-label={t("showItem", { label })} />
     </Reorder.Item>
   );

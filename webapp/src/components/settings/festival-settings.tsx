@@ -92,19 +92,19 @@ export function FestivalSettingsCard() {
           <ul className="divide-y divide-border rounded-lg border">
             {BUILT_FESTIVALS.map((id) => (
               <li key={id} className="px-3 py-2">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
+                <div className="flex flex-col gap-2 min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between min-[480px]:gap-3">
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
                     <Label htmlFor={`festival-${id}`} className="text-sm">
                       {t(`festivalName.${id}` as never)}
                     </Label>
                     <p className="text-xs text-muted-foreground">{t(`festivalWhen.${id}` as never)}</p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-3">
+                  <div className="flex shrink-0 items-center justify-between gap-3">
                     <Button
                       type="button"
                       variant={previewing === id ? "outline" : "ghost"}
                       size="sm"
-                      className="h-8 px-2 text-xs"
+                      className="min-h-11 px-2 text-sm"
                       aria-pressed={previewing === id}
                       onClick={() => (previewing === id ? stopFestivalPreview() : startFestivalPreview(id))}
                       data-testid={`festival-preview-${id}`}

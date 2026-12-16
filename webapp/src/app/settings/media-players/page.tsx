@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Music } from "lucide-react";
+import { Music, Plus } from "lucide-react";
 import { useHomeAssistantEntities, useHomeAssistantStatus } from "@/hooks/use-home-assistant";
 import {
   useMediaPlayers,
@@ -33,17 +33,18 @@ export default function MediaPlayersSettingsPage() {
 
   return (
     <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-      <div className="relative z-10 max-w-2xl mx-auto flex flex-col gap-6">
+      <div className="relative z-10 max-w-3xl mx-auto flex flex-col gap-5 [overflow-wrap:anywhere] [&_h1]:whitespace-normal [&_h1+div]:whitespace-normal max-[400px]:[&_h1]:text-lg">
         <PageHeader icon={Music} title={t("settingsTitle")} subtitle={t("settingsDescription")} />
 
-        <Card className="p-6">
-          <ul className="mb-6 flex flex-col gap-2">
+        <Card className="p-3 sm:p-5">
+          <ul className="mb-5 flex flex-col gap-3 empty:hidden">
             {players.map((p) => (
               <li
                 key={p.id}
-                className="flex items-center justify-between rounded-xl border border-border bg-background/50 px-4 py-3"
+                className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-muted/30 p-3"
               >
-                <span>{p.nickname}</span>
+                <Music className="size-9 shrink-0 rounded-xl bg-primary/10 p-2 text-primary" aria-hidden="true" />
+                <span id={`player-name-${p.id}`} className="min-w-0 flex-1 basis-32 font-semibold">{p.nickname}</span>
                 <ConfirmDestructive
                   title={t("removeDialogTitle")}
                   description={t("confirmRemove", { name: p.nickname })}
@@ -60,7 +61,8 @@ export default function MediaPlayersSettingsPage() {
                 >
                   <Button
                     variant="ghost"
-                    className="min-h-[44px] text-destructive"
+                    aria-describedby={`player-name-${p.id}`}
+                    className="ml-auto min-h-11 text-destructive hover:text-destructive"
                   >
                     {t("remove")}
                   </Button>
@@ -76,10 +78,11 @@ export default function MediaPlayersSettingsPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
             <select
-              className="min-h-[44px] rounded-lg border border-border bg-background px-2"
+              className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 text-sm"
               aria-label={t("pickEntity")}
+              disabled={save.isPending}
               value={picked}
               onChange={(e) => setPicked(e.target.value)}
             >
@@ -91,7 +94,7 @@ export default function MediaPlayersSettingsPage() {
               ))}
             </select>
             <Button
-              className="min-h-[44px]"
+              className="h-auto min-h-11 whitespace-normal"
               disabled={!picked || save.isPending}
               onClick={() => {
                 const entity = entities.find((e) => e.entity_id === picked);
@@ -100,10 +103,13 @@ export default function MediaPlayersSettingsPage() {
                   nickname: String(entity?.attributes?.friendly_name ?? picked),
                   position: players.length,
                   config: { entity_id: picked },
+                }, {
+                  onSuccess: () => setPicked(""),
+                  onError: () => toast.error(t("commandFailed")),
                 });
-                setPicked("");
               }}
             >
+              <Plus className="size-4" aria-hidden="true" />
               {t("addPlayer")}
             </Button>
           </div>

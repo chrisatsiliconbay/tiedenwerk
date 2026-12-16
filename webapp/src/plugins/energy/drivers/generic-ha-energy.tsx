@@ -161,7 +161,7 @@ function EnergyConfigForm() {
   if (loadingSettings) {
     return (
       <Card>
-        <div className="p-6">
+        <div className="p-4 sm:p-5">
           <div className="flex items-center gap-3">
             <Loader2 className="size-5 animate-spin text-muted-foreground" />
             <span className="text-muted-foreground">{t("loadingHint")}</span>
@@ -220,12 +220,12 @@ function EnergyConfigForm() {
       {/* Solar Configuration */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
         <Card>
-          <div className="p-6">
+          <div className="p-4 sm:p-5">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-lg bg-orange-500/10">
                 <Sun className="size-5 text-orange-500" />
               </div>
-              <h2 className="font-medium">{t("solarHeading")}</h2>
+              <h2 className="font-semibold">{t("solarHeading")}</h2>
             </div>
             <div className="flex flex-col gap-4">
               <EntitySelector
@@ -250,12 +250,12 @@ function EnergyConfigForm() {
       {/* Battery Configuration */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
         <Card>
-          <div className="p-6">
+          <div className="p-4 sm:p-5">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-lg bg-success/10">
                 <Battery className="size-5 text-success" />
               </div>
-              <h2 className="font-medium">{t("batteryHeading")}</h2>
+              <h2 className="font-semibold">{t("batteryHeading")}</h2>
             </div>
             <div className="flex flex-col gap-4">
               <EntitySelector
@@ -340,12 +340,12 @@ function EnergyConfigForm() {
       {/* Grid Configuration */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
         <Card>
-          <div className="p-6">
+          <div className="p-4 sm:p-5">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-lg bg-destructive/10">
                 <Zap className="size-5 text-destructive" />
               </div>
-              <h2 className="font-medium">{t("gridHeading")}</h2>
+              <h2 className="font-semibold">{t("gridHeading")}</h2>
             </div>
             <div className="flex flex-col gap-4">
               <EntitySelector
@@ -402,13 +402,13 @@ function EnergyConfigForm() {
       {/* Home Consumption Configuration */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
         <Card>
-          <div className="p-6">
+          <div className="p-4 sm:p-5">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-lg bg-info/10">
                 <Home className="size-5 text-info" />
               </div>
               <div>
-                <h2 className="font-medium">{t("homeHeading")}</h2>
+                <h2 className="font-semibold">{t("homeHeading")}</h2>
                 <p className="text-xs text-muted-foreground">{t("homeOptional")}</p>
               </div>
             </div>
@@ -437,7 +437,7 @@ function EnergyConfigForm() {
       {/* Cost Configuration */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
         <Card>
-          <div className="p-6">
+          <div className="p-4 sm:p-5">
             <h2 className="font-medium mb-1">{t("costsHeading")}</h2>
             <p className="text-xs text-muted-foreground mb-4">{t("costsDescription")}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -505,14 +505,14 @@ function EnergyConfigForm() {
       {/* Screensaver Display */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
         <Card>
-          <div className="p-6">
-            <div className="flex items-center justify-between">
+          <div className="p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-purple-500/10">
                   <Monitor className="size-5 text-purple-500" />
                 </div>
                 <div>
-                  <Label className="font-medium">{t("screensaverLabel")}</Label>
+                  <Label className="font-semibold">{t("screensaverLabel")}</Label>
                   <p className="text-xs text-muted-foreground">
                     {t("screensaverDescription")}
                   </p>
@@ -531,13 +531,13 @@ function EnergyConfigForm() {
       {/* Chart Configuration */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
         <Card>
-          <div className="p-6">
+          <div className="p-4 sm:p-5">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-lg bg-cyan-500/10">
                 <LineChart className="size-5 text-cyan-500" />
               </div>
               <div>
-                <h2 className="font-medium">{t("chartHeading")}</h2>
+                <h2 className="font-semibold">{t("chartHeading")}</h2>
                 <p className="text-xs text-muted-foreground">
                   {t("chartHeadingDescription")}
                 </p>
@@ -565,7 +565,7 @@ function EnergyConfigForm() {
 
       {/* Save Button */}
       <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={saveConfig.isPending || priceInvalid.import || priceInvalid.export}>
+        <Button className="h-auto min-h-11 w-full whitespace-normal sm:w-auto" onClick={handleSave} disabled={saveConfig.isPending || priceInvalid.import || priceInvalid.export}>
           {saveConfig.isPending ? (
             <>
               <Loader2 className="size-4 mr-2 animate-spin" />

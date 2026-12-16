@@ -48,3 +48,39 @@ test("the preview shows the screensaver, a news tap keeps it, a key ends it", as
   await expect(clock).toHaveCount(0);
   await expect(button).toBeVisible();
 });
+
+test("on a narrow phone the first headline clears the wake hint and remains readable during photo rotation", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.route("**/rest/v1/settings?*", route => {
+    const key = new URL(route.request().url()).searchParams.get("key");
+    if (key === "eq.photo_source") return route.fulfill({ json: [{ value: { source: "upload" } }] });
+    if (key === "eq.screensaver") {
+      return route.fulfill({ json: [{ value: { showNews: true, photoRotationInterval: 5 } }] });
+    }
+    return route.continue();
+  });
+  await page.route("**/api/photos?*", route => route.fulfill({
+    json: {
+      photos: ["linen", "moor"].map(id => ({ id, url: `/brand/contours-${id}.svg`, width: 320, height: 240 })),
+      total: 2,
+    },
+  }));
+  await page.route("**/api/news?*", route => route.fulfill({
+    json: { news: [1, 2, 3].map(id => ({
+      title: `${TITLE} ${id}`, link: `https://example.org/news/${id}`, category: "Lokal",
+      source: "e2e", sourceName: "E2E", pubDate: new Date().toUTCString(),
+    })) },
+  }));
+  await establishSession(page, familyCode!, "idle-phone-rotation");
+  await page.goto("/settings/screensaver", { waitUntil: "domcontentloaded" });
+  await page.locator("#screensaver-preview").click();
+  const first = page.locator(".screensaver-photo-in");
+  await expect(first).toBeVisible({ timeout: 15_000 });
+  await first.evaluate(img => img.setAttribute("data-first-frame", ""));
+  await expect(page.locator(".screensaver-photo-out[data-first-frame]")).toHaveCount(1, { timeout: 15_000 });
+  const news = page.locator('[data-saver-block="news"]');
+  await expect(news.getByRole("button").first()).toBeInViewport({ ratio: 0.99 });
+  const hint = await page.getByTestId("screensaver-touch-hint").boundingBox();
+  const block = await news.boundingBox();
+  expect(hint!.y + hint!.height).toBeLessThanOrEqual(block!.y);
+});

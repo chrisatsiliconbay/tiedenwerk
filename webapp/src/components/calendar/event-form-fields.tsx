@@ -40,11 +40,11 @@ export function EventFormFields({ idPrefix, value, onChange, today }: EventFormF
           <Button
             id={`${idPrefix}-${which}-date`}
             variant="outline"
-            className="h-11 min-w-0 flex-1 justify-start text-left font-normal"
+            className="h-auto min-h-11 min-w-0 flex-[1_1_12rem] justify-start whitespace-normal text-left font-normal"
             aria-label={`${which === "start" ? t("fieldStart") : t("fieldEnd")}: ${format(date, "PPPP", { locale: dateLocale })}`}
           >
             <CalendarIcon className="mr-2 size-4 shrink-0" />
-            <span className="truncate">{format(date, value.allDay ? "EEE, P" : "EEE, PP", { locale: dateLocale })}</span>
+            <span className="[overflow-wrap:anywhere]">{format(date, value.allDay ? "EEE, P" : "EEE, PP", { locale: dateLocale })}</span>
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
@@ -83,14 +83,14 @@ export function EventFormFields({ idPrefix, value, onChange, today }: EventFormF
       {(["start", "end"] as const).map((which) => (
         <div key={which} className="flex flex-col gap-2" data-form-row={which}>
           <Label htmlFor={`${idPrefix}-${which}-date`}>{which === "start" ? t("fieldStart") : t("fieldEnd")}</Label>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {dayButton(which)}
             {!value.allDay && (
               <Input
                 id={`${idPrefix}-${which}-time`}
                 type="time"
                 aria-label={which === "start" ? t("fieldStartTime") : t("fieldEndTime")}
-                className="h-11 w-32 shrink-0"
+                className="h-11 min-w-0 flex-[1_0_8rem]"
                 value={which === "start" ? value.startTime : value.endTime}
                 onChange={(e) =>
                   onChange(

@@ -68,7 +68,7 @@ export function PointAdjustments({ kid }: { kid: Person }) {
         <p className="text-xs text-muted-foreground mt-1">{t("pointsHint")}</p>
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-[7rem_1fr]">
+      <div className="grid gap-2 sm:grid-cols-[7rem_1fr] [&_input]:h-11">
         <div className="space-y-1">
           <Label htmlFor={amountId}>{t("adjustAmountLabel")}</Label>
           <Input
@@ -102,7 +102,7 @@ export function PointAdjustments({ kid }: { kid: Person }) {
           onClick={() => submit(1)}
           aria-label={t("adjustAddAria", { name: kid.name })}
           data-testid="adjust-add"
-          className="[@media(pointer:coarse)]:h-11"
+          className="min-h-11 flex-1 sm:flex-none"
         >
           <Plus className="size-4" />
           {t("adjustAdd")}
@@ -114,7 +114,7 @@ export function PointAdjustments({ kid }: { kid: Person }) {
           onClick={() => submit(-1)}
           aria-label={t("adjustRemoveAria", { name: kid.name })}
           data-testid="adjust-remove"
-          className="[@media(pointer:coarse)]:h-11"
+          className="min-h-11 flex-1 sm:flex-none"
         >
           <Minus className="size-4" />
           {t("adjustRemove")}
@@ -129,18 +129,18 @@ export function PointAdjustments({ kid }: { kid: Person }) {
         ) : (
           <ul className="space-y-0.5 text-sm">
             {adjustments.slice(0, SHOWN).map((a) => (
-              <li key={a.id} className="flex items-center gap-2" data-testid="adjustment-row">
+              <li key={a.id} className="flex flex-wrap items-center gap-2" data-testid="adjustment-row">
                 <span className={`tabular-nums font-medium ${a.points > 0 ? "text-success" : "text-destructive"}`}>
                   {a.points > 0 ? `+${a.points}` : `−${Math.abs(a.points)}`}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-muted-foreground">{a.note ?? ""}</span>
+                <span className="min-w-0 flex-1 basis-32 text-muted-foreground [overflow-wrap:anywhere]">{a.note ?? ""}</span>
                 <time dateTime={a.created_at} className="tabular-nums text-xs text-muted-foreground">
                   {new Date(a.created_at).toLocaleDateString(intlLocale, { day: "numeric", month: "short", year: "numeric" })}
                 </time>
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="h-8 px-2 text-xs [@media(pointer:coarse)]:h-11"
+                  className="ml-auto min-h-11 px-2 text-sm"
                   disabled={busy}
                   onClick={() => remove.mutateAsync(a.id).then(() => toast.success(t("adjustTakenBack"))).catch(fail)}
                   aria-label={t("adjustTakeBackAria", { count: a.points })}

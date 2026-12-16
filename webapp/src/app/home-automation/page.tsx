@@ -314,19 +314,20 @@ export default function HausautomationPage() {
             </Badge>
           )}
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
+            className="size-11 rounded-full"
             onClick={() => void refetchStates()}
             disabled={fetchingStates || !isConnected}
             aria-label={t("refreshAria")}
           >
             <RefreshCw className={`size-5 ${fetchingStates ? "animate-spin" : ""}`} />
           </Button>
-          <Link href="/settings/homeassistant">
-            <Button variant="ghost" size="icon" aria-label={t("settingsAria")}>
+          <Button asChild variant="outline" size="icon" className="size-11 rounded-full" aria-label={t("settingsAria")}>
+            <Link href="/settings/homeassistant">
               <Settings className="size-5" />
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </>
       }
     />
@@ -337,13 +338,13 @@ export default function HausautomationPage() {
       value={tab}
       onValueChange={selectTab}
       aria-label={t("viewsAria")}
-      className="h-auto max-w-full flex-wrap self-start"
+      className="household-switch h-auto max-w-full flex-wrap self-start"
     >
-      <SegmentedControlItem value={DEVICES_TAB} className="min-h-[44px] px-3 sm:min-h-0">
+      <SegmentedControlItem value={DEVICES_TAB} className="min-h-11 px-3">
         {devicesTabLabel(settings, t("tabDevices"))}
       </SegmentedControlItem>
       {dashboards.map((dashboard) => (
-        <SegmentedControlItem key={dashboard.id} value={dashboard.id} className="min-h-[44px] px-3 sm:min-h-0">
+        <SegmentedControlItem key={dashboard.id} value={dashboard.id} className="min-h-11 px-3">
           {dashboard.title}
         </SegmentedControlItem>
       ))}
@@ -420,7 +421,7 @@ export default function HausautomationPage() {
               <p className="font-display text-base font-semibold">{t("notConnectedTitle")}</p>
               <p className="text-sm text-muted-foreground">{t("notConnectedDescription")}</p>
             </div>
-            <Button variant="outline" asChild>
+            <Button variant="outline" className="min-h-11 w-full sm:w-auto" asChild>
               <Link href="/settings/homeassistant">{t("notConnectedAction")}</Link>
             </Button>
           </div>
@@ -701,7 +702,7 @@ function RoomGroup({
       data-room-card
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/60 p-4"
+      className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border/70 bg-card/80 p-4 elev-sm"
     >
       {/*
         Name, chips, "All off" on one line where they fit. Where they do not
@@ -711,7 +712,7 @@ function RoomGroup({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <span
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10"
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10"
             style={
               room?.color
                 ? { backgroundColor: `${room.color}20`, color: room.color }
@@ -721,7 +722,7 @@ function RoomGroup({
             {/* eslint-disable-next-line react-hooks/static-components -- iconFor() hands back one of a fixed set of module-level icons, never a new component */}
             <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
           </span>
-          <h2 className={TYPE.section}>{room ? room.name : unroomedLabel}</h2>
+          <h2 className={`min-w-0 break-words ${TYPE.section}`}>{room ? room.name : unroomedLabel}</h2>
         </div>
         {status}
       </div>

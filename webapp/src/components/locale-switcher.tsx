@@ -56,7 +56,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
             // text size or the horizontal padding, so the pills stay narrow.
             "inline-flex min-h-11 items-center justify-center px-3 py-1 rounded-full transition-colors",
             current === code
-              ? "bg-month-primary text-month-primary-foreground"
+              ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:text-foreground",
           )}
           aria-pressed={current === code}

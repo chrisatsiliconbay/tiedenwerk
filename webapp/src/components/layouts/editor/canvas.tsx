@@ -344,7 +344,7 @@ export function EditorCanvas({
   const fontSize = (i: Item) => (surface === "home" ? homeTextPx : textPx)(i.text, grid.width, grid.height);
 
   return (
-    <div ref={ref} className="relative w-full min-w-0">
+    <div ref={ref} className="relative w-full min-w-0 max-lg:order-[-2]">
       {/* The navigation bar's height, which the canvas stays above. */}
       <div ref={navRef} aria-hidden="true" className="invisible absolute left-0 top-0 w-px" style={{ height: "var(--nav-spacing)" }} />
       {scale > 0 && (
@@ -367,7 +367,6 @@ export function EditorCanvas({
               height: grid.height,
               transform: `scale(${scale})`,
               transformOrigin: "0 0",
-              background: surface === "home" ? undefined : "linear-gradient(160deg, #23272f 0%, #12151a 100%)",
             }}
             onMouseDown={pressCanvas}
             // A pen or a finger: the corners grow to a finger's size (the first touch tells, where the media query does not).
@@ -476,7 +475,7 @@ export function EditorCanvas({
                         // A drag on the box moves it; the page does not pan under it.
                         touchAction: editable ? "none" : undefined,
                         boxShadow: selected
-                          ? `0 0 0 ${3 / (scale || 1)}px hsl(var(--primary))`
+                          ? `inset 0 0 0 ${1 / zoom}px white, 0 0 0 ${2 / zoom}px hsl(var(--primary)), 0 0 0 ${3 / zoom}px white`
                           : below(item)
                             ? `0 0 0 ${2 / (scale || 1)}px hsl(var(--destructive))`
                             : editable

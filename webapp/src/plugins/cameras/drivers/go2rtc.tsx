@@ -14,7 +14,6 @@ import {
   Loader2,
   Eye,
   EyeOff,
-  GripVertical,
   Power,
   PowerOff,
   Bell,
@@ -308,7 +307,7 @@ function Go2rtcConfigForm() {
   if (isLoading) {
     return (
       <Card>
-        <CardContent className="p-6">
+        <CardContent className="p-3 sm:p-5">
           <div className="flex items-center gap-3">
             <Loader2 className="size-5 animate-spin text-muted-foreground" />
             <span className="text-muted-foreground">{t("loadingHint")}</span>
@@ -326,7 +325,7 @@ function Go2rtcConfigForm() {
         animate={{ opacity: 1, y: 0 }}
       >
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-3 sm:p-5">
             {cameras.length === 0 ? (
               <div className="text-center py-8">
                 <Video className="size-12 mx-auto text-muted-foreground/50 mb-4" />
@@ -334,7 +333,7 @@ function Go2rtcConfigForm() {
                 <p className="text-sm text-muted-foreground mb-4">
                   {t("emptyDescription")}
                 </p>
-                <Button onClick={openAddDialog} variant="outline">
+                <Button className="h-auto min-h-11 whitespace-normal" onClick={openAddDialog} variant="outline">
                   <Plus className="size-4 mr-2" />
                   {t("emptyAddButton")}
                 </Button>
@@ -346,17 +345,17 @@ function Go2rtcConfigForm() {
                   .map((camera) => (
                     <div
                       key={camera.id}
-                      className={`flex items-center gap-3 p-3 rounded-lg border transition-colors ${
+                      className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border p-3 transition-colors sm:grid-cols-[auto_minmax(0,1fr)_auto] ${
                         camera.enabled
-                          ? "border-border bg-background/50"
-                          : "border-border/50 bg-muted/30 opacity-60"
+                          ? "border-border/70 bg-muted/30"
+                          : "border-dashed border-border text-muted-foreground"
                       }`}
                     >
-                      <GripVertical className="size-4 text-muted-foreground cursor-grab" />
+                      <Video className="size-10 rounded-xl bg-primary/10 p-2.5 text-primary" aria-hidden="true" />
 
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium truncate">{camera.name}</span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold">{camera.name}</span>
                           <Badge variant="outline" className="text-xs">
                             {camera.stream_type.toUpperCase()}
                           </Badge>
@@ -377,12 +376,12 @@ function Go2rtcConfigForm() {
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="col-span-full flex items-center justify-end gap-2 border-t border-border/60 pt-2 sm:col-span-1 sm:border-0 sm:pt-0">
                         <Button
                           variant="ghost"
                           size="icon"
                           onClick={() => handleToggle(camera)}
-                          className="size-8"
+                          className="size-11"
                           aria-label={camera.enabled ? t("disableAria", { name: camera.name }) : t("enableAria", { name: camera.name })}
                         >
                           {camera.enabled ? (
@@ -396,7 +395,7 @@ function Go2rtcConfigForm() {
                           variant="ghost"
                           size="icon"
                           onClick={() => openEditDialog(camera)}
-                          className="size-8"
+                          className="size-11"
                           aria-label={t("editCameraAria", { name: camera.name })}
                         >
                           <Pencil className="size-4" />
@@ -412,7 +411,7 @@ function Go2rtcConfigForm() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="size-8 text-destructive hover:text-destructive"
+                            className="ml-2 size-11 text-destructive hover:text-destructive"
                             aria-label={t("deleteAria", { name: camera.name })}
                           >
                             <Trash2 className="size-4" />
@@ -430,7 +429,7 @@ function Go2rtcConfigForm() {
       {/* Add Camera button (only shown when list is non-empty) */}
       {cameras.length > 0 && (
         <div className="flex justify-end">
-          <Button onClick={openAddDialog}>
+          <Button className="h-auto min-h-11 whitespace-normal" onClick={openAddDialog}>
             <Plus className="size-4 mr-2" />
             {t("addButton")}
           </Button>
@@ -444,7 +443,7 @@ function Go2rtcConfigForm() {
         transition={{ delay: 0.1 }}
       >
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-3 sm:p-5">
             <h2 className="font-medium mb-3">{t("streamTypesHeading")}</h2>
             <div className="flex flex-col gap-3 text-sm">
               <div>
@@ -475,7 +474,7 @@ function Go2rtcConfigForm() {
         if (!open) resetForm();
         setDialogOpen(open);
       }}>
-        <DialogContent>
+        <DialogContent className="max-h-[85dvh] overflow-y-auto [overflow-wrap:anywhere]">
           <DialogHeader>
             <DialogTitle>
               {editingCamera ? t("dialogEditTitle") : t("dialogAddTitle")}

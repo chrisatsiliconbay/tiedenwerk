@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Loader2, Check, AlertCircle } from "lucide-react";
+import { CalendarDays, Loader2, Check, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { WizardHeading } from "@/components/setup/wizard-heading";
 import { WizardProgress } from "@/components/setup/wizard-progress";
 import { WizardStepFooter } from "@/components/setup/wizard-step-footer";
 import { useCreateIcsCalendar, useGoogleConfigured } from "@/hooks";
@@ -36,7 +37,14 @@ export default function SetupCalendarPage() {
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<TestResult | null>(null);
 
+  const revision = useRef(0);
+  const invalidateTest = () => {
+    revision.current += 1;
+    setTestResult(null);
+  };
+
   const handleTest = async () => {
+    const started = revision.current;
     if (!url.trim()) return;
     setTesting(true);
     setTestResult(null);
@@ -48,10 +56,10 @@ export default function SetupCalendarPage() {
       });
       const data = (await res.json()) as TestResult;
       if (!data.ok) console.warn("ICS feed test failed:", data.error);
-      setTestResult(data);
+      if (started === revision.current) setTestResult(data);
     } catch (err) {
       console.error("ICS feed test failed", err);
-      setTestResult({ ok: false });
+      if (started === revision.current) setTestResult({ ok: false });
     } finally {
       setTesting(false);
     }
@@ -80,19 +88,18 @@ export default function SetupCalendarPage() {
   return (
     <>
       <WizardProgress current="calendar" />
-      <Card><CardContent className="p-6 md:p-8">
-        <h1 className="text-2xl font-display tracking-tight mb-2">{t("title")}</h1>
-        <p className="text-muted-foreground text-sm mb-6">{t("description")}</p>
+      <Card><CardContent className="p-4 sm:p-6 md:p-8">
+        <WizardHeading icon={CalendarDays} title={t("title")} description={t("description")} />
 
         {googleConfigured === false && <GoogleClientCard id="setup-google-client" />}
 
         {/* Google Calendar — OAuth connect lives in settings */}
-        <div className="rounded-lg border border-border/60 p-4 mb-6 flex items-start gap-3">
+        <div className="rounded-2xl border border-border bg-secondary/25 p-4 my-5 flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="flex-1">
             <p className="font-medium text-sm">{t("googleTitle")}</p>
             <p className="text-xs text-muted-foreground mt-0.5">{t("googleBody")}</p>
           </div>
-          <Button variant="outline" size="sm" asChild className="shrink-0">
+          <Button variant="outline" size="sm" asChild className="h-auto min-h-11 whitespace-normal">
             <Link href="/settings/google">{t("googleButton")}</Link>
           </Button>
         </div>
@@ -113,23 +120,26 @@ export default function SetupCalendarPage() {
             <Label htmlFor="setup-cal-url">{t("urlLabel")}</Label>
             <Input
               id="setup-cal-url"
+              inputMode="url"
+              autoCapitalize="none"
+              spellCheck={false}
               placeholder={t("urlPlaceholder")}
               value={url}
               onChange={(e) => {
                 setUrl(e.target.value);
-                setTestResult(null);
+                invalidateTest();
               }}
             />
             <p className="text-xs text-muted-foreground">{t("urlHint")}</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={handleTest}
               disabled={!url.trim() || testing}
-              className="self-start"
+              className="h-auto min-h-11 w-full whitespace-normal sm:w-auto sm:self-start"
             >
               {testing ? (
                 <>
@@ -142,7 +152,8 @@ export default function SetupCalendarPage() {
             </Button>
             {testResult && (
               <span
-                className={`text-sm flex items-center gap-1 ${
+                role="status"
+                className={`text-sm flex items-center gap-2 [overflow-wrap:anywhere] ${
                   testResult.ok ? "text-success" : "text-destructive"
                 }`}
               >

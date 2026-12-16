@@ -48,3 +48,15 @@ test("a long settings page keeps its back button in view while it scrolls", asyn
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await expect(header).not.toHaveAttribute("data-stuck");
 });
+
+test("long settings titles fit a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await establishSession(page, familyCode!, "settings-narrow-title");
+  for (const route of ["news", "stonks"]) {
+    await page.goto(`/settings/${route}`);
+    const heading = page.getByRole("heading", { level: 1 });
+    await expect(heading).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    expect(await heading.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+});

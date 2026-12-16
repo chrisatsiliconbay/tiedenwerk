@@ -593,12 +593,12 @@ export default function CataloguePage() {
           actions={
             <>
               {isConnected && (
-                <Button variant="outline" onClick={() => setImportOpen(true)}>
-                  <Download className="mr-2 size-4" />
+                <Button variant="outline" className="min-h-11 max-w-full whitespace-normal" onClick={() => setImportOpen(true)}>
+                  <Download className="size-4 shrink-0" />
                   {t("importRooms")}
                 </Button>
               )}
-              <Button onClick={() => setAddOpen(true)}>
+              <Button className="min-h-11 max-w-full whitespace-normal" onClick={() => setAddOpen(true)}>
                 <Plus className="mr-2 size-4" />
                 {t("addDevice")}
               </Button>
@@ -704,6 +704,8 @@ export default function CataloguePage() {
           ) : (
             <>
               <Input
+                aria-label={t("search")}
+                className="h-11 shrink-0"
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
                 placeholder={t("search")}
@@ -718,7 +720,7 @@ export default function CataloguePage() {
                     // on a wall screen, and the device's name is its name.
                     <label
                       key={entity.entity_id}
-                      className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors hover:bg-muted/60 ${
+                      className={`flex min-h-11 shrink-0 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors hover:bg-muted/60 ${
                         isTicked ? "border-primary bg-primary/[0.06]" : "border-border/60"
                       } ${adding ? "pointer-events-none opacity-50" : ""}`}
                     >
@@ -729,8 +731,10 @@ export default function CataloguePage() {
                         disabled={adding}
                         onChange={(e) => toggleTicked(entity.entity_id, e.target.checked)}
                       />
-                      <span className="min-w-0 flex-1 truncate">{name}</span>
-                      <span className="shrink-0 truncate text-xs text-muted-foreground">{entity.entity_id}</span>
+                      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                        <span className="block font-medium">{name}</span>
+                        <span className="block text-xs text-muted-foreground">{entity.entity_id}</span>
+                      </span>
                     </label>
                   );
                 })}
@@ -932,15 +936,14 @@ function DeviceRow({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-lg border border-border bg-background/50 p-3",
+        "flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 sm:flex-nowrap",
         handle && "gap-1.5 py-2 pl-1 pr-2 sm:gap-3 sm:p-3 sm:pl-1.5",
       )}
     >
       {handle}
-      {/* On a phone a grip and three buttons leave the name too little room;
-          the picture is the one thing in the row that can go. */}
+
       <div
-        className={cn("relative size-12 shrink-0 overflow-hidden rounded-lg bg-muted", handle && "hidden sm:block")}
+        className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-muted"
       >
         {item.image_url ? (
           <img src={item.image_url} alt="" className="size-full object-cover" />
@@ -951,7 +954,7 @@ function DeviceRow({
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{item.name}</p>
+        <p className="font-medium [overflow-wrap:anywhere]">{item.name}</p>
         {/* A `<div>`, not `<p>`: `roomLabel` is a skeleton (a `<div>`) while
             rooms are still loading, and a block element can't nest inside
             a paragraph without an invalid-HTML console error. */}
@@ -969,7 +972,7 @@ function DeviceRow({
             {/* On a phone the state rides under the name: three 44 px buttons
                 beside a badge would leave the name a few letters wide. */}
             {item.kind === "ha_entity" && (
-              <Badge variant={state ? "secondary" : "neutral"} className="shrink-0 sm:hidden">
+              <Badge variant={state ? "secondary" : "neutral"} className="max-w-full whitespace-normal [overflow-wrap:anywhere] sm:hidden">
                 {state ? state.state : t("unavailable")}
               </Badge>
             )}
@@ -977,37 +980,39 @@ function DeviceRow({
         )}
       </div>
       {item.kind === "ha_entity" && (
-        <Badge variant={state ? "secondary" : "neutral"} className="hidden shrink-0 sm:inline-flex">
+        <Badge variant={state ? "secondary" : "neutral"} className="hidden max-w-32 whitespace-normal [overflow-wrap:anywhere] sm:inline-flex">
           {state ? state.state : t("unavailable")}
         </Badge>
       )}
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onToggleFavourite}
-        disabled={favouritePending}
-        aria-pressed={item.favourite}
-        aria-label={t("favourite", { name: item.name })}
-      >
-        <Star className={item.favourite ? "size-4 fill-current text-amber-500" : "size-4"} />
-      </Button>
-      <Button variant="ghost" size="icon" onClick={onEdit} aria-label={`${tCommon("edit")} ${item.name}`}>
-        <Pencil className="size-4" />
-      </Button>
-      <ConfirmDestructive
-        title={t("remove")}
-        description={t("removeConfirm")}
-        onConfirm={onDelete}
-      >
+      <div className="flex w-full shrink-0 items-center justify-end gap-1 border-t border-border/50 pt-1 sm:w-auto sm:border-0 sm:pt-0 [&_button]:size-11">
         <Button
           variant="ghost"
           size="icon"
-          className="text-destructive"
-          aria-label={`${t("remove")} ${item.name}`}
+          onClick={onToggleFavourite}
+          disabled={favouritePending}
+          aria-pressed={item.favourite}
+          aria-label={t("favourite", { name: item.name })}
         >
-          <Trash2 className="size-4" />
+          <Star className={item.favourite ? "size-4 fill-current text-amber-500" : "size-4"} />
         </Button>
-      </ConfirmDestructive>
+        <Button variant="ghost" size="icon" onClick={onEdit} aria-label={`${tCommon("edit")} ${item.name}`}>
+          <Pencil className="size-4" />
+        </Button>
+        <ConfirmDestructive
+          title={t("remove")}
+          description={<><span className="font-medium [overflow-wrap:anywhere]">{item.name}</span>{t("removeConfirm")}</>}
+          onConfirm={onDelete}
+        >
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-destructive hover:text-destructive"
+            aria-label={`${t("remove")} ${item.name}`}
+          >
+            <Trash2 className="size-4" />
+          </Button>
+        </ConfirmDestructive>
+      </div>
     </div>
   );
 }

@@ -251,10 +251,10 @@ export function EditorInspector({
   }
 
   return (
-    <Card className="flex flex-col gap-4 p-4" data-testid="inspector">
+    <Card className={`min-w-0 flex flex-col gap-4 p-4 ${count > 0 ? "max-lg:order-[-1] border-primary/40" : ""}`} data-testid="inspector">
       {count > 1 ? (
         <>
-          <h2 className="font-display text-base font-semibold" data-testid="inspector-selection">
+          <h2 className="font-display text-base font-semibold text-primary [overflow-wrap:anywhere]" data-testid="inspector-selection">
             {t("selected", { count })}
           </h2>
           <div className="flex flex-col gap-2" data-testid="inspector-arrange">
@@ -289,7 +289,7 @@ export function EditorInspector({
         <p className="text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
         <>
-          <h2 className="font-display text-base font-semibold" data-testid="inspector-title">{label(item)}</h2>
+          <h2 className="font-display text-base font-semibold text-primary [overflow-wrap:anywhere]" data-testid="inspector-title">{label(item)}</h2>
           {below && (
             <div className="flex flex-col gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3" data-testid="inspector-below-minimum">
               <p className="text-xs text-destructive">{t("belowMinimum", { w: spec!.min.w, h: spec!.min.h })}</p>

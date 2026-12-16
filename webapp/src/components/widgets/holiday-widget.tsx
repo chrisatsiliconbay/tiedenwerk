@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
-import { WidgetCard } from "@/components/widget-card";
+import { WidgetStatus, WidgetCard, widgetHeaderLink } from "@/components/widget-card";
 import { useHolidayRegion, useToday } from "@/hooks";
 import { daysUntilHoliday, nextHolidays } from "@/lib/holidays";
 import { holidayLabel } from "@/lib/holidays/label";
@@ -64,7 +64,7 @@ export function HolidayWidget({ maxItems = 3, className = "" }: HolidayWidgetPro
   const headerRight = (
     <Link
       href="/calendar"
-      className="p-1 rounded-lg hover:bg-accent/50 transition-colors"
+      className={widgetHeaderLink}
       aria-label={t("viewCalendarAria")}
     >
       <ChevronRight className="size-4 text-muted-foreground" />
@@ -97,8 +97,8 @@ export function HolidayWidget({ maxItems = 3, className = "" }: HolidayWidgetPro
                   {holiday.emoji}
                 </span>
                 <div className="min-w-[6.5rem] flex-1">
-                  <p className="line-clamp-2 hyphens-auto break-words text-sm font-medium leading-snug">{holidayLabel(holiday, tHolidays)}</p>
-                  <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground tabular-nums">
+                  <p className="line-clamp-2 hyphens-auto break-words text-sm font-medium leading-snug wall-portrait:text-base">{holidayLabel(holiday, tHolidays)}</p>
+                  <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground wall-portrait:text-sm tabular-nums">
                     <span className="whitespace-nowrap">{day(holiday.date)}</span>
                     {holiday.dayOff && (
                       <span className="inline-flex min-w-0 items-start gap-1 text-success">
@@ -119,20 +119,17 @@ export function HolidayWidget({ maxItems = 3, className = "" }: HolidayWidgetPro
             );
           })}
           {holidays.length === 0 && region !== null && (
-            <div className="flex flex-col items-center justify-center py-4 text-muted-foreground">
-              <CalendarHeart className="size-8 mb-2 opacity-20" />
-              <p className="text-sm">{t("emptyState")}</p>
-            </div>
+            <WidgetStatus message={t("emptyState")} />
           )}
           {/* Only when the region is known to be unset: a read that failed says
               nothing about it, and must not ask a family that chose one to choose. */}
           {region === null && !isLoading && !isError && (
             <Link
               href="/settings/holidays"
-              className="flex flex-col items-center justify-center gap-1 py-4 text-center text-muted-foreground hover:text-foreground"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-muted/40 px-3 py-2 text-center text-primary hover:bg-accent"
             >
-              <CalendarHeart className="size-8 mb-1 opacity-20" />
-              <p className="text-sm">{t("noRegion")}</p>
+              <ChevronRight className="order-last size-5 shrink-0" aria-hidden="true" />
+              <p className="text-sm wall-portrait:text-base">{t("noRegion")}</p>
             </Link>
           )}
         </motion.div>

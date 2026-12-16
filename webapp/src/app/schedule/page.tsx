@@ -280,13 +280,13 @@ export default function SchedulePage() {
         onValueChange={(value) => {
           if (value) setSelectedChildId(value);
         }}
-        className="flex-wrap justify-end gap-1.5"
+        className="household-switch flex-wrap justify-end gap-1 p-1"
         aria-label={t("childSelectorAria")}
       >
         {children.map((child) => (
-          <ToggleGroupItem key={child.id} value={child.id} className="h-11 gap-2 rounded-full px-3">
+          <ToggleGroupItem key={child.id} value={child.id} aria-label={child.name} className="min-h-11 gap-2 rounded-xl px-2 sm:px-3">
             <PersonAvatar name={child.name} color={child.color} avatarUrl={child.avatar_url} size={24} />
-            <span className="hidden sm:inline">{child.name}</span>
+            <span className="max-w-28 truncate">{child.name}</span>
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
@@ -487,11 +487,11 @@ function ProgressStrip({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <span className={TYPE.count}>
+            <span className="household-count">
               {completed}/{lessons.length}
             </span>
             <div
-              className="h-1.5 w-24 overflow-hidden rounded-full bg-muted/40"
+              className="h-2 flex-1 overflow-hidden rounded-full bg-muted sm:w-36 sm:flex-none"
               role="progressbar"
               aria-valuenow={completed}
               aria-valuemin={0}

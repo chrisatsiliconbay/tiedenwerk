@@ -293,3 +293,28 @@ test("one car: no strip and no tabs, just the card", async ({ page, baseURL }, t
   expect(hits.vehicles).toBeGreaterThan(0);
   expect(hits.states).toBeGreaterThan(0);
 });
+
+test("a long vehicle name and the sensor id stay readable in the phone detail sheet", async ({ page, baseURL }, testInfo) => {
+  const nickname = "FamilienfahrzeugmitbesonderslangemNamen";
+  const sensor = "sensor.layout_blitz_inside";
+  await stub(page, () => [{ ...BLITZ, nickname, config: { inside_temperature: sensor, battery_level: "sensor.layout_blitz_battery" } }]);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, baseURL, `vehicle-sensor-${testInfo.project.name}`);
+  const tile = card(page).getByTestId("vehicle-tiles").locator("[data-tile-open]");
+  await tile.click();
+  const sheet = page.getByRole("dialog");
+  const name = sheet.getByText(nickname, { exact: true });
+  const id = sheet.getByText(sensor, { exact: true });
+  await expect(name).toBeVisible();
+  for (const viewport of [{ width: 320, height: 640 }, { width: 667, height: 375 }]) {
+    await page.setViewportSize(viewport);
+    await name.scrollIntoViewIfNeeded();
+    await expect(name).toBeInViewport();
+    await expect.poll(() => name.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await id.scrollIntoViewIfNeeded();
+    await expect(id).toBeInViewport();
+    await expect.poll(() => sheet.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+});

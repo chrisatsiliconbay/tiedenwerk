@@ -8,7 +8,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { WidgetCard } from "@/components/widget-card";
+import { WidgetStatus, WidgetCard, widgetHeaderLink } from "@/components/widget-card";
 import { ChecklistItem } from "@/components/checklist-item";
 import { useShoppingItems, useUpdateShoppingItem } from "@/hooks";
 import { toast } from "sonner";
@@ -99,7 +99,7 @@ export function ShoppingWidget({ maxItems = 4, className = "" }: ShoppingWidgetP
           totalOpen > 0 ? (
             <Badge variant="neutral" className="tabular-nums">{t("openCount", { count: totalOpen })}</Badge>
           ) : (
-            <Link href="/shopping" className="rounded-lg p-1 transition-colors hover:bg-accent/50" aria-label={t("viewAllAria")}>
+            <Link href="/shopping" className={widgetHeaderLink} aria-label={t("viewAllAria")}>
               <ChevronRight className="size-4 text-muted-foreground" />
             </Link>
           )
@@ -112,16 +112,14 @@ export function ShoppingWidget({ maxItems = 4, className = "" }: ShoppingWidgetP
               <ChecklistItem
                 checked={false}
                 onCheckedChange={() => handleToggle(it.id)}
+                className="wall-portrait:[&_label]:text-base"
                 label={it.name}
                 meta={it.quantity ? <span className="tabular-nums">{it.quantity}{it.unit ? ` ${it.unit}` : ""}</span> : undefined}
               />
             </motion.div>
           ))}
           {displayItems.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-6 text-muted-foreground">
-              <ShoppingCart className="mb-2 size-8 text-primary/20" strokeWidth={1.75} />
-              <p className="text-sm">{t("emptyState")}</p>
-            </div>
+            <WidgetStatus message={t("emptyState")} />
           )}
         </motion.div>
         {totalOpen > maxItems && (

@@ -59,7 +59,7 @@ export function NoteCard({
       data-on-wall={onWall || undefined}
       data-pinned={note.pinned || undefined}
       style={style}
-      className={`group relative flex w-full min-w-0 flex-col gap-3 rounded-xl border border-border/60 border-t-4 [border-top-color:var(--note-edge)] bg-[var(--note-paper)] p-5 text-left text-foreground elev-sm transition-shadow hover:elev-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:bg-card dark:[border-top-color:var(--note-edge-dark)] ${
+      className={`group relative flex w-full min-w-0 flex-col gap-3 rounded-2xl border border-border/60 border-t-4 [border-top-color:var(--note-edge)] bg-[var(--note-paper)] p-5 text-left text-foreground elev-sm transition-shadow hover:elev-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:bg-card dark:[border-top-color:var(--note-edge-dark)] ${
         note.pinned ? "elev-md" : ""
       } ${drawn ? "col-span-full" : ""}`}
     >
@@ -90,7 +90,7 @@ export function NoteCard({
         </span>
       )}
 
-      <span className="mt-auto flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+      <span className="mt-auto flex min-w-0 flex-wrap items-center gap-2 border-t border-current/10 pt-3 text-xs text-muted-foreground">
         {author && (
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: author.color }} aria-hidden="true" />

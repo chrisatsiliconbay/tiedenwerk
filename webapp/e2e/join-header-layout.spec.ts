@@ -205,6 +205,55 @@ test.describe("setup wizard header", () => {
     );
   });
 
+  test("family setup fits a narrow screen and discards results for edited connection details", async ({ page }) => {
+    await establishSession(page, process.env.FAMILY_CODE!, device());
+    await page.context().addCookies([{ name: "NEXT_LOCALE", value: "en", url: page.url() }]);
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.waitForTimeout(2500);
+
+    for (const step of ["people", "weather", "calendar", "homeassistant"]) {
+      await page.goto(`/setup/${step}`, { waitUntil: "domcontentloaded" });
+      await expect(page.getByTestId("wizard-progress")).toHaveAttribute("data-step", step);
+      if (step === "people") {
+        await page.getByRole("button", { name: "Add another" }).click();
+        await expect(page.locator('input[type="date"]')).toHaveCount(2);
+        await page.getByRole("textbox", { name: "Name", exact: true }).last().fill("Mia");
+      } else if (step === "weather") {
+        await page.locator('label[for="coordinates"]').click();
+      } else {
+        const calendar = step === "calendar";
+        const endpoint = calendar ? "**/api/calendar/test-ics" : "**/api/homeassistant";
+        const field = page.locator(calendar ? "#setup-cal-url" : "#ha-url");
+        const check = page.getByRole("button", { name: calendar ? "Test feed" : "Test connection" });
+        const status = page.locator("main [role=status].text-success");
+        const json = calendar ? { ok: true, eventCount: 2 } : { config: { location_name: "Kitchen" } };
+        await page.route(endpoint, (route) => route.fulfill({ json }));
+        await field.fill("https://example.invalid/test");
+        if (!calendar) await page.locator("#ha-token").fill("example");
+        await check.click();
+        await expect(status).toBeVisible();
+        if (calendar) await field.fill("https://example.invalid/changed");
+        else await page.locator("#ha-token").fill("changed");
+        await expect(status).toHaveCount(0);
+
+        let release!: () => void;
+        const pending = new Promise<void>((resolve) => { release = resolve; });
+        await page.route(endpoint, async (route) => {
+          await pending;
+          await route.fulfill({ json });
+        });
+        const request = page.waitForRequest(endpoint);
+        await check.click();
+        await request;
+        await field.fill("https://example.invalid/another");
+        release();
+        await expect(check).toBeEnabled();
+        await expect(status).toHaveCount(0);
+      }
+      expect(await sidewaysScroll(page), step).toBe(0);
+    }
+  });
+
   for (const locale of ["de", "en", "fr"]) {
     test(`/setup (${locale}): wordmark, pills and "exit" don't overlap at 320–390px`, async ({ page }) => {
       await establishSession(page, process.env.FAMILY_CODE!, device());
@@ -229,7 +278,8 @@ test.describe("setup wizard header", () => {
         expect(intersection(pills, wordmark), `${width}px: pills on the wordmark`).toBe(0);
         expect(intersection(pills, exit), `${width}px: pills on "exit"`).toBe(0);
         expect(intersection(wordmark, exit), `${width}px: wordmark on "exit"`).toBe(0);
-        // The header only: the step's own button row is not this test's subject.
+        await expect(page.getByTestId("wizard-continue")).toBeVisible();
+        expect(await sidewaysScroll(page), `${width}px: setup scrolls sideways`).toBe(0);
         const pastEdge = await page.evaluate(() => {
           const vw = document.documentElement.clientWidth;
           return [...document.querySelectorAll("main header *")]
@@ -239,5 +289,23 @@ test.describe("setup wizard header", () => {
         expect(pastEdge, `${width}px: header runs off the right edge`).toEqual([]);
       }
     });
+  }
+});
+
+test("the mobile welcome puts both actions first and the forms stay centred on desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await openJoin(page, "families", "en");
+  const actions = page.getByRole("button", { name: /^(Create a family space|Join with a code)$/ });
+  await expect(actions).toHaveCount(2);
+  await expect(actions.last()).toBeInViewport({ ratio: 1 });
+  await actions.last().click();
+  await expect(page.getByRole("textbox", { name: "Character 1" })).toHaveId("join-code");
+  await page.setViewportSize({ width: 1440, height: 960 });
+  for (const selector of ["#join-code", "#create-family-name"]) {
+    if (selector === "#create-family-name") await page.getByRole("button", { name: "Create new" }).click();
+    await expect(page.locator(selector)).toBeVisible();
+    const form = await box(page, "main form");
+    expect(form.width).toBeLessThan(540);
+    expect(Math.abs(form.x + form.width / 2 - 720)).toBeLessThan(10);
   }
 });

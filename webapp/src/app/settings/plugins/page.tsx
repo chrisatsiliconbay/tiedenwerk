@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Puzzle } from "lucide-react";
+import { useState } from "react";
+import { SettingsListFilter } from "@/components/settings/settings-list-filter";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -14,8 +16,15 @@ import type { EnabledPluginsMap } from "@/hooks/use-enabled-plugins";
 
 export default function PluginsSettingsPage() {
   const t = useTranslations("settings.plugins");
+  const [query, setQuery] = useState("");
+  const term = query.trim().toLowerCase();
   const { data: enabled = {} as EnabledPluginsMap } = useEnabledPlugins();
   const update = useUpdateEnabledPlugins();
+
+  const visiblePlugins = PLUGINS.filter(p =>
+    [p.id, t(`label.${p.id}` as never), t(`description.${p.id}` as never)]
+      .some(text => text.toLowerCase().includes(term)),
+  );
 
   function isEnabled(p: SurfacePlugin): boolean {
     return isPluginEnabled(enabled, p.id, p.defaultEnabled ?? true);
@@ -42,25 +51,28 @@ export default function PluginsSettingsPage() {
           icon={Puzzle}
         />
 
-        <Card className="p-6">
-          <p className="text-sm text-muted-foreground mb-4">{t("intro")}</p>
+        <p className="text-sm text-muted-foreground">{t("intro")}</p>
+        <SettingsListFilter value={query} onChange={setQuery} empty={!!PLUGINS.length && !visiblePlugins.length} />
+        <Card className={PLUGINS.length && !visiblePlugins.length ? "hidden" : "p-4 sm:px-5"}>
 
           {PLUGINS.length === 0 ? (
             <p className="text-muted-foreground">{t("noPlugins")}</p>
           ) : (
-            <div className="space-y-4">
-              {PLUGINS.map((p) => {
+            <div className="divide-y divide-border/60">
+              {visiblePlugins.map((p) => {
                 const Icon = p.navItem.icon;
                 const checked = isEnabled(p);
                 return (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between gap-4 py-2 border-b border-border last:border-0"
+                    className="flex items-start justify-between gap-3 py-4 first:pt-0 last:pb-0"
                   >
                     <div className="flex items-start gap-3 min-w-0">
-                      <Icon className="size-5 mt-0.5 text-muted-foreground" />
-                      <div className="min-w-0">
-                        <Label className="font-medium" htmlFor={`plugin-${p.id}`}>
+                      <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${checked ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
+                        <Icon className="size-5" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 [overflow-wrap:anywhere]">
+                        <Label className="cursor-pointer font-medium" htmlFor={`plugin-${p.id}`}>
                           {t(`label.${p.id}` as never)}
                         </Label>
                         <p className="text-sm text-muted-foreground mt-0.5">
@@ -74,6 +86,7 @@ export default function PluginsSettingsPage() {
                       // decorative to assistive tech (audit KB-18).
                       aria-label={t(`label.${p.id}` as never)}
                       id={`plugin-${p.id}`}
+                      className="hit-44 mt-1"
                       checked={checked}
                       onCheckedChange={(v) => toggle(p.id, v)}
                     />

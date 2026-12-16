@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { Palette, Moon, Sun, Clock, Loader2, Type, Wind } from "lucide-react";
+import { Check, Palette, Moon, Sun, Clock, Loader2, Type, Wind } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import { format } from "date-fns";
 import { Card } from "@/components/ui/card";
@@ -242,12 +242,12 @@ export default function ThemeSettingsPage() {
 
   return (
     <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-      <div className="relative z-10 max-w-2xl mx-auto">
+      <div className="relative z-10 max-w-3xl mx-auto">
         <PageHeader
           icon={Palette}
           title={t("title")}
           subtitle={t("subtitle")}
-          className="mb-8"
+          className="mb-5 [&_h1]:whitespace-normal [&_h1]:[overflow-wrap:anywhere] [&_h1+div]:whitespace-normal"
         />
 
         {isLoading || isLoadingFontStyle || isLoadingFontStyleCjk ? (
@@ -272,26 +272,28 @@ export default function ThemeSettingsPage() {
                 <p className="text-sm text-muted-foreground mb-4">
                   {t("monthlyThemeIntro")}
                 </p>
-                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                <div className="grid grid-cols-3 min-[400px]:grid-cols-4 sm:grid-cols-6 gap-3">
                   {MONTHLY_THEMES.map((themeItem, index) => (
                     <button
                       key={themeItem.class}
                       onClick={() => handleThemeOverride(index)}
+                      aria-pressed={activeTheme === index}
+                      aria-label={monthLabel(index, true)}
                       disabled={updateSetting.isPending}
-                      className={`relative p-2 rounded-lg text-center transition-all ${
+                      className={`relative rounded-xl px-1 py-3 text-center transition-colors ${
                         activeTheme === index
-                          ? "ring-2 ring-offset-2 ring-offset-background ring-white scale-105"
-                          : "hover:scale-105"
+                          ? "ring-2 ring-offset-2 ring-offset-background ring-primary"
+                          : "hover:ring-1 hover:ring-primary/50"
                       } ${updateSetting.isPending ? "opacity-50" : ""}`}
                       style={{ backgroundColor: `${themeItem.color}20` }}
                     >
                       <div
-                        className="size-6 rounded-full mx-auto mb-1"
+                        className="size-7 rounded-full mx-auto mb-1"
                         style={{ backgroundColor: themeItem.color }}
                       />
-                      <span className="text-xs">{monthLabel(index, false)}</span>
-                      {index === currentMonth && themeOverride === null && (
-                        <div className="absolute -top-1 -right-1 size-3 bg-success rounded-full" />
+                      <span className="text-sm font-medium">{monthLabel(index, false)}</span>
+                      {activeTheme === index && (
+                        <Check aria-hidden="true" className="absolute right-1 top-1 size-4 rounded-full bg-primary p-0.5 text-primary-foreground" />
                       )}
                     </button>
                   ))}
@@ -300,7 +302,7 @@ export default function ThemeSettingsPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="mt-4"
+                    className="mt-4 h-auto min-h-11 whitespace-normal"
                     onClick={handleResetTheme}
                     disabled={updateSetting.isPending}
                   >
@@ -323,7 +325,7 @@ export default function ThemeSettingsPage() {
               </h2>
               <Card className="p-4">
                 <p className="text-sm text-muted-foreground mb-4">{t("paletteIntro")}</p>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 [overflow-wrap:anywhere]">
                   {PALETTES.map(({ id, light, dark }) => ({ id, ...(isDarkMode ? dark : light) })).map((p) => (
                     <button
                       key={p.id}

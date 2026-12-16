@@ -4,6 +4,8 @@ import { Lightbulb } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { useState } from "react";
+import { SettingsListFilter } from "@/components/settings/settings-list-filter";
 import { PageHeader } from "@/components/page-header";
 import { useContextRules, useSetRuleConfig, useSetRuleEnabled } from "@/hooks/use-attention";
 import { useTimeFormat } from "@/hooks/use-time-format";
@@ -52,14 +54,22 @@ function settingValues(rule: Rule, saved: Record<string, unknown> | undefined): 
  */
 export default function HintsSettingsPage() {
   const t = useTranslations("settings.hints");
+  const [query, setQuery] = useState("");
+  const term = query.trim().toLowerCase();
   const { data: rules } = useContextRules();
   const setEnabled = useSetRuleEnabled();
   const setConfig = useSetRuleConfig();
   const format = useFormatter();
   const { formatHourLabel } = useTimeFormat();
 
-  // A row says on or off; without one, the rule's own default (a rule can
-  // ship off). The same answer the engine acts on.
+  const rulesToShow = RULES.map(rule => ({
+    rule,
+    title: t.has(`rules.${rule.id}.title`) ? t(`rules.${rule.id}.title`) : rule.title,
+    description: t.has(`rules.${rule.id}.description`) ? t(`rules.${rule.id}.description`) : rule.description,
+  })).filter(({ rule, title, description }) =>
+    [rule.id, title, description].some(text => text.toLowerCase().includes(term)),
+  );
+
   const rows = new Map((rules ?? []).map((r) => [r.rule_id, r]));
 
   return (
@@ -78,36 +88,27 @@ export default function HintsSettingsPage() {
           icon={Lightbulb}
           title={t("title")}
           subtitle={t("description")}
-          className="mb-8"
         />
 
-        <Card className="divide-y">
-          {RULES.map((rule) => {
+        <SettingsListFilter value={query} onChange={setQuery} empty={!rulesToShow.length} />
+        <Card className="gap-0 divide-y divide-border/60 py-0 empty:hidden">
+          {rulesToShow.map(({ rule, title, description }) => {
             const row = rows.get(rule.id);
             const isOn = ruleEnabled(rule, row && { enabled: row.enabled !== false });
             const values = settingValues(rule, row?.config);
             return (
               <div key={rule.id} className="p-4">
                 <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    {/* Translated, falling back to the rule's own English wording.
-                        A German household should not read English rule names in an
-                        otherwise German interface — and the fallback means a rule
-                        added tomorrow still shows something sensible rather than a
-                        missing-key placeholder. */}
-                    <p className="font-medium">{t.has(`rules.${rule.id}.title`) ? t(`rules.${rule.id}.title`) : rule.title}</p>
-                    <p className="text-muted-foreground mt-0.5 text-sm">
-                      {t.has(`rules.${rule.id}.description`)
-                        ? t(`rules.${rule.id}.description`)
-                        : rule.description}
-                    </p>
-                    <p className="text-muted-foreground/70 mt-1 text-xs">
-                      <code>{rule.id}</code>
-                    </p>
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
+                    <label className="cursor-pointer font-medium" htmlFor={`rule-${rule.id}`}>{title}</label>
+                    <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+                    <code className="mt-1 block text-xs text-muted-foreground">{rule.id}</code>
                   </div>
                   <Switch
                     checked={isOn}
-                    aria-label={rule.title}
+                    id={`rule-${rule.id}`}
+                    aria-label={title}
+                    className="hit-44 mt-1"
                     onCheckedChange={(next) =>
                       setEnabled.mutate({ ruleId: rule.id, enabled: next })
                     }
@@ -117,17 +118,17 @@ export default function HintsSettingsPage() {
                   // Changeable while the rule is off, so a family can set it up
                   // before switching it on. The save writes `enabled` as it is
                   // (useSetRuleConfig): choosing an hour never switches it on.
-                  <div className={`mt-3 flex flex-wrap gap-x-6 gap-y-3 ${isOn ? "" : "opacity-70"}`}>
+                  <div className="mt-3 grid gap-3 rounded-xl bg-muted/40 p-3 sm:grid-cols-2">
                     {rule.settings.map((setting) => {
                       const id = `hint-${rule.id}-${setting.key}`;
                       const current = values[setting.key];
                       return (
-                        <label key={setting.key} htmlFor={id} className="flex items-center gap-2 text-sm">
+                        <label key={setting.key} htmlFor={id} className="flex min-w-0 flex-col gap-1.5 text-sm">
                           <span className="text-muted-foreground">{t(`rules.${rule.id}.${setting.key}`)}</span>
                           <select
                             id={id}
                             name={`${rule.id}.${setting.key}`}
-                            className="min-h-[44px] rounded-lg border border-border bg-background px-2"
+                            className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-2"
                             value={String(current)}
                             onChange={(e) =>
                               setConfig.mutate({

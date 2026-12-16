@@ -179,7 +179,7 @@ export function ConfirmDialog({
               onConfirm();
             }}
           >
-            {pending ? <Loader2 className="size-4 animate-spin mr-2" aria-hidden="true" /> : null}
+            {pending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
             {confirmLabel ?? t("delete")}
           </AlertDialogAction>
         </AlertDialogFooter>

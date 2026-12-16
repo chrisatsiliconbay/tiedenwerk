@@ -78,13 +78,15 @@ export function PageHeader({
         )}
         {iconSlot ?? (
           Icon && (
-            <div className="p-2.5 rounded-xl bg-month-primary/10 shrink-0">
+            <div className="p-2.5 rounded-2xl bg-month-primary/10 ring-1 ring-inset ring-month-primary/10 shrink-0">
               <Icon className="size-6 text-month-primary" strokeWidth={1.5} />
             </div>
           )
         )}
         <div className="min-w-0">
-          <h1 className={`truncate ${TYPE.pageTitle}`}>{title}</h1>
+          <h1 className={`tracking-tight ${TYPE.pageTitle} [overflow-wrap:anywhere] sm:truncate`}>
+            {title}
+          </h1>
           {subtitle && (
             <div className={`truncate ${TYPE.pageSubtitle}`}>{subtitle}</div>
           )}

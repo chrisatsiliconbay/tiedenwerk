@@ -57,7 +57,7 @@ export function CreaturesHomeSettings() {
   };
 
   return (
-    <Card id="home" data-setting="home" className="p-4 space-y-4">
+    <Card id="home" data-setting="home" className="scroll-mt-24 p-4 space-y-4">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <Label htmlFor="creatures-on-home" className="mb-1 flex items-center gap-2">
@@ -98,7 +98,7 @@ export function CreaturesHomeSettings() {
           {t("bedtimeLabel")}
         </p>
         <p className="mb-2 text-xs text-muted-foreground">{t("bedtimeHint")}</p>
-        <div className="grid grid-cols-2 gap-3 max-w-sm">
+        <div className="grid gap-3 max-w-sm min-[400px]:grid-cols-2">
           <div>
             <Label htmlFor="creature-sleep" className="mb-1 block text-xs">{t("bedtimeSleep")}</Label>
             <Input

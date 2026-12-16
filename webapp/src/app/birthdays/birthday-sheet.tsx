@@ -6,7 +6,7 @@ import { BellRing, Pencil, Settings2, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { BOTTOM_SHEET } from "@/components/ui/sheet-placement";
+import { BOTTOM_SHEET, SHEET_HEADING, SHEET_ACTIONS } from "@/components/ui/sheet-placement";
 import { ConfirmDestructive } from "@/components/confirm-destructive";
 import { GiftIdeasList } from "@/components/gift-ideas-list";
 import { PersonAvatar } from "@/components/person-avatar";
@@ -74,7 +74,7 @@ export function BirthdaySheet({
           (event.currentTarget as HTMLElement | null)?.focus();
         }}
       >
-        <DialogHeader className="flex-row items-center gap-4 space-y-0 p-6 pb-4 pr-14 text-left">
+        <DialogHeader className={`${SHEET_HEADING} flex-row items-center gap-3 space-y-0 pb-4`}>
           <PersonAvatar name={entry.name} color={color} avatarUrl={entry.imageUrl} size={64} />
           <div className="min-w-0">
             <DialogTitle className="break-words">{entry.name}</DialogTitle>
@@ -85,7 +85,7 @@ export function BirthdaySheet({
           </div>
         </DialogHeader>
 
-        <div className="flex flex-col gap-5 px-6 pb-5">
+        <div className="flex flex-col gap-5 px-4 pb-5 sm:px-6">
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
             <dt className="text-muted-foreground">{t("detailNext")}</dt>
             <dd>{formatDay(entry.next, intlLocale, "longWeekdayDayMonthLong")}</dd>
@@ -136,7 +136,7 @@ export function BirthdaySheet({
           </section>
         </div>
 
-        <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t bg-background px-6 py-4">
+        <div className={`sticky bottom-0 ${SHEET_ACTIONS}`}>
           {isMember && row ? (
             <>
               <ConfirmDestructive

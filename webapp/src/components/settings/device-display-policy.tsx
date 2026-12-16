@@ -105,7 +105,7 @@ export function DeviceDisplayPolicy({
           onValueChange={(v) => change({ night: v as NightMode })}
           disabled={save.isPending}
         >
-          <SelectTrigger className="h-8 w-auto gap-1.5 text-sm" aria-label={t("nightAria", { name: device.name })}>
+          <SelectTrigger className="h-auto min-h-11 w-auto max-w-full gap-1.5 whitespace-normal text-left text-sm [&>span]:line-clamp-none [&>span]:[overflow-wrap:anywhere]" aria-label={t("nightAria", { name: device.name })}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -126,7 +126,7 @@ export function DeviceDisplayPolicy({
             }}
             disabled={save.isPending}
           >
-            <SelectTrigger className="h-8 w-auto gap-1.5 text-sm" aria-label={t("nightTimesAria", { name: device.name })}>
+            <SelectTrigger className="h-auto min-h-11 w-auto max-w-full gap-1.5 whitespace-normal text-left text-sm [&>span]:line-clamp-none [&>span]:[overflow-wrap:anywhere]" aria-label={t("nightTimesAria", { name: device.name })}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -141,7 +141,7 @@ export function DeviceDisplayPolicy({
           <span className="flex items-center gap-1">
             <Input
               type="time"
-              className="h-8 w-[6.5rem]"
+              className="h-11 w-[6.5rem]"
               aria-label={t("nightFromAria", { name: device.name })}
               value={shownFrom}
               onChange={(e) => setTimes(e.target.value, shownTo)}
@@ -150,7 +150,7 @@ export function DeviceDisplayPolicy({
             <span aria-hidden="true">–</span>
             <Input
               type="time"
-              className="h-8 w-[6.5rem]"
+              className="h-11 w-[6.5rem]"
               aria-label={t("nightToAria", { name: device.name })}
               value={shownTo}
               onChange={(e) => setTimes(shownFrom, e.target.value)}
@@ -169,7 +169,7 @@ export function DeviceDisplayPolicy({
             onValueChange={(v) => change({ dayOffAfter: v === ALWAYS_ON ? null : Number(v) })}
             disabled={save.isPending}
           >
-            <SelectTrigger className="h-8 w-auto gap-1.5 text-sm" aria-label={t("dayAria", { name: device.name })}>
+            <SelectTrigger className="h-auto min-h-11 w-auto max-w-full gap-1.5 whitespace-normal text-left text-sm [&>span]:line-clamp-none [&>span]:[overflow-wrap:anywhere]" aria-label={t("dayAria", { name: device.name })}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

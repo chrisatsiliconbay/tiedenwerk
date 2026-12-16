@@ -261,3 +261,21 @@ test("a failed Chefkoch search is not 'nothing found'", async ({ page }) => {
   await expect(page.getByText("Keine Rezepte gefunden")).toHaveCount(0);
   expect(hits).toBeGreaterThan(0);
 });
+
+test("the recipe actions and both views fit a 320px phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await open(page, "/recipes");
+  const create = page.locator('main a[href="/recipes/new"]').first();
+  await expect(create).toBeVisible();
+  expect(await create.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return rect.left >= 0 && rect.right <= innerWidth;
+  })).toBe(true);
+  for (const name of ["Listenansicht", "Rasteransicht"]) {
+    const mode = page.getByRole("button", { name, exact: true });
+    await mode.click();
+    await expect(mode).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("heading", { name: "Pfannkuchen" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  }
+});

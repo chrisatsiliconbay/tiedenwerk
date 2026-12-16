@@ -12,7 +12,6 @@ import {
   Plus,
   Trash2,
   Users,
-  GripVertical,
   TestTube2,
   Loader2,
   PartyPopper,
@@ -363,7 +362,7 @@ export default function GoogleSettingsPage() {
                 className="mb-6"
               >
                 <Card className="p-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <Clock className="size-5 text-muted-foreground" />
                       <div>
@@ -403,7 +402,7 @@ export default function GoogleSettingsPage() {
                 className="mb-6"
               >
                 <Card id="auto-sync" data-setting="auto-sync" className="p-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <RefreshCw className="size-5 text-muted-foreground" />
                       <div>
@@ -461,13 +460,13 @@ export default function GoogleSettingsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
               >
-                <div className="flex items-center justify-between mb-3 px-1">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3 px-1">
                   <h2 className="text-sm font-medium text-muted-foreground">
                     {t("calendarsHeading", { count: enabledCount })}
                   </h2>
                 </div>
 
-                <Card className="divide-y divide-border/50">
+                <Card className="gap-0 divide-y divide-border/50 py-0">
                   {calendarsLoading ? (
                     <div className="p-8 flex justify-center">
                       <Loader2 className="size-6 animate-spin text-muted-foreground" />
@@ -485,7 +484,7 @@ export default function GoogleSettingsPage() {
                           initial={{ opacity: 0, x: -20 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: 0.3 + index * 0.05 }}
-                          className="flex items-center justify-between p-4 gap-3"
+                          className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div
@@ -493,8 +492,8 @@ export default function GoogleSettingsPage() {
                               style={{ backgroundColor: calendar.color }}
                             />
                             <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <Label className="font-medium truncate">{calendar.name}</Label>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Label className="font-medium [overflow-wrap:anywhere]">{calendar.name}</Label>
                                 {calendar.primary && (
                                   <Badge variant="outline" className="text-xs shrink-0">
                                     {t("primaryBadge")}
@@ -503,7 +502,7 @@ export default function GoogleSettingsPage() {
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/50 pt-2 sm:shrink-0 sm:border-0 sm:pt-0">
                             {/* Person assignment */}
                             {localCal && enabledCalendarIds.includes(calendar.id) && (
                               <>
@@ -516,7 +515,7 @@ export default function GoogleSettingsPage() {
                                     });
                                   }}
                                 >
-                                  <SelectTrigger className="w-[120px] h-8 text-xs">
+                                  <SelectTrigger aria-label={t("personLabel")} className="h-11 w-full text-sm sm:w-36">
                                     <SelectValue placeholder={t("personLabel")} />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -546,10 +545,10 @@ export default function GoogleSettingsPage() {
                                           is_holidays: !localCal.is_holidays,
                                         });
                                       }}
-                                      className={`p-1.5 rounded-md transition-colors ${
+                                      className={`grid size-11 place-items-center rounded-xl transition-colors ${
                                         localCal.is_holidays
                                           ? "bg-primary/10 text-primary"
-                                          : "text-muted-foreground/40 hover:text-muted-foreground"
+                                          : "text-muted-foreground hover:bg-muted"
                                       }`}
                                     >
                                       <PartyPopper className="size-4" />
@@ -569,10 +568,10 @@ export default function GoogleSettingsPage() {
                                           is_waste_collection: !localCal.is_waste_collection,
                                         });
                                       }}
-                                      className={`p-1.5 rounded-md transition-colors ${
+                                      className={`grid size-11 place-items-center rounded-xl transition-colors ${
                                         localCal.is_waste_collection
                                           ? "bg-primary/10 text-primary"
-                                          : "text-muted-foreground/40 hover:text-muted-foreground"
+                                          : "text-muted-foreground hover:bg-muted"
                                       }`}
                                     >
                                       <Recycle className="size-4" />
@@ -632,7 +631,7 @@ export default function GoogleSettingsPage() {
             transition={{ delay: 0.5 }}
             className="mt-6"
           >
-            <div className="flex items-center justify-between mb-3 px-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3 px-1">
               <div className="flex items-center gap-2">
                 <Users className="size-4 text-muted-foreground" />
                 <h2 className="text-sm font-medium text-muted-foreground">
@@ -722,7 +721,7 @@ export default function GoogleSettingsPage() {
               </div>
             </div>
 
-            <Card className="divide-y divide-border/50">
+            <Card className="gap-0 divide-y divide-border/50 py-0">
               {mappingRules.length === 0 ? (
                 <div className="p-8 text-center text-muted-foreground">
                   <Users className="size-8 mx-auto mb-2 opacity-30" />
@@ -742,12 +741,11 @@ export default function GoogleSettingsPage() {
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: 0.5 + index * 0.05 }}
-                        className="flex items-center justify-between p-4 group"
+                        className="flex items-center justify-between gap-2 p-4 [overflow-wrap:anywhere]"
                       >
                         <div className="flex items-center gap-3">
-                          <GripVertical className="size-4 text-muted-foreground opacity-50 can-hover:opacity-0 can-hover:group-hover:opacity-50 can-hover:group-focus-within:opacity-50 transition-opacity cursor-grab" />
                           <div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <code className="text-sm bg-muted px-2 py-0.5 rounded">
                                 {rule.pattern}
                               </code>
@@ -775,7 +773,7 @@ export default function GoogleSettingsPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="opacity-60 can-hover:opacity-0 can-hover:group-hover:opacity-100 can-hover:group-focus-within:opacity-100 transition-opacity text-destructive hover:text-destructive"
+                          className="size-11 shrink-0 text-destructive hover:text-destructive"
                           onClick={() => handleDeleteRule(rule.id)}
                           aria-label={t("deleteRuleAria", { pattern: rule.pattern })}
                         >

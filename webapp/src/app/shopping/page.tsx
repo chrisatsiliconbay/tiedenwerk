@@ -49,6 +49,7 @@ import {
 import { ShoppingInstallPrompt } from "@/components/shopping-install-prompt";
 import { PageHeader } from "@/components/page-header";
 import { OfflineBanner } from "@/components/offline-banner";
+import { LoadingStatus } from "@/components/loading-status";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { CATEGORIES } from "@/lib/shopping-categories";
@@ -249,6 +250,7 @@ export default function ShoppingPage() {
         <div className="page-gradient" />
         <div className="relative z-10 p-4 md:p-8 max-w-6xl mx-auto safe-area-inset">
           <PageHeader icon={ShoppingCart} title={t("title")} backHref="/" className="mb-6" subtitle={<Skeleton className="h-4 w-32" />} />
+          <LoadingStatus />
           <Skeleton className="h-14 w-full rounded-xl mb-6" />
           <div className="md:columns-2 xl:columns-3 gap-4">
             {[1, 2, 3].map((i) => (
@@ -290,6 +292,11 @@ export default function ShoppingPage() {
             // On a phone the Bring! line sits under the count, not cut off beside the title.
             <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 whitespace-normal">
               <span>{t("subtitleProgress", { unchecked: uncheckedItems, total: totalItems })}</span>
+              {totalItems > 0 && (
+                <span aria-hidden="true" className="my-auto h-1.5 w-20 overflow-hidden rounded-full bg-muted">
+                  <span className="block h-full rounded-full bg-primary" style={{ width: `${100 * checkedItems / totalItems}%` }} />
+                </span>
+              )}
               <BringStatus state={bring.state} />
             </span>
           }
@@ -353,7 +360,7 @@ export default function ShoppingPage() {
         {/* One line to add: amount, unit and note come from what is typed
             ("2kg Kartoffeln Bio") and are changed in the item's sheet. */}
         <div className="relative mb-6">
-          <Card>
+          <Card className="quick-entry">
             <CardContent className="flex items-center gap-2 p-2 sm:p-3">
               <Input
                 ref={inputRef}
@@ -521,7 +528,7 @@ export default function ShoppingPage() {
                   >
                     <Card className={cn(open === 0 && "opacity-60")}>
                       <CardContent className="p-0">
-                        <div className="flex items-center gap-2 px-4 pt-3 pb-1">
+                        <div className="flex items-center gap-2 border-b border-border/60 px-4 py-3">
                           <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: category.color }} aria-hidden="true" />
                           <h2
                             id={`shopping-cat-${key}`}
@@ -529,7 +536,7 @@ export default function ShoppingPage() {
                           >
                             {tCategories(category.labelKey)}
                           </h2>
-                          <span className={cn("ml-auto shrink-0", TYPE.count)} data-testid="shopping-group-count">
+                          <span className={cn("household-count", TYPE.count)} data-testid="shopping-group-count">
                             {open > 0 ? t("openCount", { count: open }) : t("allDoneShort")}
                           </span>
                         </div>
@@ -561,7 +568,7 @@ export default function ShoppingPage() {
                                   <span
                                     className={cn(
                                       "flex size-6 items-center justify-center rounded-md border-2 transition-colors [@media(min-width:1000px)_and_(orientation:portrait)]:size-9",
-                                      item.checked ? "border-month-primary bg-month-primary text-white" : "border-input"
+                                      item.checked ? "border-month-primary bg-month-primary text-primary-foreground" : "border-input"
                                     )}
                                     style={item.checked ? undefined : { borderColor: category.color }}
                                     aria-hidden="true"

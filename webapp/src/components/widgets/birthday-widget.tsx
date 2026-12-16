@@ -5,7 +5,7 @@ import { Cake, Gift, PartyPopper, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { WidgetCard } from "@/components/widget-card";
+import { WidgetStatus, WidgetCard, widgetHeaderLink } from "@/components/widget-card";
 import { PersonAvatar } from "@/components/person-avatar";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -148,7 +148,7 @@ export function BirthdayWidget({
   const headerRight = (
     <Link
       href="/birthdays"
-      className="p-1 rounded-lg hover:bg-accent/50 transition-colors"
+      className={widgetHeaderLink}
       aria-label={t("viewAllAria")}
     >
       <ChevronRight className="size-4 text-muted-foreground" />
@@ -187,19 +187,18 @@ export function BirthdayWidget({
                 )}
                 <div className="min-w-0 flex-1">
                   {/* No birth year stored means no age to announce - see hasBirthYear. */}
-                  <p className="truncate text-sm font-medium">{birthdayLine(t, birthday)}</p>
-                  <p className="text-xs text-muted-foreground tabular-nums">{formatDay(birthday.date, intlLocale, "dayMonth")}</p>
+                  <p className="text-sm font-medium leading-snug [overflow-wrap:anywhere] wall-portrait:text-base">{birthdayLine(t, birthday)}</p>
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                    <p className="text-xs text-muted-foreground tabular-nums wall-portrait:text-sm">{formatDay(birthday.date, intlLocale, "dayMonth")}</p>
+                    <Badge variant={isToday ? "default" : isSoon ? "warning" : "neutral"} className="tabular-nums">{birthdayBadge(t, daysUntil)}</Badge>
+                  </div>
                 </div>
-                <Badge variant={isToday ? "default" : isSoon ? "warning" : "neutral"} className="tabular-nums">{birthdayBadge(t, daysUntil)}</Badge>
               </motion.div>
             );
           })}
 
           {displayBirthdays.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-4 text-muted-foreground">
-              <Cake className="size-8 mb-2 opacity-20" />
-              <p className="text-sm">{t("emptyState")}</p>
-            </div>
+            <WidgetStatus message={t("emptyState")} />
           )}
         </motion.div>
 

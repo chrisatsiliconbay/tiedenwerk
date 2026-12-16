@@ -95,12 +95,15 @@ async function close(page: Page, how: "escape" | "cancel" | "confirm") {
   await expect(dialog).toHaveCount(0);
 }
 
-test("a row's delete: back on its button, and on the page once the row is gone", async ({ page }) => {
+test("a note's delete: back on its button, and on the page once the note is gone", async ({ page }) => {
   test.setTimeout(180_000);
   await withFamily(page, "focus-notes", async (familyId) => {
     psql(`INSERT INTO notes (family_id, content) SELECT '${familyId}', 'note ' || g FROM generate_series(1, 3) g`);
     const del = page.getByRole("button", { name: label("notes.deleteAria") }).first();
-    await gotoWithRows(page, "/notes", del);
+    const cards = page.getByTestId("note-card");
+    await gotoWithRows(page, "/notes", cards.first());
+    await cards.first().click();
+    await expect(del).toBeVisible();
     for (const how of ["escape", "cancel"] as const) {
       await openFrom(page, del);
       await close(page, how);
@@ -108,7 +111,7 @@ test("a row's delete: back on its button, and on the page once the row is gone",
     }
     await openFrom(page, del);
     await close(page, "confirm");
-    await expect(page.getByRole("button", { name: label("notes.deleteAria") })).toHaveCount(2, { timeout: 30_000 });
+    await expect(cards).toHaveCount(2, { timeout: 30_000 });
     await expect.poll(() => focused(page), "after the delete").toBe("main");
   });
 });

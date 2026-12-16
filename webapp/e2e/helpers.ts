@@ -6,7 +6,7 @@ import { postJoin } from "./session";
  * 2026-06-*-redesign-*.md) opens on a welcome screen with two CTAs
  * ("Create a family space" / "Join with a code") rather than a bare code
  * form, and the join code itself is entered into a six-cell `CodeInput`
- * (one `<input maxLength=1>` per character, aria-labelled "Character N") —
+ * (one `<input maxLength=1>` per character, with localized labels) —
  * see src/app/join/page.tsx and src/components/code-input.tsx.
  */
 
@@ -87,7 +87,7 @@ export async function joinFamilyViaUI(
     // on for its per-cell auto-advance (each keystroke's onChange handler
     // both writes the char and moves focus to the next cell) — the same
     // path a real user's keyboard entry takes.
-    const firstCell = page.getByRole("textbox", { name: "Character 1" });
+    const firstCell = page.locator("#join-code");
     await firstCell.click();
     await firstCell.pressSequentially(familyCode, { delay: 20 });
 

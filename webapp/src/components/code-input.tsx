@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type ClipboardEvent, type KeyboardEvent } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface CodeInputProps {
@@ -27,6 +28,7 @@ export function CodeInput({
   invalid = false,
   className,
 }: CodeInputProps) {
+  const t = useTranslations("join");
   const refs = useRef<Array<HTMLInputElement | null>>([]);
   const chars = Array.from({ length }, (_, i) => value[i] ?? "");
 
@@ -87,7 +89,7 @@ export function CodeInput({
   };
 
   return (
-    <div className={cn("flex gap-2", className)}>
+    <div className={cn("flex gap-1.5 sm:gap-2", className)}>
       {chars.map((char, i) => (
         <input
           key={i}
@@ -99,7 +101,8 @@ export function CodeInput({
           autoCapitalize="characters"
           autoComplete={i === 0 ? "one-time-code" : "off"}
           maxLength={1}
-          aria-label={`Character ${i + 1}`}
+          id={i === 0 ? "join-code" : undefined}
+          aria-label={t("codeCharacter", { number: i + 1 })}
           aria-invalid={invalid || undefined}
           aria-describedby={invalid ? "join-code-error" : undefined}
           onChange={(e) => handleChange(i, e.target.value)}

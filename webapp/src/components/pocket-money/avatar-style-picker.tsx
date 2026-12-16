@@ -46,11 +46,11 @@ export function AvatarStylePicker({ species, tier, value, onChange, disabled, ch
   const classicStill = drawn && !hasClassicArt(species);
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 [container-type:inline-size]">
       <div
         role="radiogroup"
         aria-label={t("avatarStyleGroupAria", { name: childName })}
-        className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+        className="grid grid-cols-2 gap-2 [@container(min-width:30rem)]:grid-cols-4"
         data-testid="avatar-style-picker"
       >
         {AVATAR_STYLES.map((style) => {
@@ -78,7 +78,7 @@ export function AvatarStylePicker({ species, tier, value, onChange, disabled, ch
               ) : (
                 <StyleSwatch style={style} size={previewSize} />
               )}
-              <span className="text-sm font-medium leading-tight">{t(`avatarStyles.${style}`)}</span>
+              <span className="max-w-full text-sm font-medium leading-tight [overflow-wrap:anywhere]">{t(`avatarStyles.${style}`)}</span>
               {!available && <span className="text-2xs leading-tight text-muted-foreground">{t("avatarStyleComingSoon")}</span>}
               {style === "classic" && classicStill && (
                 <span className="text-2xs leading-tight text-muted-foreground">{t("avatarStyleClassicStill")}</span>

@@ -115,8 +115,8 @@ export function GoalAddDialog({ accountId, open, onOpenChange, goal = null, curr
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={`max-h-[min(90vh,calc(100dvh-2rem-var(--safety-banner-offset,0px)))] overflow-y-auto sm:max-w-lg ${BOTTOM_SHEET}`}>
-        <DialogHeader>
+      <DialogContent className={`max-h-[min(90vh,calc(100dvh-2rem-var(--safety-banner-offset,0px)))] overflow-y-auto sm:max-w-lg ${BOTTOM_SHEET} max-sm:px-4 max-sm:pb-[calc(1rem+var(--modal-safe-bottom,env(safe-area-inset-bottom,0px)))]`}>
+        <DialogHeader className="text-left">
           <DialogTitle>{isEditing ? t("editGoalTitle") : t("addGoalTitle")}</DialogTitle>
         </DialogHeader>
 
@@ -153,7 +153,7 @@ export function GoalAddDialog({ accountId, open, onOpenChange, goal = null, curr
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
               {searchResults.length > 0 && (
-                <div className="grid grid-cols-3 gap-2 max-h-48 overflow-auto">
+                <div className="grid grid-cols-2 min-[420px]:grid-cols-3 gap-2 max-h-48 overflow-auto">
                   {searchResults.map((r) => {
                     const isWeb = r.source === "web";
                     return (
@@ -180,7 +180,7 @@ export function GoalAddDialog({ accountId, open, onOpenChange, goal = null, curr
                           alt={r.name}
                           className="w-full h-20 object-cover rounded"
                         />
-                        <p className="text-3xs mt-1 truncate">{r.name}</p>
+                        <p className="mt-1 text-xs [overflow-wrap:anywhere]">{r.name}</p>
                         {isWeb && (
                           <span className="absolute top-1 right-1 rounded bg-black/60 text-white text-3xs px-1 leading-tight">
                             {t("imageSourceWebBadge")}

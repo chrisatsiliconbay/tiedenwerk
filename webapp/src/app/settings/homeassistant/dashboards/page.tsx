@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import {
   ArrowDown,
-  ArrowLeft,
   ArrowUp,
   ExternalLink,
   LayoutDashboard,
@@ -141,24 +141,17 @@ export default function HaDashboardsSettingsPage() {
   };
 
   return (
-    <main id="main-content" className="min-h-page bg-background text-foreground safe-area-inset">
-      <header className="sticky top-0 z-50 -mx-4 px-4 bg-background border-b border-border/50">
-        <div className="flex items-center gap-4 py-4">
-          <Link href="/settings/homeassistant">
-            <Button variant="ghost" size="icon" aria-label={t("backAria")}>
-              <ArrowLeft className="size-5" />
-            </Button>
-          </Link>
-          <div className="flex-1">
-            <h1 className="text-lg font-semibold">{t("headerTitle")}</h1>
-            <p className="text-sm text-muted-foreground">{t("headerSubtitle")}</p>
-          </div>
-        </div>
-      </header>
-
-      <div className="py-4 flex flex-col gap-6 max-w-2xl mx-auto">
+    <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
+      <div className="relative z-10 mx-auto flex max-w-2xl flex-col gap-6">
+        <PageHeader
+          icon={LayoutDashboard}
+          title={t("headerTitle")}
+          subtitle={t("headerSubtitle")}
+          backHref="/settings/homeassistant"
+          backLabel={t("backAria")}
+        />
         {/* What Home Assistant needs first — without it every tab stays blank. */}
-        <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-4 flex flex-col gap-3">
+        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 flex flex-col gap-3">
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
               <LayoutDashboard className="size-5" />
@@ -215,7 +208,7 @@ export default function HaDashboardsSettingsPage() {
               ) : (
                 dashboards.map((dashboard, index) => (
                   <Card key={dashboard.id} className="p-4 flex flex-col gap-3" data-testid="ha-dashboard-tab">
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0 flex-1 flex flex-col gap-1">
                         <TabNameField
                           id={`ha-tab-name-${dashboard.id}`}
@@ -229,12 +222,13 @@ export default function HaDashboardsSettingsPage() {
                             return saveName(renamed && { embedded_dashboards: renamed });
                           }}
                         />
-                        <p className="text-xs text-muted-foreground font-mono truncate">/{dashboard.path}</p>
+                        <p className="text-xs text-muted-foreground font-mono [overflow-wrap:anywhere]">/{dashboard.path}</p>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <Button
                           variant="ghost"
                           size="icon"
+                          className="size-11"
                           disabled={busy || index === 0}
                           aria-label={t("moveUpAria", { name: dashboard.title })}
                           onClick={() => void save({ embedded_dashboards: moveDashboard(dashboards, index, -1) })}
@@ -244,6 +238,7 @@ export default function HaDashboardsSettingsPage() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          className="size-11"
                           disabled={busy || index === dashboards.length - 1}
                           aria-label={t("moveDownAria", { name: dashboard.title })}
                           onClick={() => void save({ embedded_dashboards: moveDashboard(dashboards, index, 1) })}
@@ -253,6 +248,7 @@ export default function HaDashboardsSettingsPage() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          className="size-11"
                           disabled={busy}
                           aria-label={t("removeAria", { name: dashboard.title })}
                           onClick={() =>

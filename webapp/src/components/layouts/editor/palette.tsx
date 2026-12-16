@@ -54,7 +54,7 @@ export function EditorPalette({
       {entries.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("allPlaced")}</p>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ul className="grid max-h-[32dvh] grid-cols-1 gap-1 overflow-y-auto sm:grid-cols-2 lg:max-h-none lg:grid-cols-1 lg:overflow-visible">
           {entries.map((entry) => {
             const box = firstFreeBox(items, entry.widget, rows, surface);
             return (
@@ -62,7 +62,7 @@ export function EditorPalette({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-auto w-full justify-start gap-2 py-1.5 text-left"
+                  className="h-auto min-h-11 w-full justify-start whitespace-normal gap-2 py-1.5 text-left"
                   disabled={disabled || !box}
                   data-testid={`palette-add-${entry.id}`}
                   aria-label={t("add", { name: entry.label })}
@@ -72,7 +72,7 @@ export function EditorPalette({
                 >
                   <Plus className="size-4 shrink-0" aria-hidden="true" />
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate">{entry.label}</span>
+                    <span className="[overflow-wrap:anywhere]">{entry.label}</span>
                     {!box && <span className="whitespace-normal text-xs font-normal text-muted-foreground">{t("noRoom")}</span>}
                   </span>
                 </Button>

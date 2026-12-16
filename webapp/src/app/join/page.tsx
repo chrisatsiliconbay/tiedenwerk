@@ -306,6 +306,8 @@ export default function JoinPage() {
     }
   };
 
+  const showWelcome = !modeChosen && recognizedDevices.length === 0 && !isFreshInstall && !isCheckingDevice;
+
   return (
     <main className="min-h-page flex flex-col px-4 pb-10 pt-4 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Background — flat page gradient, theme-following, no glass */}
@@ -327,7 +329,7 @@ export default function JoinPage() {
           transition={{ duration: 0.6 }}
           // max-w-md is a phone measure. On a 1080x1920 portrait panel it left
           // roughly 70% of the first screen anyone ever sees empty (audit KB-45).
-          className="relative z-10 w-full max-w-6xl"
+          className={`relative z-10 w-full min-w-0 ${showWelcome ? "max-w-6xl" : "max-w-lg"}`}
         >
           {/* Plain http from the internet: sign-ins are refused, so say why first. */}
           {signInRefused && (
@@ -343,32 +345,34 @@ export default function JoinPage() {
           )}
 
           {/* Header / Welcome hero */}
-          {!modeChosen && recognizedDevices.length === 0 && !isFreshInstall && !isCheckingDevice ? (
+          {showWelcome ? (
             // Landscape: 1024px at most, centred, and the card no wider than
             // 24rem. At 1280 wide (1920x1080 at 150%, a tablet) the two columns
             // ran edge to edge, 64px from each side, and the card's buttons
             // were 420px bars.
-            <div className="grid grid-cols-1 gap-10 lg:mx-auto lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center lg:gap-12 xl:gap-16">
+            <div className="grid grid-cols-1 gap-5 lg:mx-auto lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center lg:gap-12 xl:gap-16">
               {/* grid-cols-1 above (a minmax(0,1fr) track, where the implicit
                   one is auto and grows to its content), min-w-0, and a 36px
                   heading below 370px: "Willkommen" at 48px needs 348px, so at
                   320px and 360px it widened this column past the screen and
                   main's overflow-hidden cut the end off every line.
                   break-words for 200% text. */}
-              <div className="min-w-0">
-                {/* The brand's own lock-up, light or dark (components/brand-logo.tsx),
-                    in place of main's mark-plus-text logo. One image to
-                    assistive technology, named Tiedenwerk. */}
-                <div role="img" aria-label="Tiedenwerk" data-testid="tiedenwerk-logo" className="mb-7 w-fit">
-                  <BrandLogo variant="horizontal" alt="" className="h-12 sm:h-14" />
+              <div className="contents lg:block lg:min-w-0">
+                <div className="min-w-0">
+                  {/* The brand's own lock-up, light or dark (components/brand-logo.tsx),
+                      in place of main's mark-plus-text logo. One image to
+                      assistive technology, named Tiedenwerk. */}
+                  <div role="img" aria-label="Tiedenwerk" data-testid="tiedenwerk-logo" className="mb-4 w-fit sm:mb-7">
+                    <BrandLogo variant="horizontal" alt="" className="h-9 sm:h-14" />
+                  </div>
+                  <h1 className="max-w-2xl break-words text-4xl min-[370px]:text-5xl font-display font-medium leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl [@media(orientation:landscape)_and_(max-height:800px)]:text-6xl">
+                    {t("welcomeTitle")}
+                  </h1>
+                  <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground sm:mt-6 sm:text-xl">
+                    {t("welcomeBody")}
+                  </p>
                 </div>
-                <h1 className="max-w-2xl break-words text-4xl min-[370px]:text-5xl font-display font-medium leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl [@media(orientation:landscape)_and_(max-height:800px)]:text-6xl">
-                  {t("welcomeTitle")}
-                </h1>
-                <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
-                  {t("welcomeBody")}
-                </p>
-                <div className="mt-10 grid gap-4 sm:grid-cols-3 lg:max-w-2xl">
+                <div className="order-last grid gap-3 sm:grid-cols-3 lg:mt-10 lg:max-w-2xl">
                   {[
                     { icon: CalendarDays, title: t("welcomeFeatureCalendarTitle"), body: t("welcomeFeatureCalendarBody") },
                     { icon: House, title: t("welcomeFeatureHomeTitle"), body: t("welcomeFeatureHomeBody") },
@@ -382,9 +386,9 @@ export default function JoinPage() {
                   ))}
                 </div>
               </div>
-              <Card className="border-primary/20 bg-card p-2 elev-lg">
-                <CardContent className="p-6 sm:p-8">
-                  <div className="mb-7 flex items-center gap-3">
+              <Card className="min-w-0 border-primary/20 bg-card sm:p-2 elev-lg">
+                <CardContent className="p-4 sm:p-6">
+                  <div className="mb-4 flex items-center gap-3 sm:mb-6">
                     <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                       <Sparkles className="size-6" strokeWidth={1.8} />
                     </div>
@@ -401,7 +405,7 @@ export default function JoinPage() {
                     ) : (
                     <Button
                       size="kiosk"
-                      className="w-full justify-between"
+                      className="h-auto min-h-14 w-full justify-between whitespace-normal px-3 py-3 text-left"
                       onClick={() => {
                         setMode("create");
                         setModeChosen(true);
@@ -414,7 +418,7 @@ export default function JoinPage() {
                     <Button
                       size="kiosk"
                       variant="outline"
-                      className="w-full justify-between"
+                      className="h-auto min-h-14 w-full justify-between whitespace-normal px-3 py-3 text-left"
                       onClick={() => {
                         setMode("join");
                         setModeChosen(true);
@@ -428,7 +432,7 @@ export default function JoinPage() {
               </Card>
             </div>
           ) : (
-            <div className="text-center mb-8">
+            <div className="text-center mb-5 sm:mb-8">
               {/* The mark only: the h1 below already says "Tiedenwerk". */}
               <span data-testid="tiedenwerk-logo" className="inline-flex mb-4">
                 <BrandLogo variant="mark" alt="" className="size-16" />
@@ -550,22 +554,26 @@ export default function JoinPage() {
 
           {/* Mode Tabs — hidden on fresh install (Create is the only valid path) */}
           {!isFreshInstall && !creationClosed && modeChosen && recognizedDevices.length === 0 && (
-            <div className="flex gap-2 mb-6 p-1 bg-secondary/50 rounded-xl">
+            <div className="flex gap-1 mb-4 p-1 border border-border bg-secondary/50 rounded-2xl">
               <button
-                onClick={() => setMode("join")}
-                className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all ${
+                aria-pressed={mode === "join"}
+                disabled={loading || restoring}
+                onClick={() => { setError(""); setMode("join"); }}
+                className={`min-h-11 flex-1 py-2 px-2 rounded-xl text-sm font-medium transition-colors ${
                   mode === "join"
-                    ? "bg-background elev-sm text-foreground"
+                    ? "bg-card elev-sm text-primary"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {t("tabJoin")}
               </button>
               <button
-                onClick={() => setMode("create")}
-                className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all ${
+                aria-pressed={mode === "create"}
+                disabled={loading || restoring}
+                onClick={() => { setError(""); setMode("create"); }}
+                className={`min-h-11 flex-1 py-2 px-2 rounded-xl text-sm font-medium transition-colors ${
                   mode === "create"
-                    ? "bg-background elev-sm text-foreground"
+                    ? "bg-card elev-sm text-primary"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -577,7 +585,7 @@ export default function JoinPage() {
           {/* Form Card — only after a mode is chosen (or fresh install forces create) */}
           {(modeChosen || isFreshInstall) && recognizedDevices.length === 0 && (
           <Card>
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
             {mode === "join" ? (
               <form onSubmit={handleJoin} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
@@ -688,7 +696,7 @@ export default function JoinPage() {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="text-muted-foreground"
+                className="h-auto min-h-11 max-w-full whitespace-normal text-muted-foreground"
                 disabled={loading || restoring}
                 onClick={() => restoreInputRef.current?.click()}
               >

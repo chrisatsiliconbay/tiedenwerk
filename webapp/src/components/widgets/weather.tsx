@@ -81,12 +81,11 @@ function WeatherNotConfigured({ className = "" }: { className?: string }) {
   return (
     <WidgetCard icon={CloudSun} title={t("title")} className={`h-full ${className}`}>
       <div className="flex flex-col items-center justify-center text-center py-2">
-        <CloudOff className="size-8 mb-2 text-primary/60" strokeWidth={1.75} aria-hidden="true" />
-        <p className="text-sm font-medium">{t("notConfiguredTitle")}</p>
-        <p className="text-xs text-muted-foreground mt-1 max-w-xs">
+        <p className="text-base font-medium">{t("notConfiguredTitle")}</p>
+        <p className="text-sm leading-snug text-muted-foreground mt-1 max-w-sm wall-portrait:text-base">
           {t("notConfiguredDescription")}
         </p>
-        <Button variant="outline" asChild className="mt-3 min-h-11">
+        <Button variant="outline" asChild className="mt-3 h-auto min-h-11 max-w-full whitespace-normal">
           <Link href="/settings/weather">{t("notConfiguredAction")}</Link>
         </Button>
       </div>
@@ -107,12 +106,12 @@ function WeatherError({ error, className = "" }: { error: Error | null; classNam
     <WidgetCard icon={CloudSun} title={t("title")} className={`h-full ${className}`}>
       <div className="flex flex-col items-center justify-center text-center py-2" role="status">
         <CloudOff className="size-8 mb-2 text-destructive/60" strokeWidth={1.75} aria-hidden="true" />
-        <p className="text-sm font-medium">{t("errorTitle")}</p>
-        <p className="text-xs text-muted-foreground mt-1 max-w-xs">
+        <p className="text-base font-medium">{t("errorTitle")}</p>
+        <p className="text-sm leading-snug text-muted-foreground mt-1 max-w-sm wall-portrait:text-base">
           {locationNotFound ? t("errorLocationNotFound") : t("errorRetrying")}
         </p>
         {locationNotFound && (
-          <Button variant="outline" asChild className="mt-3 min-h-11">
+          <Button variant="outline" asChild className="mt-3 h-auto min-h-11 max-w-full whitespace-normal">
             <Link href="/settings/weather">{t("errorLocationAction")}</Link>
           </Button>
         )}

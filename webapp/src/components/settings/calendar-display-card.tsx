@@ -64,13 +64,13 @@ export function CalendarDisplayCard() {
   ];
 
   return (
-    <Card id="display" data-setting="display" className="p-5 space-y-4">
-      <div className="flex items-center gap-4">
-        <div className="p-3 rounded-xl bg-primary/10 shrink-0">
+    <Card id="display" data-setting="display" className="p-4 sm:p-5 space-y-4">
+      <div className="flex items-center gap-3 sm:gap-4">
+        <div className="p-2 sm:p-3 rounded-xl bg-primary/10 shrink-0">
           <CalendarCheck className="size-6 text-primary" />
         </div>
         <div className="min-w-0">
-          <h2 className="font-medium">{t("title")}</h2>
+          <h2 className="font-semibold">{t("title")}</h2>
           <p className="text-sm text-muted-foreground">{t("description")}</p>
         </div>
       </div>

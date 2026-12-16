@@ -83,12 +83,12 @@ export function TimeZonePicker({ value, serverZone, onPick, disabled }: TimeZone
       onClick={() => pick(zone)}
       aria-pressed={selected}
       className={cn(
-        "flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm",
+        "flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm",
         "hover:bg-accent focus-visible:bg-accent focus-visible:outline-none",
-        selected && "font-medium",
+        selected && "bg-primary/5 font-medium",
       )}
     >
-      <span className="min-w-0 truncate">{label}</span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
       <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums">
         {offset}
         <Check className={cn("h-4 w-4 text-primary", !selected && "invisible")} aria-hidden />
@@ -109,9 +109,9 @@ export function TimeZonePicker({ value, serverZone, onPick, disabled }: TimeZone
       >
         {/* Two lines, so a phone shows the zone's whole name rather than its offset. */}
         <span className="flex min-w-0 flex-col items-start gap-0.5 text-left">
-          <span className="max-w-full truncate">{value ? zoneLabel(value) : automaticLabel}</span>
+          <span className="max-w-full whitespace-normal [overflow-wrap:anywhere]">{value ? zoneLabel(value) : automaticLabel}</span>
           {currentOption && (
-            <span className="text-xs font-normal text-muted-foreground tabular-nums">
+            <span className="whitespace-normal text-xs font-normal text-muted-foreground tabular-nums">
               {`${currentOption.offset} · ${timeIn(currentOption.zone, intlLocale, now)}`}
             </span>
           )}
@@ -132,7 +132,7 @@ export function TimeZonePicker({ value, serverZone, onPick, disabled }: TimeZone
               }}
               placeholder={t("timeZoneSearch")}
               aria-label={t("timeZoneSearch")}
-              className="pl-9"
+              className="h-11 pl-9"
             />
           </div>
           <div className="max-h-72 overflow-y-auto overscroll-contain rounded-md border divide-y" data-testid="time-zone-list">

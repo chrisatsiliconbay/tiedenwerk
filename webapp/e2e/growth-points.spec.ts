@@ -108,7 +108,7 @@ test("every stage the server works out and every screen uses the family's number
   // No edit before the family's numbers are in, nor while one is saving.
   expect(card).toContain("const locked = !ready || save.isPending;");
   expect(card).toContain("disabled={locked}");
-  expect(card).toContain('<Card id="growth" data-setting="growth" className="p-4 space-y-4" data-testid="growth-points">');
+  expect(card).toMatch(/<Card id="growth" data-setting="growth"\s+className="[^"]+" data-testid="growth-points">/);
   expect(codeOnly(read("src/app/settings/creatures/page.tsx"))).toMatch(/<CreaturesHomeSettings \/>\s*<GrowthSettings \/>/);
   expect(read("src/lib/settings-search/registry.ts")).toContain('{ anchor: "growth", labelKey: "settings.creatures.growthLabel", descriptionKey: "settings.creatures.growthHint" },');
 });

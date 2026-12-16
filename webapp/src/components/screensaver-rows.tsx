@@ -170,7 +170,7 @@ export function EventRow({ event, when, scale }: { event: ScreensaverEvent; when
         >
           {event.title}
         </p>
-        <div className={`flex items-center ${box ? "gap-[0.4em]" : "gap-2"} panel-fg-50 ${pick(scale, "text-xs", "text-base", "text-[0.8em] leading-[1.5]")}`}>
+        <div className={`flex items-center ${box ? "gap-[0.4em]" : "gap-2"} panel-fg-70 ${pick(scale, "text-xs", "text-base", "text-[0.8em] leading-[1.5]")}`}>
           <span>
             {when}
             {event.until && ` · ${t("holidayUntil", { date: event.until })}`}
@@ -222,7 +222,7 @@ export function BirthdayRow({ birthday, scale }: { birthday: ScreensaverBirthday
             ? t("birthdayTurns", { name: birthday.name, age: calculateUpcomingAge(birthday.date, new Date(today)) })
             : birthday.name}
         </p>
-        <p className={`panel-fg-50 ${pick(scale, "text-xs", "text-base", "text-[0.8em] leading-[1.5]")}`}>
+        <p className={`panel-fg-70 ${pick(scale, "text-xs", "text-base", "text-[0.8em] leading-[1.5]")}`}>
           {birthday.date.toLocaleDateString(intlLocale, { day: "numeric", month: "long" })}
         </p>
       </div>
@@ -284,11 +284,11 @@ export function NewsCard({
         </p>
         <div className={`flex items-center ${box ? "gap-[0.4em] mt-[0.2em]" : "gap-2 mt-1"}`}>
           {item.category && (
-            <span className={`${box ? "text-[0.8em]" : "text-xs"} text-info/80 font-medium`}>
+            <span className={`${box ? "text-[0.8em]" : "text-xs"} panel-accent font-medium`}>
               {item.category}
             </span>
           )}
-          <span className={`${box ? "text-[0.8em]" : "text-xs"} panel-fg-40`}>
+          <span className={`${box ? "text-[0.8em]" : "text-xs"} panel-fg-70`}>
             {time}
           </span>
         </div>
@@ -411,7 +411,7 @@ export function VehicleRows({
           <Stat icon={Car} tint="bg-blue-500/20" color="text-blue-400" label={car.nickname} scale={scale}>
             {formatReading(car.battery, { digits: READING_DIGITS.percent, locale: intlLocale })}
             {car.range && (
-              <span className={`panel-fg-50 ${box ? "text-[0.75em] ml-[0.4em]" : "text-xs ml-1.5"}`}>
+              <span className={`panel-fg-70 ${box ? "text-[0.75em] ml-[0.4em]" : "text-xs ml-1.5"}`}>
                 · {formatReading(car.range, { digits: READING_DIGITS.distance, locale: intlLocale })}
               </span>
             )}

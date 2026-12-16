@@ -41,7 +41,9 @@ export function useOpenSettingsCategory() {
       const category = categoryForIndexHash(hash);
       if (!category) return;
       setOpen(category);
-      if (hash === category) setScrollTo(category);
+      // The operator-only install card has no data-setting anchor. Its
+      // legacy link needs the same delayed scroll as the category itself.
+      if (hash === category || hash === "instance") setScrollTo(category);
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
@@ -57,7 +59,7 @@ export function useOpenSettingsCategory() {
     const find = () => {
       const row = document.getElementById(rowId(scrollTo));
       if (row) {
-        row.scrollIntoView({ block: "nearest" });
+        row.scrollIntoView({ block: "start" });
         setScrollTo(null);
       } else if (performance.now() - started < 5000) {
         frame = requestAnimationFrame(find);
@@ -143,8 +145,8 @@ export function SettingsCategories({
             key={c.id}
             data-settings-category={c.id}
             data-open={isOpen ? "" : undefined}
-            className={`rounded-2xl border bg-card elev-sm transition-colors ${
-              isOpen ? "border-primary/40" : "border-border"
+            className={`rounded-2xl border bg-card transition-colors ${
+              isOpen ? "border-primary/40" : "border-border/70 hover:border-primary/30"
             }`}
           >
             <h2 className="m-0">
@@ -156,14 +158,14 @@ export function SettingsCategories({
                 aria-controls={panelId(c.id)}
                 onClick={() => onToggle(c.id)}
                 onKeyDown={onKeyDown}
-                className="flex w-full min-h-16 [@media(max-height:960px)]:min-h-14 items-center gap-3 rounded-2xl px-4 py-2.5 [@media(max-height:960px)]:py-2 text-left outline-none transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex w-full min-h-16 [@media(max-height:960px)]:min-h-14 items-center gap-2 sm:gap-3 rounded-2xl px-3 sm:px-4 py-2.5 [@media(max-height:960px)]:py-2 text-left outline-none transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">
+                <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${isOpen ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"}`} aria-hidden="true">
                   <Icon className="size-5" strokeWidth={1.75} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-base font-semibold leading-snug">{t(`names.${c.id}`)}</span>
-                  <span className="block line-clamp-2 text-sm text-muted-foreground" data-testid="settings-category-summary">
+                  <span className="block text-base font-semibold leading-snug [overflow-wrap:anywhere]">{t(`names.${c.id}`)}</span>
+                  <span className="line-clamp-2 [overflow-wrap:anywhere] text-sm text-muted-foreground" data-testid="settings-category-summary">
                     {c.summary}
                   </span>
                 </span>
@@ -187,7 +189,7 @@ export function SettingsCategories({
               role="region"
               aria-labelledby={rowId(c.id)}
               hidden={!isOpen}
-              className="space-y-3 px-3 pb-3"
+              className="space-y-3 rounded-b-2xl border-t border-border/60 bg-muted/30 p-2 sm:p-3"
             >
               {c.content}
             </div>

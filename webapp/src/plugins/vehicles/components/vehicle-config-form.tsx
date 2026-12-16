@@ -227,12 +227,12 @@ export function VehicleConfigForm({
 
   if (!connected) {
     return (
-      <div className="p-8 text-center">
+      <div className="rounded-2xl border border-dashed border-border bg-card p-4 text-center sm:p-8">
         <Car className="size-12 mx-auto mb-4 text-muted-foreground opacity-50" />
         <h2 className={`mb-2 ${TYPE.section}`}>{t("notConnectedTitle")}</h2>
         <p className="text-muted-foreground">{t("notConnectedDescription")}</p>
         <div className="mt-4">
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline" size="sm" className="min-h-11 whitespace-normal">
             <Link href="/settings/homeassistant">
               <ArrowLeft className="size-4 mr-2" />
               {t("notConnectedAction")}
@@ -267,12 +267,23 @@ export function VehicleConfigForm({
 
   return (
     <div className="flex flex-col gap-6">
-      <Card className="p-6">
+      <Card className="p-4 sm:p-6">
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {SECTIONS.map(({ id }) => (
+            <a
+              key={id}
+              href={`#vehicle-${id}`}
+              className="inline-flex min-h-11 items-center rounded-full border border-border px-3 py-2 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {t(`section.${id}`)}
+            </a>
+          ))}
+        </div>
       </Card>
 
       {SECTIONS.map((section) => (
-        <Card key={section.id} className="p-6">
+        <Card key={section.id} id={`vehicle-${section.id}`} className="scroll-mt-44 p-4 sm:p-6">
           <SectionHeading icon={section.icon} tone={section.tone}>
             {t(`section.${section.id}`)}
           </SectionHeading>
@@ -286,7 +297,7 @@ export function VehicleConfigForm({
                 value={raw.tire_pressure_unit ?? "source"}
                 onValueChange={(v) => update("tire_pressure_unit", v as PressureUnit)}
               >
-                <SelectTrigger id="vehicle-field-tire_pressure_unit" className="w-full sm:w-64">
+                <SelectTrigger id="vehicle-field-tire_pressure_unit" className="h-auto min-h-11 w-full whitespace-normal text-left sm:w-64">
                   <SelectValue>{tyreUnitLabel(raw.tire_pressure_unit ?? "source")}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -303,7 +314,7 @@ export function VehicleConfigForm({
         </Card>
       ))}
 
-      <Card className="p-6">
+      <Card className="p-4 sm:p-6">
         <SectionHeading icon={ToggleRight} tone={{ badge: "bg-primary/10", icon: "text-primary" }}>
           {t("section.control")}
         </SectionHeading>
@@ -323,7 +334,7 @@ export function VehicleConfigForm({
         </div>
       </Card>
 
-      <Card className="p-6">
+      <Card className="p-4 sm:p-6">
         <SectionHeading icon={Monitor} tone={{ badge: "bg-purple-500/10", icon: "text-purple-500" }}>
           {t("section.display")}
         </SectionHeading>
@@ -343,7 +354,7 @@ export function VehicleConfigForm({
         </div>
       </Card>
 
-      <Card className="p-6">
+      <Card className="p-4 sm:p-6">
         <SectionHeading icon={Coins} tone={{ badge: "bg-cyan-500/10", icon: "text-cyan-500" }}>
           {t("section.costs")}
         </SectionHeading>

@@ -15,6 +15,7 @@ export default function EnergyPage() {
   useKeyboardShortcuts();
   useSwipeNavigation();
   const t = useTranslations("energy");
+  const tCommon = useTranslations("common");
 
   return (
     <main id="main-content" className="min-h-page p-4 md:p-8 relative safe-area-inset">
@@ -25,9 +26,10 @@ export default function EnergyPage() {
           title={t("title")}
           backHref="/"
           actions={
-            <Button variant="ghost" size="icon" asChild aria-label={t("settingsAria")}>
+            <Button variant="outline" size="sm" className="min-h-11 gap-2 rounded-full" asChild aria-label={t("settingsAria")}>
               <Link href="/settings/energy">
-                <Settings className="size-5" />
+                <Settings className="size-4" />
+                {tCommon("settings")}
               </Link>
             </Button>
           }

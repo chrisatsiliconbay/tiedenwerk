@@ -5,7 +5,6 @@ import { format } from "date-fns";
 import {
   Activity,
   Check,
-  ChevronRight,
   Copy,
   DatabaseBackup,
   Lock,
@@ -22,7 +21,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { IntegrationStatusRow } from "@/components/integration-status-row";
+import { SettingsEntryContent } from "@/components/settings/settings-entry-content";
 import { useRealtimeStatusStore } from "@/stores/realtime-status-store";
 import { usePushServerConfigured } from "@/hooks/use-push-notifications";
 import { useFamilyStore } from "@/stores/family-store";
@@ -97,7 +96,7 @@ function DiagnosticsPushRow({
           <span className="text-muted-foreground">{notConfiguredLabel}</span>
         )}
         <span
-          className={`block size-2 rounded-full ${pushServerConfigured ? "bg-success" : "bg-muted-foreground/40"}`}
+          className={`block size-2 shrink-0 rounded-full ${pushServerConfigured ? "bg-success" : "bg-muted-foreground/40"}`}
           aria-hidden="true"
         />
       </span>
@@ -269,7 +268,7 @@ export default function SettingsPage() {
   };
 
   const statusDot = (color: string) => (
-    <span className={`block size-2 rounded-full ${color}`} aria-hidden="true" />
+    <span className={`block size-2 shrink-0 rounded-full ${color}`} aria-hidden="true" />
   );
   const integrationStatus = (
     connected: boolean,
@@ -466,36 +465,15 @@ export default function SettingsPage() {
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {items.map((item) => {
           const status = integrationStatusByHref[item.href];
-          if (status) {
-            const s = integrationStatus(status.connected, status.needsReauth);
-            return (
-              <Link key={item.id} href={item.href} className="rounded-xl">
-                <IntegrationStatusRow
-                  icon={item.icon}
-                  name={item.label}
-                  status={s.node}
-                  right={s.right}
-                  className="hover:bg-accent/50 transition-colors"
-                />
-              </Link>
-            );
-          }
+          const connection = status && integrationStatus(status.connected, status.needsReauth);
           return (
-            <Link
-              key={item.id}
-              href={item.href}
-              className="flex min-h-[56px] items-center gap-3 rounded-xl border border-border bg-card px-4 elev-sm transition-colors hover:bg-accent/50"
-            >
-              <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
-                <item.icon className="size-5" strokeWidth={1.75} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{item.label}</p>
-                {/* `truncate` clipped these to one line; German runs ~30% longer than
-                    English and six of them were cut mid-sentence (audit KB-34). */}
-                <p className="line-clamp-3 text-xs text-muted-foreground">{item.description}</p>
-              </div>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            <Link key={item.id} href={item.href} className="settings-entry">
+              <SettingsEntryContent
+                icon={item.icon}
+                label={item.label}
+                description={connection?.node ?? item.description}
+                statusDot={connection?.right}
+              />
             </Link>
           );
         })}

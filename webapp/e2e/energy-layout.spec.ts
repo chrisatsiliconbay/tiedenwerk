@@ -5,7 +5,7 @@ import { establishSession } from "./session";
   /energy in a browser: the flow's text is at least 14 px on a 390 px phone
   (an SVG's font size is in its own units, so only the rendered page can say
   what a person reads); on a 1920×1080 wall the flow and the figures sit side
-  by side with the charts below, on a phone they stack; every figure appears
+  by side with the charts above, on a phone they stack; every figure appears
   once; nothing runs past the right edge; every control is a fingertip.
   Chromium and WebKit both, because WebKit is where a layout rule quietly does
   nothing.
@@ -257,14 +257,15 @@ for (const setup of SETUPS) {
       const figures = await page.getByTestId("energy-figures").boundingBox();
       const charts = await page.getByTestId("energy-charts").boundingBox();
       expect(flow && figures && charts).toBeTruthy();
+      // The selected period and its charts lead, before both live sections.
+      expect(charts!.y + charts!.height).toBeLessThanOrEqual(Math.min(flow!.y, figures!.y) + 0.5);
       if (size.width >= 1280) {
-        // Side by side: the figures beside the flow, sharing its rows, the charts under both.
+        // On wide screens the flow and figures start on the same row.
+        expect(Math.abs(figures!.y - flow!.y)).toBeLessThanOrEqual(0.5);
         expect(figures!.x).toBeGreaterThanOrEqual(flow!.x + flow!.width - 0.5);
         expect(figures!.y).toBeLessThan(flow!.y + flow!.height);
-        expect(charts!.y).toBeGreaterThanOrEqual(Math.max(flow!.y + flow!.height, figures!.y + figures!.height) - 0.5);
       } else {
         expect(figures!.y).toBeGreaterThanOrEqual(flow!.y + flow!.height - 0.5);
-        expect(charts!.y).toBeGreaterThanOrEqual(figures!.y + figures!.height - 0.5);
       }
 
       // Each figure once.

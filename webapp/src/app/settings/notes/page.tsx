@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronRight, StickyNote } from "lucide-react";
+import { Check, ChevronRight, StickyNote } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
 import { fetchSetting, useSetting, useUpdateSetting } from "@/hooks/use-queries";
@@ -84,35 +84,33 @@ export default function NotesSettingsPage() {
 
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
 
-        <Card className="p-6 space-y-5">
+        <Card className="p-4 sm:p-6 space-y-5">
           <div id="style" data-setting="style" className="space-y-2">
             <h2 className="text-sm font-medium">{t("styleTitle")}</h2>
-            <div className="flex flex-wrap gap-2" role="group" aria-label={t("styleTitle")}>
+            <div className="grid grid-cols-2 gap-3" role="group" aria-label={t("styleTitle")}>
               {NOTE_STYLES.map((s) => (
                 <button
                   key={s}
                   type="button"
                   aria-pressed={style === s}
                   onClick={() => paper !== null && void choose(s, paper)}
-                  className={`flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2 transition-colors ${
+                  className={`flex min-w-0 flex-col items-center justify-center gap-3 rounded-xl border px-2 py-4 text-sm font-medium [overflow-wrap:anywhere] transition-colors ${
                     style === s
-                      ? "border-foreground bg-accent"
+                      ? "border-primary bg-primary/5 text-primary ring-1 ring-primary"
                       : "border-border hover:bg-accent/50"
                   }`}
                 >
-                  {s === "sticky" ? (
-                    <span
-                      className="-rotate-6 inline-block size-6 rounded-[3px] elev-sm"
-                      style={{ backgroundColor: paperColor }}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <span
-                      className="inline-block size-6 rounded-[3px] border border-border"
-                      style={{ backgroundColor: paperColor }}
-                      aria-hidden="true"
-                    />
-                  )}
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-14 w-16 shrink-0 flex-col justify-center gap-1.5 rounded-md border border-black/10 px-3 ${
+                      s === "sticky" ? "-rotate-6 elev-sm" : ""
+                    }`}
+                    style={{ backgroundColor: paperColor }}
+                  >
+                    <span className="h-0.5 rounded-full bg-black/30" />
+                    <span className="h-0.5 rounded-full bg-black/20" />
+                    <span className="h-0.5 w-2/3 rounded-full bg-black/20" />
+                  </span>
                   {t(s === "sticky" ? "styleSticky" : "stylePlain")}
                 </button>
               ))}
@@ -121,7 +119,7 @@ export default function NotesSettingsPage() {
 
           <div id="paper" data-setting="paper" className="space-y-2">
             <h2 className="text-sm font-medium">{t("paperTitle")}</h2>
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("paperTitle")}>
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("paperTitle")}>
               {NOTE_PAPERS.map((p) => (
                 <button
                   key={p.id}
@@ -129,21 +127,23 @@ export default function NotesSettingsPage() {
                   aria-label={t(`paper.${p.id}`)}
                   aria-pressed={paper === p.id}
                   onClick={() => style !== null && void choose(style, p.id)}
-                  className={`size-11 rounded-full border-2 transition-transform ${
-                    paper === p.id ? "scale-110 border-foreground" : "border-black/20"
+                  className={`grid size-11 place-items-center rounded-full border-2 text-zinc-900 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                    paper === p.id ? "border-foreground" : "border-black/20"
                   }`}
                   style={{ backgroundColor: p.color }}
-                />
+                >
+                  {paper === p.id && <Check className="size-5" aria-hidden="true" />}
+                </button>
               ))}
-              <span className="ml-2 text-sm text-muted-foreground">{t(`paper.${paperName}`)}</span>
+              <span className="w-full text-sm text-muted-foreground sm:ml-2 sm:w-auto">{t(`paper.${paperName}`)}</span>
             </div>
           </div>
         </Card>
 
-        <Card className="p-6">
+        <Card className="p-2">
           <Link
             href="/notes"
-            className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-accent/50"
+            className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-accent/50"
           >
             <span className="min-w-0 flex-1">
               <span className="block font-medium">{t("openNotes")}</span>

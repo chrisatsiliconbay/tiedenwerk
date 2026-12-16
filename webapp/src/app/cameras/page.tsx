@@ -25,9 +25,9 @@ export default function CamerasPage() {
           icon={Video}
           title={t("title")}
           actions={
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="outline" size="sm" className="min-h-11 gap-2 rounded-full">
               <Link href="/settings/cameras">
-                <Settings className="size-4 mr-2" />
+                <Settings className="size-4" />
                 {tCommon("settings")}
               </Link>
             </Button>

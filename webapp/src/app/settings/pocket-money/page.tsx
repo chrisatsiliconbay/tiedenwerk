@@ -143,7 +143,7 @@ export default function PocketMoneySettingsPage() {
             </p>
           </div>
           <Select value={currency} onValueChange={pickCurrency} disabled={currencySaving}>
-            <SelectTrigger className="w-full sm:w-56">
+            <SelectTrigger aria-label={t("currencyLabel")} className="min-h-11 w-full sm:w-56">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -377,9 +377,11 @@ function AccountCard({
     <Card className="space-y-4 p-4" data-testid="pocket-money-account" data-person={acct.person_id}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-lg font-medium">{name}</h2>
+          <h2 className="font-display text-lg font-medium [overflow-wrap:anywhere]">{name}</h2>
+          <p className="my-1 text-2xl font-medium tabular-nums text-primary [overflow-wrap:anywhere]">
+            {formatCents(acct.balance_cents, acct.currency, intlLocale)}
+          </p>
           <p className="text-sm text-muted-foreground">
-            {formatCents(acct.balance_cents, acct.currency, intlLocale)} ·{" "}
             {t("aprSummaryLabel", { pct: formatNumber(acct.apr_bps / 100, intlLocale, 1) })} ·{" "}
             {t("allowancePerInterval", {
               amount: formatCents(acct.weekly_allowance_cents, acct.currency, intlLocale),
@@ -390,7 +392,7 @@ function AccountCard({
               fires: a fortnightly allowance working perfectly looks like a
               broken cron for up to 13 days otherwise. */}
           {next && (
-            <p className="mt-0.5 flex items-start gap-1.5 text-sm text-muted-foreground">
+            <p className="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground">
               <CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {/* One run of text, so a narrow card wraps it as a sentence rather than in two columns. */}
               <span className="min-w-0">
@@ -426,10 +428,10 @@ function AccountCard({
       {/* Money in and out now, with what for: the history then reads
           "Geburtstag Oma", not "Einzahlung". */}
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" className="min-h-11" onClick={() => setBooking("in")} data-testid="give-money">
+        <Button variant="outline" className="min-h-11 flex-1 sm:flex-none" onClick={() => setBooking("in")} data-testid="give-money">
           {t("giveMoney")}
         </Button>
-        <Button variant="outline" className="min-h-11" onClick={() => setBooking("out")} data-testid="pay-out">
+        <Button variant="outline" className="min-h-11 flex-1 sm:flex-none" onClick={() => setBooking("out")} data-testid="pay-out">
           {t("payOut")}
         </Button>
       </div>
@@ -571,7 +573,7 @@ function AccountRequests({ accountId, currency, name }: { accountId: string; cur
             {" · "}
             {r.reason || t("noReason")}
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
               className="min-h-11"
@@ -626,7 +628,7 @@ function CreateAccountCard({
       <p className="text-sm font-medium">
         {t("createAccountForKid", { name: kid.name })}
       </p>
-      <Button className="w-full" disabled={isPending} onClick={onCreate}>
+      <Button className="min-h-11 w-full whitespace-normal" disabled={isPending} onClick={onCreate}>
         <Plus className="size-4 mr-1" />
         {t("create")}
       </Button>

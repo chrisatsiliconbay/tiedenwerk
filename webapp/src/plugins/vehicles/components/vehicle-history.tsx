@@ -160,22 +160,22 @@ export function VehicleHistory({
         <Card data-testid="vehicle-history">
           <div className="p-4 sm:p-6">
             <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <h2 className={TYPE.section}>{t("chargingChartHeading")}</h2>
-              <SegmentedControl value={period} onValueChange={(v) => setPeriod(v as TimePeriod)}>
-                <SegmentedControlItem value="today" className="min-h-11 text-xs">
+              <h2 id="charging-chart-heading" className={TYPE.section}>{t("chargingChartHeading")}</h2>
+              <SegmentedControl aria-labelledby="charging-chart-heading" className="household-switch h-auto max-w-full flex-wrap" value={period} onValueChange={(v) => setPeriod(v as TimePeriod)}>
+                <SegmentedControlItem value="today" className="min-h-11 flex-1 px-2 sm:px-4">
                   {t("tabToday")}
                 </SegmentedControlItem>
-                <SegmentedControlItem value="week" className="min-h-11 text-xs">
+                <SegmentedControlItem value="week" className="min-h-11 flex-1 px-2 sm:px-4">
                   {t("tabWeek")}
                 </SegmentedControlItem>
-                <SegmentedControlItem value="month" className="min-h-11 text-xs">
+                <SegmentedControlItem value="month" className="min-h-11 flex-1 px-2 sm:px-4">
                   {t("tabMonth")}
                 </SegmentedControlItem>
               </SegmentedControl>
             </div>
 
             {loading ? (
-              <div className="flex h-[280px] items-center justify-center text-muted-foreground">
+              <div className="flex min-h-[280px] items-center justify-center text-center text-sm text-muted-foreground">
                 <Loader2 className="mr-2 size-5 animate-spin" />
                 {t("chartLoading", { period: periodLabel.toLowerCase() })}
               </div>
@@ -190,7 +190,7 @@ export function VehicleHistory({
                 aggregation="max"
               />
             ) : !hasHistory ? (
-              <div className="flex h-[120px] items-center justify-center text-muted-foreground">{t("chartNoData")}</div>
+              <div className="flex min-h-[120px] items-center justify-center text-center text-sm text-muted-foreground">{t("chartNoData")}</div>
             ) : null}
 
             {config.battery_level && hasPoints(socHistory) && (

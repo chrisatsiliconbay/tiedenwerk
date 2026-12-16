@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Check, Lock, Star } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { BOTTOM_SHEET } from "@/components/ui/sheet-placement";
+import { BOTTOM_SHEET, SHEET_HEADING } from "@/components/ui/sheet-placement";
 import type { AvatarSpecies, AvatarTier } from "@/lib/pocket-money/types";
 import type { AvatarStage } from "@/lib/pocket-money/points";
 import { CreatureAvatar } from "./creature-avatar";
@@ -69,14 +69,14 @@ export function StagesSheet({
         className={`flex max-h-[min(85vh,calc(100dvh-2rem-var(--safety-banner-offset,0px)))] flex-col gap-0 p-0 sm:max-w-lg ${BOTTOM_SHEET} max-sm:max-h-[min(85vh,var(--bottom-sheet-ceiling))]`}
         data-testid="stages-sheet"
       >
-        <DialogHeader className="p-5 pb-3 text-left">
+        <DialogHeader className={SHEET_HEADING}>
           <DialogTitle>{t("stagesSheetTitle")}</DialogTitle>
           <DialogDescription>
             {stage.mode === "points" ? t("stagesSheetDescriptionPoints") : t("stagesSheetDescription")}
           </DialogDescription>
         </DialogHeader>
 
-        <ul className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 pb-5">
+        <ul className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 sm:px-6 pb-5">
           {stages.map(({ tier, threshold }) => {
             const isCurrent = tier === currentTier;
             const isUnlocked = tier <= currentTier;
@@ -111,7 +111,7 @@ export function StagesSheet({
                   label=""
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold flex items-center gap-2">
+                  <p className="font-semibold flex flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
                     {stageName}
                     {isCurrent && (
                       <span className="text-xs px-2 py-0.5 rounded-full bg-month-primary text-primary-foreground font-medium">

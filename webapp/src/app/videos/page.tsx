@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { Clapperboard } from "lucide-react";
+import { ArrowUpRight, Clapperboard, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { useSetting } from "@/hooks/use-queries";
@@ -34,13 +34,13 @@ export default function VideosPage() {
   const blocked = mode === "blocked-kiosk" || mode === "blocked-strict";
 
   return (
-    <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-      <div className="relative z-10 mx-auto max-w-5xl space-y-6">
+    <main id="main-content" className="min-h-page p-4 sm:p-6 relative safe-area-inset">
+      <div className="relative z-10 mx-auto max-w-5xl space-y-5">
         <PageHeader icon={Clapperboard} title={t("title")} />
 
         {mode && (
           <p
-            className={blocked ? "rounded-xl border border-border bg-card p-4 text-sm" : "text-sm text-muted-foreground"}
+            className={blocked ? "rounded-2xl border border-border/70 bg-card p-4 text-sm" : "text-sm text-muted-foreground"}
             role={blocked ? "status" : undefined}
             data-launch-mode={mode}
           >
@@ -49,9 +49,9 @@ export default function VideosPage() {
         )}
 
         {services.length === 0 ? (
-          <div className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-6">
+          <div className="flex flex-col items-start gap-3 rounded-2xl border border-border/70 bg-card p-6">
             <p className="text-sm">{t("empty")}</p>
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="outline" className="min-h-11">
               <Link href="/settings/videos">{t("settingsLink")}</Link>
             </Button>
           </div>
@@ -60,14 +60,14 @@ export default function VideosPage() {
             {services.map((service) => (
               <ServiceTile key={service.id} url={service.url} mode={mode}>
                 <span
-                  className="flex size-12 shrink-0 items-center justify-center rounded-lg text-xl font-bold text-white"
+                  className="flex size-12 shrink-0 items-center justify-center rounded-2xl text-xl font-bold text-white"
                   style={{ backgroundColor: service.color }}
                   aria-hidden="true"
                 >
                   {service.name.charAt(0)}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate font-medium">{service.name}</span>
+                  <span className="block font-semibold leading-snug [overflow-wrap:anywhere]">{service.name}</span>
                   <span className="block truncate text-sm text-muted-foreground">
                     {new URL(service.url).hostname.replace(/^www\./, "")}
                   </span>
@@ -81,7 +81,7 @@ export default function VideosPage() {
   );
 }
 
-const TILE = "flex items-center gap-4 rounded-xl border border-border bg-card p-5";
+const TILE = "flex min-w-0 items-center gap-3 rounded-2xl border border-border/70 bg-card p-4";
 
 /**
  * A service's tile: a link only once it is known where the link leads and
@@ -93,6 +93,7 @@ function ServiceTile({ url, mode, children }: { url: string; mode: VideoLaunchMo
     return (
       <div className={`${TILE} opacity-60`} aria-disabled="true" data-video-tile="off">
         {children}
+        {mode && <LockKeyhole className="ml-auto size-4 shrink-0" aria-hidden="true" />}
       </div>
     );
   }
@@ -105,10 +106,11 @@ function ServiceTile({ url, mode, children }: { url: string; mode: VideoLaunchMo
       href={url}
       target={newTab ? "_blank" : undefined}
       rel={newTab ? "noopener noreferrer" : undefined}
-      className={`${TILE} transition-colors hover:bg-accent/50`}
+      className={`${TILE} transition-colors hover:border-primary/40 hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
       data-video-tile={mode}
     >
       {children}
+      <ArrowUpRight className="ml-auto size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
     </a>
   );
 }

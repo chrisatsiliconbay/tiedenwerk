@@ -51,7 +51,7 @@ export function HolidayRegionPicker({ value, onChange, disabled, idPrefix = "hol
         {/* "" rather than undefined: the Select stays controlled while the setting
             loads, and Radix shows the placeholder for it. */}
         <Select value={country ?? ""} onValueChange={(c) => onChange(c)} disabled={disabled}>
-          <SelectTrigger id={`${idPrefix}-country`} className="w-full min-w-0">
+          <SelectTrigger id={`${idPrefix}-country`} className="h-auto min-h-11 w-full min-w-0 whitespace-normal text-left [&>span]:line-clamp-none [&>span]:[overflow-wrap:anywhere]">
             <SelectValue placeholder={t("countryPlaceholder")} />
           </SelectTrigger>
           <SelectContent>
@@ -71,7 +71,7 @@ export function HolidayRegionPicker({ value, onChange, disabled, idPrefix = "hol
             onValueChange={(s) => onChange(regionCode(country, s === WHOLE_COUNTRY ? null : s))}
             disabled={disabled}
           >
-            <SelectTrigger id={`${idPrefix}-state`} className="w-full min-w-0">
+            <SelectTrigger id={`${idPrefix}-state`} className="h-auto min-h-11 w-full min-w-0 whitespace-normal text-left [&>span]:line-clamp-none [&>span]:[overflow-wrap:anywhere]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

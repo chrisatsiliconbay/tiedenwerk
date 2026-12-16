@@ -89,11 +89,11 @@ export function TodoSheet({
           (event.currentTarget as HTMLElement | null)?.focus();
         }}
       >
-        <DialogHeader className="p-6 pb-2 text-left">
+        <DialogHeader className="px-4 pb-2 pt-5 pr-14 text-left sm:pl-6">
           <DialogTitle>{editing ? t("editDialogTitle") : t("createDialogTitle")}</DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4 px-6 pb-4 pt-2">
+        <div className="flex flex-col gap-4 px-4 pb-4 pt-2 sm:px-6">
           <div className="flex flex-col gap-2">
             <Label htmlFor={ids.title}>{t("fieldTitle")}</Label>
             <Input
@@ -160,7 +160,7 @@ export function TodoSheet({
             <Label htmlFor={ids.date}>{dateLabel}</Label>
             <Popover open={dateOpen} onOpenChange={setDateOpen}>
               <PopoverTrigger asChild>
-                <Button id={ids.date} variant="outline" className="w-full justify-start text-left font-normal">
+                <Button id={ids.date} variant="outline" className="h-auto min-h-11 w-full justify-start whitespace-normal text-left font-normal">
                   <CalendarIcon className="mr-2 size-4" />
                   {f.dueDate ? format(f.dueDate, "PPP", { locale: dateLocale }) : <span className="text-muted-foreground">{t("dateNone")}</span>}
                 </Button>
@@ -169,7 +169,7 @@ export function TodoSheet({
                 <Calendar mode="single" selected={f.dueDate} onSelect={(d) => { set("dueDate", d); setDateOpen(false); }} initialFocus />
                 {f.dueDate && (
                   <div className="border-t p-2">
-                    <Button variant="ghost" size="sm" className="w-full" onClick={() => { set("dueDate", undefined); setDateOpen(false); }}>
+                    <Button variant="ghost" size="sm" className="min-h-11 w-full" onClick={() => { set("dueDate", undefined); setDateOpen(false); }}>
                       {t("dateNone")}
                     </Button>
                   </div>
@@ -240,8 +240,8 @@ export function TodoSheet({
           )}
         </div>
 
-        <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t bg-background px-6 py-4">
-          <div className="ml-auto flex gap-2">
+        <div className="sticky bottom-0 flex items-center border-t border-border bg-background px-4 py-3 sm:px-6">
+          <div className="ml-auto flex w-full flex-wrap gap-2 sm:w-auto [&>button]:h-auto [&>button]:min-h-11 [&>button]:flex-auto [&>button]:whitespace-normal [&>button]:px-3">
             <Button variant="outline" onClick={() => form.setOpen(false)}>
               {tCommon("cancel")}
             </Button>

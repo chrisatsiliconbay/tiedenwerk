@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronRight, Search, X } from "lucide-react";
+import { SettingsEntryContent } from "./settings-entry-content";
+import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useBrowserValue } from "@/hooks/use-browser-value";
 import {
@@ -101,21 +102,32 @@ export function SettingsSearch({
     else router.push(entryHref(entry));
   };
 
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const clear = () => {
+    update("");
+    inputRef.current?.focus();
+  };
   const active = query.trim().length > 0;
 
   return (
     <>
-      <div className="relative mb-6">
+      <div className="relative mb-4">
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
         <Input
+          ref={inputRef}
           type="search"
           value={query}
           onChange={(e) => update(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && results[0]) {
+            if (e.nativeEvent.isComposing) return;
+            if (e.key === "ArrowDown" && active && results.length) {
+              e.preventDefault();
+              listRef.current?.querySelector("a")?.focus();
+            } else if (e.key === "Enter" && active && results[0]) {
               e.preventDefault();
               open(results[0]);
             } else if (e.key === "Escape" && query) {
@@ -125,7 +137,7 @@ export function SettingsSearch({
           }}
           placeholder={t("settingsSearch.placeholder")}
           aria-label={t("settingsSearch.placeholder")}
-          className="h-12 rounded-xl border-primary/40 bg-card pl-9 pr-10 [&::-webkit-search-cancel-button]:hidden"
+          className="h-12 rounded-2xl border-border bg-card pl-12 pr-12 [&::-webkit-search-cancel-button]:hidden"
           data-testid="settings-search-input"
           autoComplete="off"
           enterKeyHint="go"
@@ -133,9 +145,9 @@ export function SettingsSearch({
         {query && (
           <button
             type="button"
-            onClick={() => update("")}
+            onClick={clear}
             aria-label={t("settingsSearch.clear")}
-            className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
+            className="absolute right-0.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
           >
             <X className="size-4" />
           </button>
@@ -145,42 +157,49 @@ export function SettingsSearch({
       {!active ? (
         children
       ) : results.length === 0 ? (
-        <p className="mb-6 px-1 text-sm text-muted-foreground" data-testid="settings-search-empty" role="status">
+        <p className="mb-6 rounded-2xl border border-dashed p-5 text-sm text-muted-foreground [overflow-wrap:anywhere]" data-testid="settings-search-empty" role="status">
           {t("settingsSearch.noResults", { query: query.trim() })}
         </p>
       ) : (
-        <ul className="mb-6 grid grid-cols-1 gap-2" data-testid="settings-search-results" aria-label={t("settingsSearch.resultsLabel")}>
-          {results.map((entry) => {
+        <ul
+          ref={listRef}
+          className="mb-6 grid grid-cols-1 gap-2"
+          data-testid="settings-search-results"
+          aria-label={t("settingsSearch.resultsLabel")}
+        >
+          {results.map((entry, index) => {
             const item = byId.get(entry.id)!;
-            const Icon = entry.icon;
             const sameRoute = isOnThisPage(entry);
             return (
               <li key={entry.id}>
                 <Link
                   href={entryHref(entry)}
+                  onKeyDown={(e) => {
+                    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+                    const links = listRef.current?.querySelectorAll("a");
+                    if (!links) return;
+                    if (e.key === "Escape" || (e.key === "ArrowUp" && index === 0)) {
+                      e.preventDefault();
+                      inputRef.current?.focus();
+                    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                      e.preventDefault();
+                      links[index + (e.key === "ArrowDown" ? 1 : -1)]?.focus();
+                    }
+                  }}
                   onClick={(e) => {
                     if (!sameRoute) return;
                     e.preventDefault();
                     openOnThisPage(entry);
                   }}
-                  className="flex min-h-[56px] items-center gap-3 rounded-xl border border-border bg-card px-4 py-2 elev-sm transition-colors hover:bg-accent/50"
+                  className="settings-entry"
                   data-testid="settings-search-result"
                 >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
-                    <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{item.label}</p>
-                    {item.sectionLabel && (
-                      <p className="truncate text-xs text-primary/80">
-                        {t("settingsSearch.resultSection", { page: item.sectionLabel })}
-                      </p>
-                    )}
-                    {item.description && (
-                      <p className="line-clamp-2 text-xs text-muted-foreground">{item.description}</p>
-                    )}
-                  </div>
-                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <SettingsEntryContent
+                    icon={entry.icon}
+                    label={item.label}
+                    section={item.sectionLabel ? t("settingsSearch.resultSection", { page: item.sectionLabel }) : undefined}
+                    description={item.description}
+                  />
                 </Link>
               </li>
             );

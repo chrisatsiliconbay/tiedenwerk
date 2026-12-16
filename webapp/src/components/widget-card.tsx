@@ -4,6 +4,10 @@ import { type LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
+// A 44px target without making the header taller than its icon.
+export const widgetHeaderLink =
+  "-my-0.5 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+
 export interface WidgetCardProps {
   icon: LucideIcon;
   title: string;
@@ -26,11 +30,11 @@ export function WidgetCard({
 }: WidgetCardProps) {
   const header = (
     <div className="flex items-center gap-3">
-      <span className="icon-badge">
+      <span className="icon-badge shrink-0">
         <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
       </span>
-      <h3 className="flex-1 font-display text-lg font-semibold leading-tight">{title}</h3>
-      {headerRight != null && <span className="ml-auto shrink-0">{headerRight}</span>}
+      <h3 className="min-w-0 flex-1 [overflow-wrap:anywhere] font-display text-lg font-semibold leading-tight">{title}</h3>
+      {headerRight != null && <span className="ml-auto flex shrink-0 items-center">{headerRight}</span>}
     </div>
   );
 
@@ -71,6 +75,18 @@ export function WidgetCard({
   }
 
   return <Card className={cardClass}>{inner}</Card>;
+}
+
+/** A successful read with nothing to list. Loading and errors stay separate. */
+export function WidgetStatus({ message, icon: Icon }: { message: string; icon?: LucideIcon }) {
+  return (
+    <div className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-muted/40 px-3 py-2 text-center" data-testid="widget-status">
+      {Icon && <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" strokeWidth={1.75} />}
+      <p className="min-w-0 text-sm font-medium leading-snug text-foreground/80 [overflow-wrap:anywhere] wall-portrait:text-base">
+        {message}
+      </p>
+    </div>
+  );
 }
 
 /**

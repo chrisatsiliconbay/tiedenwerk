@@ -180,6 +180,10 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
   const tyreUnit = config.tire_pressure_unit ?? "source";
   const corners = (["fl", "fr", "rl", "rr"] as const).map((c) => [c, convertPressure(r.tyres[c], tyreUnit)] as const);
   const hasTyres = Boolean(config.tire_pressure_fl || config.tire_pressure_fr || config.tire_pressure_rl || config.tire_pressure_rr);
+  const statusTiles = STATUS_TILES.flatMap(([key, label]) => {
+    const id = config[key];
+    return typeof id === "string" && id.includes(".") ? [{ key, id, label }] : [];
+  });
   const unit = corners.find(([, reading]) => reading?.unit)?.[1]?.unit ?? null;
   const tyreText = corners
     .map(([c, reading]) => `${t(`tyre_${c}`)} ${formatReading(reading ? { value: reading.value, unit: null } : null, { digits: READING_DIGITS.pressure, locale: intlLocale })}`)
@@ -201,7 +205,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
 
   return (
     <div className="flex flex-col gap-6" data-testid="vehicle-card">
-      <Card>
+      <Card className="vehicle-overview">
         <div className="p-4 sm:p-6">
           <div className="mb-2 flex items-center justify-end gap-2">
             {r.online !== null && (
@@ -228,13 +232,13 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
             <VehiclePicture vehicle={vehicle} className="h-36 w-full max-w-lg sm:h-52" />
           </div>
 
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-x-3 gap-y-3 sm:gap-x-6">
             <div>
               <p className={`text-4xl font-bold tabular-nums ${BATTERY_TEXT[tone]}`} data-testid="vehicle-battery">
                 {battery === null ? "—" : Math.round(battery)}
                 {battery !== null && <span className="text-lg text-muted-foreground">%</span>}
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">{t("battery")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("battery")}</p>
             </div>
             <div className="min-w-0 flex-1 text-center">
               {r.charging && (
@@ -251,7 +255,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
             </div>
             <div className="text-right">
               <p className="text-3xl font-semibold tabular-nums">{formatReading(r.range, { digits: READING_DIGITS.distance, locale: intlLocale })}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{t("range")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("range")}</p>
             </div>
           </div>
 
@@ -272,13 +276,11 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
         </div>
       </Card>
 
-      <section aria-label={t("statusHeading")}>
-        <h2 className={`mb-3 ${TYPE.section}`}>{t("statusHeading")}</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="vehicle-tiles">
-          {STATUS_TILES.map(([key, label]) => {
-            const id = config[key];
-            if (typeof id !== "string" || !id.includes(".")) return null;
-            return (
+      {(statusTiles.length > 0 || hasTyres || zoneText !== null) && (
+        <section aria-label={t("statusHeading")}>
+          <h2 className={`mb-3 ${TYPE.section}`}>{t("statusHeading")}</h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="vehicle-tiles">
+            {statusTiles.map(({ key, id, label }) => (
               <EntityTile
                 key={key}
                 entityId={id}
@@ -291,12 +293,12 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
                 run={action.run}
                 control={controlOf(id) ?? "none"}
               />
-            );
-          })}
-          {hasTyres && <ValueTile icon={CircleDot as LucideIcon} label={t("tyres")} value={tyreText} tone={tyreTone} size="regular" />}
-          {zoneText !== null && <ValueTile icon={MapPin as LucideIcon} label={t("location")} value={zoneText} tone="idle" size="regular" />}
-        </div>
-      </section>
+            ))}
+            {hasTyres && <ValueTile icon={CircleDot as LucideIcon} label={t("tyres")} value={tyreText} tone={tyreTone} size="regular" />}
+            {zoneText !== null && <ValueTile icon={MapPin as LucideIcon} label={t("location")} value={zoneText} tone="idle" size="regular" />}
+          </div>
+        </section>
+      )}
 
       <VehicleHistory config={config} readings={r} enabled={haConnected && configured} refreshToken={refreshToken} />
 

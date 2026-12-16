@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { useTranslations } from "next-intl";
 import {
-  ArrowLeft,
   ArrowRight,
   Plus,
   Trash2,
@@ -14,6 +13,7 @@ import {
   Boxes,
   X,
 } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -218,21 +218,21 @@ function RoomCard({
           <Icon className="size-5" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold truncate">{room.name}</h3>
+          <h3 className="font-semibold [overflow-wrap:anywhere]">{room.name}</h3>
         </div>
         <div className="flex gap-1">
-          <Button variant="ghost" size="icon" onClick={onEdit} aria-label={t("editAria")}>
+          <Button variant="ghost" size="icon" className="size-11" onClick={onEdit} aria-label={t("editAria")}>
             <Edit className="size-4" />
           </Button>
           <ConfirmDestructive
             title={t("deleteDialogTitle")}
-            description={t("deleteKeepsDevices")}
+            description={`${room.name} — ${t("deleteKeepsDevices")}`}
             onConfirm={onDelete}
           >
             <Button
               variant="ghost"
               size="icon"
-              className="text-muted-foreground hover:text-destructive"
+              className="size-11 text-muted-foreground hover:text-destructive"
               aria-label={t("deleteAria")}
             >
               <Trash2 className="size-4" />
@@ -395,33 +395,25 @@ export default function RoomsSettingsPage() {
   };
 
   return (
-    <main id="main-content" className="min-h-page bg-background text-foreground safe-area-inset">
-      {/* Header */}
-      <header className="sticky top-0 z-50 -mx-4 px-4 bg-background border-b border-border/50">
-        <div className="flex items-center gap-4 py-4">
-          <Link href="/settings/homeassistant">
-            <Button variant="ghost" size="icon" aria-label={t("backAria")}>
-              <ArrowLeft className="size-5" />
+    <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
+      <div className="relative z-10 mx-auto flex max-w-2xl flex-col gap-6">
+        <PageHeader
+          icon={Home}
+          title={t("headerTitle")}
+          subtitle={t("headerSubtitle")}
+          backHref="/settings/homeassistant"
+          backLabel={t("backAria")}
+          actions={
+            <Button className="min-h-11" onClick={handleCreateRoom}>
+              <Plus className="size-4" />
+              {t("addRoomButton")}
             </Button>
-          </Link>
-          <div className="flex-1">
-            <h1 className="text-lg font-semibold">{t("headerTitle")}</h1>
-            <p className="text-sm text-muted-foreground">
-              {t("headerSubtitle")}
-            </p>
-          </div>
-          <Button variant="default" onClick={handleCreateRoom}>
-            <Plus className="size-4 mr-2" />
-            {t("addRoomButton")}
-          </Button>
-        </div>
-      </header>
-
-      <div className="py-4 flex flex-col gap-6 max-w-2xl mx-auto">
+          }
+        />
         {/* Devices moved to the catalogue — the entire mitigation for a
             household that used to assign devices from this page, so it
             leads the page rather than trailing at the bottom. */}
-        <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-4 flex flex-col gap-3">
+        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 flex flex-col gap-3">
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
               <Boxes className="size-5" />

@@ -209,3 +209,29 @@ for (const width of [360, 402]) {
     });
   });
 }
+
+test("the quantity and unit controls fit narrow phones without hiding the unit", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await establishSession(page, JOIN_CODE, DEVICE);
+  await page.goto("/shopping", { waitUntil: "domcontentloaded" });
+  await page.getByTestId("shopping-item-open").filter({ hasText: LONG_NAME }).click();
+  const sheet = page.getByTestId("shopping-item-sheet");
+  const amount = sheet.getByTestId("shopping-sheet-amount");
+  await expect(amount).toBeVisible();
+  const unit = amount.locator("..").getByRole("combobox");
+  await expect(unit).toBeVisible();
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 740 });
+    await expect.poll(() => sheet.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await expect.poll(() => unit.evaluate((el) => {
+      const field = el.getBoundingClientRect();
+      const label = el.querySelector("span");
+      return field.left >= 0 && field.right <= innerWidth && field.height >= 44 &&
+        !!label && label.scrollWidth <= label.clientWidth && label.scrollHeight <= label.clientHeight;
+    })).toBe(true);
+  }
+  await unit.click();
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeVisible();
+});

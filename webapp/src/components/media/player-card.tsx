@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ListMusic, Pause, Play, Power, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
+import { Music, ListMusic, Pause, Play, Power, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
 import { MediaBrowseSheet } from "./browse-sheet";
 import { artworkSrc } from "./artwork-src";
 import { Button } from "@/components/ui/button";
@@ -75,19 +75,19 @@ export function PlayerCard({
 
   return (
     <div
-      className={`flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 transition-opacity ${
+      className={`flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 elev-sm transition-opacity ${
         isUnavailable ? "border-dashed" : ""
       }`}
     >
       <div className="flex items-center gap-3">
         {artwork ? (
-          <img src={artwork} alt="" className="size-16 rounded-lg object-cover" />
+          <img src={artwork} alt="" className="size-16 shrink-0 rounded-xl object-cover" />
         ) : (
-          <div className="size-16 rounded-lg bg-muted" />
+          <Music className="size-16 shrink-0 rounded-xl bg-primary/10 p-4 text-primary" aria-hidden="true" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{player.nickname}</p>
-          <p className="truncate text-sm text-muted-foreground">
+          <p className="line-clamp-2 break-words font-display font-semibold">{player.nickname}</p>
+          <p className="line-clamp-2 [overflow-wrap:anywhere] text-sm text-muted-foreground">
             {isUnavailable
               ? t("unavailable")
               : state.status === "off"
@@ -113,8 +113,8 @@ export function PlayerCard({
         </div>
       )}
 
-      {(can("power") || can("transport") || can("next") || can("previous") || can("mute")) && (
-        <div className="flex items-center gap-2">
+      {(can("power") || can("transport") || can("next") || can("previous") || can("mute") || can("browse")) && (
+        <div className="flex flex-wrap items-center justify-center gap-1">
           {/* Power first: on a player reporting `off` it is the only control
               that does anything, and it is what the rest depend on. */}
           {can("power") && (
@@ -146,9 +146,9 @@ export function PlayerCard({
           {can("transport") && (
             <>
               <Button
-                variant="ghost"
+                variant="default"
                 size="icon"
-                className="min-h-[44px] min-w-[44px]"
+                className="min-h-[44px] min-w-[44px] rounded-full"
                 aria-label={t("playPause")}
                 disabled={isPending}
                 onClick={() => send(() => run(player, { kind: "playPause" }))}
@@ -225,7 +225,7 @@ export function PlayerCard({
 
       {can("sources") && state.sourceList && state.sourceList.length > 0 && (
         <select
-          className="min-h-[44px] rounded-lg border border-border bg-background px-2 py-2 text-sm"
+          className="min-h-[44px] w-full min-w-0 rounded-xl border border-border bg-background px-2 py-2 text-sm"
           aria-label={t("source")}
           value={state.source ?? ""}
           disabled={isPending}

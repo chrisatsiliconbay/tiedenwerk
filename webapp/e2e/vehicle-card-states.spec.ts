@@ -259,6 +259,14 @@ test.describe("the vehicle card", () => {
     }
   });
 
+  test("a battery-only car omits the empty status section but keeps its charge", async () => {
+    entities = [ent("sensor.my_battery", "60", { unit_of_measurement: "%" })];
+    await show(vehicle("generic-ev", { battery_level: "sensor.my_battery" }));
+    expect(doc().querySelector('[data-testid="vehicle-battery"]')?.textContent).toBe("60%");
+    expect(doc().querySelector('[data-testid="vehicle-tiles"]')).toBeNull();
+    expect(text()).not.toContain(c.statusHeading);
+  });
+
   test("a charging power of 0 with nothing else is Not charging", async () => {
     entities = [ent("sensor.my_battery", "60", { unit_of_measurement: "%" }), ent("sensor.my_power", "0", { unit_of_measurement: "kW" })];
     await show(vehicle("generic-ev", { battery_level: "sensor.my_battery", charging_rate: "sensor.my_power" }));

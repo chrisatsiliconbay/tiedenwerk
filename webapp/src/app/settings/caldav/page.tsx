@@ -307,7 +307,7 @@ export default function CaldavSettingsPage() {
               {caldavCalendars.length > 0 && (
                 <Button
                   onClick={handleSyncNow}
-                  size="sm"
+                  size="sm" className="min-h-11"
                   variant="outline"
                   disabled={caldavSync.isPending}
                   aria-label={t("syncNow")}
@@ -318,7 +318,7 @@ export default function CaldavSettingsPage() {
                   {caldavSync.isPending ? t("syncing") : t("syncNow")}
                 </Button>
               )}
-              <Button onClick={openAddDialog} size="sm">
+              <Button onClick={openAddDialog} size="sm" className="min-h-11">
                 <Plus className="size-4 mr-2" />
                 {t("addButton")}
               </Button>
@@ -351,7 +351,7 @@ export default function CaldavSettingsPage() {
             </Card>
           </motion.div>
         ) : (
-          <Card className="divide-y divide-border/50">
+          <Card className="gap-0 divide-y divide-border/50 py-0">
             <AnimatePresence initial={false}>
               {caldavCalendars.map((cal) => (
                 <motion.div
@@ -359,7 +359,7 @@ export default function CaldavSettingsPage() {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="p-4 flex items-start gap-4"
+                  className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
                 >
                   <div
                     className="mt-1 size-4 rounded-full shrink-0"
@@ -367,7 +367,7 @@ export default function CaldavSettingsPage() {
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-medium truncate">{cal.name}</p>
+                      <p className="font-medium [overflow-wrap:anywhere]">{cal.name}</p>
                       {cal.caldav_read_only && (
                         <Badge variant="secondary" className="text-xs shrink-0">
                           <Lock className="size-3 mr-1" />
@@ -398,11 +398,11 @@ export default function CaldavSettingsPage() {
                       </p>
                     )}
                   </div>
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="col-span-full flex items-center justify-end gap-1 border-t border-border/50 pt-2 sm:col-span-1 sm:border-0 sm:pt-0">
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="size-8"
+                      className="size-11"
                       onClick={() => openEditDialog(cal)}
                       aria-label={t("editAria", { name: cal.name })}
                     >
@@ -417,7 +417,7 @@ export default function CaldavSettingsPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="size-8 text-destructive hover:text-destructive"
+                        className="size-11 text-destructive hover:text-destructive"
                         aria-label={t("deleteAria", { name: cal.name })}
                       >
                         <Trash2 className="size-4" />
@@ -490,7 +490,7 @@ export default function CaldavSettingsPage() {
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                size="sm" className="min-h-11"
                 onClick={handleDiscover}
                 disabled={!canDiscover || discover.isPending}
               >
@@ -515,7 +515,7 @@ export default function CaldavSettingsPage() {
             {discovered && discovered.length > 0 && (
               <div className="grid gap-2">
                 <Label>{t("pickCalendarsLabel")}</Label>
-                <div className="rounded-lg border border-border divide-y divide-border/50 max-h-64 overflow-y-auto">
+                <div className="rounded-lg border border-border gap-0 divide-y divide-border/50 py-0 max-h-64 overflow-y-auto">
                   {discovered.map((cal) => {
                     const already = alreadyAddedUrls.has(cal.url);
                     return (
@@ -531,7 +531,7 @@ export default function CaldavSettingsPage() {
                           onCheckedChange={() => toggleSelected(cal.url)}
                         />
                         <span className="flex-1 min-w-0">
-                          <span className="block text-sm font-medium truncate">
+                          <span className="block text-sm font-medium [overflow-wrap:anywhere]">
                             {cal.displayName}
                           </span>
                           <span className="block text-xs text-muted-foreground">
@@ -605,7 +605,7 @@ export default function CaldavSettingsPage() {
                       key={c}
                       type="button"
                       onClick={() => setEditForm((f) => f && { ...f, color: c })}
-                      className="size-7 rounded-full ring-offset-2 ring-offset-background transition-all"
+                      className="size-10 rounded-full ring-offset-2 ring-offset-background transition-all"
                       style={{
                         backgroundColor: c,
                         outline:
@@ -619,7 +619,7 @@ export default function CaldavSettingsPage() {
                     onChange={(e) =>
                       setEditForm((f) => f && { ...f, color: e.target.value })
                     }
-                    className="size-7 rounded-full border border-border cursor-pointer bg-transparent p-0"
+                    className="size-10 rounded-full border border-border cursor-pointer bg-transparent p-0"
                     title={t("customColorTitle")}
                   />
                 </div>

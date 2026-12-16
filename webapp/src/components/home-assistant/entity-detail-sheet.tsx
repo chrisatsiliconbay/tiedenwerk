@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   RefreshCw,
   Loader2,
@@ -38,7 +37,7 @@ import {
 } from "@/lib/ha-entity-display";
 import { TONE_TOKEN, iconFor, stateWord, toneFor, toneTint } from "@/lib/ha/domains";
 import type { HAEntity } from "@/types/home-assistant";
-import { BOTTOM_SHEET } from "@/components/ui/sheet-placement";
+import { BOTTOM_SHEET, SHEET_HEADING } from "@/components/ui/sheet-placement";
 import { useIntlLocale } from "@/hooks/use-intl-locale";
 
 type DeviceClassKey =
@@ -737,7 +736,7 @@ export function EntityDetailSheet({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={`sm:max-w-lg max-h-[min(85vh,calc(100dvh-2rem-var(--safety-banner-offset,0px)))] p-0 ${BOTTOM_SHEET}`}
+        className={`sm:max-w-lg max-h-[min(85vh,calc(100dvh-2rem-var(--safety-banner-offset,0px)))] gap-0 p-0 ${BOTTOM_SHEET}`}
         /*
           Focus the sheet itself, not its first control. Radix would otherwise
           land on whatever is focusable first — for a date or time entity that
@@ -750,7 +749,7 @@ export function EntityDetailSheet({
           (event.currentTarget as HTMLElement | null)?.focus();
         }}
       >
-        <DialogHeader className="p-6 pb-0">
+        <DialogHeader className={SHEET_HEADING}>
           <div className="flex items-center gap-3">
             {imageUrl && !imageFailed ? (
               <div className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-muted">
@@ -772,146 +771,146 @@ export function EntityDetailSheet({
                 <HeaderIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
               </div>
             )}
-            <div>
+            <div className="min-w-0 [overflow-wrap:anywhere]">
               <DialogTitle className="text-left">{label}</DialogTitle>
               <p className="text-left text-sm text-muted-foreground">{subtitle}</p>
             </div>
           </div>
         </DialogHeader>
 
-        <ScrollArea className="max-h-[calc(85vh-100px)] [@media(min-width:1280px)_and_(orientation:landscape)]:max-h-[calc(100dvh-100px)]">
-          <div className="p-6 pt-4 flex flex-col gap-6">
-            {/* Current State */}
-            <div className="rounded-xl border bg-card p-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">{t("currentStateLabel")}</span>
-                {/* In the header's tone, as the tile prints its reading: one colour for one state. */}
-                <span
-                  className="text-2xl font-semibold text-right break-words max-w-[65%]"
-                  style={{ color: isUnavailable ? undefined : TONE_TOKEN[tone] }}
-                >
-                  {stateText}
-                  {showsUnitWithState && (
-                    <span className="text-sm text-muted-foreground ml-1">{unit}</span>
-                  )}
-                </span>
-              </div>
-              {stateDetail && (
-                <p className="text-sm text-muted-foreground mt-1 text-right">{stateDetail}</p>
-              )}
-              {domain === "timer" && <TimerCountdown entity={entity} />}
-              {/*
-                Omitted rather than guessed. A caller that has never had a
-                reading for this entity — the automation page opening a tile
-                whose entity Home Assistant has never reported — has no moment
-                to name, and "Last updated: <this second>" under "Not reachable"
-                would be dating our own ignorance.
-              */}
-              {lastChanged && (
-                <p className="text-xs text-muted-foreground mt-2">
-                  {t("lastUpdatedLabel")} {lastChanged.toLocaleString(intlLocale)}
-                </p>
-              )}
+        <div className="flex min-w-0 flex-col gap-5 px-4 pb-5 pt-2 [overflow-wrap:anywhere] sm:px-6">
+          {/* Current State */}
+          <div className="rounded-xl border bg-card p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm text-muted-foreground">{t("currentStateLabel")}</span>
+              {/* In the header's tone, as the tile prints its reading: one colour for one state. */}
+              <span
+                className="text-2xl font-semibold text-right break-words ml-auto min-w-0 max-w-full tabular-nums"
+                style={{ color: isUnavailable ? undefined : TONE_TOKEN[tone] }}
+              >
+                {stateText}
+                {showsUnitWithState && (
+                  <span className="text-sm text-muted-foreground ml-1">{unit}</span>
+                )}
+              </span>
             </div>
-
-            {/*
-              Actions — RFC-008 §4.1, one component per domain. Renders nothing
-              at all (no separator, no heading) for a read-only domain, or for
-              a device whose every feature gate came back false.
-            */}
-            {!readOnly && <EntityActions entity={entity} displayName={label} run={action.run} />}
-
-            {relatedPage && (
-              <Button asChild variant="outline" className="justify-between">
-                <Link href={relatedPage.href}>
-                  {t(relatedPage.labelKey)}
-                  <ArrowRight />
-                </Link>
-              </Button>
+            {stateDetail && (
+              <p className="text-sm text-muted-foreground mt-1 text-right">{stateDetail}</p>
             )}
+            {domain === "timer" && <TimerCountdown entity={entity} />}
+            {/*
+              Omitted rather than guessed. A caller that has never had a
+              reading for this entity — the automation page opening a tile
+              whose entity Home Assistant has never reported — has no moment
+              to name, and "Last updated: <this second>" under "Not reachable"
+              would be dating our own ignorance.
+            */}
+            {lastChanged && (
+              <p className="text-xs text-muted-foreground mt-2">
+                {t("lastUpdatedLabel")} {lastChanged.toLocaleString(intlLocale)}
+              </p>
+            )}
+          </div>
 
-            {/* History Chart */}
-            {showHistory && (
-              <>
-                <Separator />
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className={TYPE.subheading}>{t("history24hHeading")}</h3>
-                    <Button aria-label={tHomeAutomation("refreshAria")}
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => refetchHistory()}
-                      disabled={historyLoading}
-                    >
-                      <RefreshCw className={`size-4 ${historyLoading ? "animate-spin" : ""}`} />
-                    </Button>
+          {/*
+            Actions — RFC-008 §4.1, one component per domain. Renders nothing
+            at all (no separator, no heading) for a read-only domain, or for
+            a device whose every feature gate came back false.
+          */}
+          {!readOnly && <EntityActions entity={entity} displayName={label} run={action.run} />}
+
+          {relatedPage && (
+            <Button asChild variant="outline" className="h-auto min-h-11 justify-between whitespace-normal">
+              <Link href={relatedPage.href}>
+                {t(relatedPage.labelKey)}
+                <ArrowRight />
+              </Link>
+            </Button>
+          )}
+
+          {/* History Chart */}
+          {showHistory && (
+            <>
+              <Separator />
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className={TYPE.subheading}>{t("history24hHeading")}</h3>
+                  <Button aria-label={tHomeAutomation("refreshAria")}
+                    variant="ghost"
+                    size="sm"
+                    className="size-11 shrink-0"
+                    onClick={() => refetchHistory()}
+                    disabled={historyLoading}
+                  >
+                    <RefreshCw className={`size-4 ${historyLoading ? "animate-spin" : ""}`} />
+                  </Button>
+                </div>
+                {historyLoading ? (
+                  <div className="h-24 flex items-center justify-center">
+                    <Loader2 className="size-6 animate-spin text-muted-foreground" />
                   </div>
-                  {historyLoading ? (
-                    <div className="h-24 flex items-center justify-center">
-                      <Loader2 className="size-6 animate-spin text-muted-foreground" />
-                    </div>
-                  ) : history?.history && history.history.length > 0 ? (
-                    <MiniChart
-                      history={history}
-                      stepped={historyKind === "band"}
-                      color={color}
-                      unit={unit}
-                      height={100}
-                      showTooltip
-                    />
+                ) : history?.history && history.history.length > 0 ? (
+                  <MiniChart
+                    history={history}
+                    stepped={historyKind === "band"}
+                    color={color}
+                    unit={unit}
+                    height={100}
+                    showTooltip
+                  />
+                ) : (
+                  <div className="h-24 flex items-center justify-center text-sm text-muted-foreground">
+                    {t("noHistoryData")}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* Attributes, ending with the entity's id (no longer the subtitle) */}
+          <Separator />
+          <div>
+            <h3 className={`mb-3 ${TYPE.subheading}`}>{t("attributesHeading")}</h3>
+            <div className="flex flex-col gap-2">
+              {displayAttributes.map(({ key, label, shape, translated }) => (
+                <div
+                  key={key}
+                  className="flex items-start justify-between gap-3 text-sm py-1"
+                >
+                  <span className="min-w-0 max-w-[48%] text-muted-foreground">{label}</span>
+                  {shape.kind === "complex" ? (
+                    /*
+                      An object in a row is `[object Object]` at best and
+                      a wall of JSON at worst, so it goes behind a
+                      disclosure and stays out of the way until asked
+                      for.
+                    */
+                    <details className="min-w-0 max-w-[60%] text-right">
+                      <summary className="cursor-pointer list-none font-medium underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+                        {t("showDetails")}
+                      </summary>
+                      <pre className="mt-2 max-h-40 overflow-auto rounded-lg bg-muted p-2 text-left font-mono text-xs whitespace-pre-wrap break-words">
+                        {shape.json}
+                      </pre>
+                    </details>
                   ) : (
-                    <div className="h-24 flex items-center justify-center text-sm text-muted-foreground">
-                      {t("noHistoryData")}
-                    </div>
+                    <span className="font-medium text-right max-w-[60%] break-words">
+                      {translated ??
+                        formatAttributeValue(
+                          shape.kind === "list" ? shape.items : shape.value
+                        )}
+                    </span>
                   )}
                 </div>
-              </>
-            )}
-
-            {/* Attributes, ending with the entity's id (no longer the subtitle) */}
-            <Separator />
-            <div>
-              <h3 className={`mb-3 ${TYPE.subheading}`}>{t("attributesHeading")}</h3>
-              <div className="flex flex-col gap-2">
-                {displayAttributes.map(({ key, label, shape, translated }) => (
-                  <div
-                    key={key}
-                    className="flex items-start justify-between gap-3 text-sm py-1"
-                  >
-                    <span className="text-muted-foreground shrink-0">{label}</span>
-                    {shape.kind === "complex" ? (
-                      /*
-                        An object in a row is `[object Object]` at best and
-                        a wall of JSON at worst, so it goes behind a
-                        disclosure and stays out of the way until asked
-                        for.
-                      */
-                      <details className="max-w-[60%] text-right">
-                        <summary className="cursor-pointer list-none font-medium underline underline-offset-4 [&::-webkit-details-marker]:hidden">
-                          {t("showDetails")}
-                        </summary>
-                        <pre className="mt-2 max-h-40 overflow-auto rounded-lg bg-muted p-2 text-left font-mono text-xs whitespace-pre-wrap break-words">
-                          {shape.json}
-                        </pre>
-                      </details>
-                    ) : (
-                      <span className="font-medium text-right max-w-[60%] break-words">
-                        {translated ??
-                          formatAttributeValue(
-                            shape.kind === "list" ? shape.items : shape.value
-                          )}
-                      </span>
-                    )}
-                  </div>
-                ))}
-                <div className="flex items-start justify-between gap-3 text-sm py-1">
-                  <span className="text-muted-foreground shrink-0">{t("entityIdLabel")}</span>
-                  <span className="font-mono text-xs text-right max-w-[60%] break-all">{entity.entity_id}</span>
-                </div>
+              ))}
+              <div className="flex items-start justify-between gap-3 text-sm py-1">
+                <span className="min-w-0 max-w-[48%] text-muted-foreground">{t("entityIdLabel")}</span>
+                <span className="font-mono text-xs text-right max-w-[60%] break-all">{entity.entity_id}</span>
               </div>
             </div>
           </div>
-        </ScrollArea>
+        </div>
+
       </DialogContent>
     </Dialog>
   );

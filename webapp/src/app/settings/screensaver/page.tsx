@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Monitor, Clock, Radar, Power, ImageIcon } from "lucide-react";
+import { LayoutTemplate, Monitor, Clock, Radar, Power, ImageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -81,6 +81,7 @@ const PRESENCE_TIMEOUTS = [
 
 export default function ScreensaverSettingsPage() {
   const t = useTranslations("settings.screensaver");
+  const layouts = useTranslations("settings.layouts");
   const { device } = useFamilyStore();
   const { settings, isLoading, screensaverTimeout, presenceTimeout, presenceControlMode, photoRotationInterval } = useScreensaverSettings();
   const updateSettings = useUpdateScreensaverSettings();
@@ -222,7 +223,7 @@ export default function ScreensaverSettingsPage() {
   if (isLoading) {
     return (
       <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-        <div className="relative z-10 max-w-2xl mx-auto flex flex-col gap-6">
+        <div className="relative z-10 max-w-3xl mx-auto flex flex-col gap-6">
           <Skeleton className="h-12 w-48" />
           <Skeleton className="h-32 w-full rounded-xl" />
           <Skeleton className="h-48 w-full rounded-xl" />
@@ -233,17 +234,41 @@ export default function ScreensaverSettingsPage() {
 
   return (
     <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-      <div className="relative z-10 max-w-2xl mx-auto">
+      <div className="relative z-10 max-w-3xl mx-auto">
         <PageHeader
           icon={Monitor}
           title={t("title")}
           subtitle={t("subtitle")}
-          className="mb-8"
+          className="mb-5 [&_h1]:whitespace-normal [&_h1]:[overflow-wrap:anywhere] max-[400px]:[&_h1]:text-lg [&_h1+div]:whitespace-normal"
         />
 
+        <Card className="mb-4 border-primary/20 bg-primary/5 p-4">
+          <div id="preview" data-setting="preview" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <Label htmlFor="screensaver-preview">{t("previewLabel")}</Label>
+              <p className="text-xs text-muted-foreground">{t("previewDescription")}</p>
+            </div>
+            <div className="flex flex-wrap gap-2 sm:shrink-0">
+              <Button asChild variant="outline" className="min-h-11 flex-1">
+                <Link href="/settings/layouts">
+                  <LayoutTemplate className="size-4" aria-hidden="true" />
+                  {layouts("title")}
+                </Link>
+              </Button>
+              <Button
+                id="screensaver-preview"
+                type="button"
+                className="min-h-11 flex-1"
+                onClick={() => window.dispatchEvent(new Event(SCREENSAVER_PREVIEW_EVENT))}
+              >
+                {t("previewButton")}
+              </Button>
+            </div>
+          </div>
+        </Card>
         <ScreensaverLayoutNote />
 
-        <Card className="mb-6 space-y-4 p-4">
+        <Card className="mb-6 divide-y divide-border/60 px-4 [&>div]:py-4 [overflow-wrap:anywhere]">
           <div className="flex items-center justify-between gap-4">
             <div>
               <Label htmlFor="screensaver-news">{t("showNewsLabel")}</Label>
@@ -287,13 +312,13 @@ export default function ScreensaverSettingsPage() {
                     onCheckedChange={() => handleBlockToggle(id)}
                     disabled={updateSettings.isPending}
                   />
-                  <Label htmlFor={`screensaver-block-${id}`}>{t(id === "trivia" ? "blockTrivia" : "blockQuotes")}</Label>
+                  <Label className="flex min-h-11 items-center" htmlFor={`screensaver-block-${id}`}>{t(id === "trivia" ? "blockTrivia" : "blockQuotes")}</Label>
                 </div>
               ))}
             </div>
             <p className="text-xs text-muted-foreground">{t("blockHint")}</p>
           </div>
-          <div id="trivia-language" data-setting="trivia-language" className="flex items-center justify-between gap-4">
+          <div id="trivia-language" data-setting="trivia-language" className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <Label htmlFor="screensaver-trivia-language">{t("triviaLanguageLabel")}</Label>
               <p className="text-xs text-muted-foreground">{t("triviaLanguageDescription")}</p>
@@ -303,7 +328,7 @@ export default function ScreensaverSettingsPage() {
               onValueChange={handleTriviaLanguageChange}
               disabled={updateSettings.isPending}
             >
-              <SelectTrigger id="screensaver-trivia-language" className="w-44" data-testid="screensaver-trivia-language">
+              <SelectTrigger id="screensaver-trivia-language" className="h-11 w-full sm:w-44" data-testid="screensaver-trivia-language">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -363,7 +388,7 @@ export default function ScreensaverSettingsPage() {
               onValueChange={(value) => updateListCount("eventCount", value)}
               disabled={updateSettings.isPending}
             >
-              <SelectTrigger id="screensaver-event-count" className="w-20" data-testid="screensaver-event-count">
+              <SelectTrigger id="screensaver-event-count" className="h-11 w-20 shrink-0" data-testid="screensaver-event-count">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -393,7 +418,7 @@ export default function ScreensaverSettingsPage() {
             </div>
             <Switch id="screensaver-next-event" checked={settings.showNextEvent ?? true} onCheckedChange={(value) => updateDisplayOption("showNextEvent", value)} disabled={updateSettings.isPending} />
           </div>
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <Label htmlFor="screensaver-birthdays">{t("showBirthdaysLabel")}</Label>
               <p className="text-xs text-muted-foreground">{t("showBirthdaysDescription")}</p>
@@ -405,7 +430,7 @@ export default function ScreensaverSettingsPage() {
                   onValueChange={(value) => updateListCount("birthdayCount", value)}
                   disabled={updateSettings.isPending}
                 >
-                  <SelectTrigger className="w-20" aria-label={t("birthdayCountLabel")} data-testid="screensaver-birthday-count">
+                  <SelectTrigger className="h-11 w-20 shrink-0" aria-label={t("birthdayCountLabel")} data-testid="screensaver-birthday-count">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -499,27 +524,13 @@ export default function ScreensaverSettingsPage() {
                     data-testid={`screensaver-panel-text-color-${color}`}
                     onClick={() => handlePanelTextColorChange(color)}
                     disabled={updateSettings.isPending}
-                    className={`rounded-md px-3 py-1.5 text-sm disabled:opacity-50 ${selected ? "bg-primary font-medium text-primary-foreground" : "text-muted-foreground"}`}
+                    className={`min-h-11 rounded-md px-3 py-1.5 text-sm disabled:opacity-50 ${selected ? "bg-primary font-medium text-primary-foreground" : "text-muted-foreground"}`}
                   >
                     {t(`panelTextColor.${color}`)}
                   </button>
                 );
               })}
             </div>
-          </div>
-          <div id="preview" data-setting="preview" className="flex items-center justify-between gap-4">
-            <div>
-              <Label htmlFor="screensaver-preview">{t("previewLabel")}</Label>
-              <p className="text-xs text-muted-foreground">{t("previewDescription")}</p>
-            </div>
-            <Button
-              id="screensaver-preview"
-              type="button"
-              variant="outline"
-              onClick={() => window.dispatchEvent(new Event(SCREENSAVER_PREVIEW_EVENT))}
-            >
-              {t("previewButton")}
-            </Button>
           </div>
         </Card>
 
@@ -534,7 +545,7 @@ export default function ScreensaverSettingsPage() {
             {t("timeoutHeading")}
           </h2>
           <Card className="p-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
                 <Clock className="size-5 text-primary" />
                 <div>
@@ -551,7 +562,7 @@ export default function ScreensaverSettingsPage() {
                 onValueChange={handleTimeoutChange}
                 disabled={updateSettings.isPending}
               >
-                <SelectTrigger className="w-32">
+                <SelectTrigger className="h-11 w-full sm:w-32">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -577,7 +588,7 @@ export default function ScreensaverSettingsPage() {
             {t("rotationHeading")}
           </h2>
           <Card className="p-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
                 <ImageIcon className="size-5 text-primary" />
                 <div>
@@ -592,7 +603,7 @@ export default function ScreensaverSettingsPage() {
                 onValueChange={handlePhotoIntervalChange}
                 disabled={updateSettings.isPending}
               >
-                <SelectTrigger className="w-32">
+                <SelectTrigger className="h-11 w-full sm:w-32">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -703,7 +714,7 @@ export default function ScreensaverSettingsPage() {
                 </p>
 
                 {/* Presence Timeout */}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <Clock className="size-5 text-primary" />
                     <div>
@@ -718,7 +729,7 @@ export default function ScreensaverSettingsPage() {
                     onValueChange={handlePresenceTimeoutChange}
                     disabled={updateSettings.isPending}
                   >
-                    <SelectTrigger className="w-32">
+                    <SelectTrigger className="h-11 w-full sm:w-32">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

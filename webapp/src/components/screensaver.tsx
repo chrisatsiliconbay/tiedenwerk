@@ -532,9 +532,18 @@ export function Screensaver({ photos, previewLayout = null }: ScreensaverProps) 
       }
       if (above) top = weatherCol.offsetTop + weatherCol.offsetHeight + gap;
     }
+    // On a single-column display the bottom stack can otherwise consume
+    // the whole news list, leaving its heading against the first event.
+    // Reserve the first headline and a little of the scroll fade.
+    const list = newsListRef.current;
+    const headline = list?.firstElementChild;
+    if (!wide && hasNews && list && headline instanceof HTMLElement) {
+      const newsTop = newsUnder && weatherBox ? SAVER_EDGE + weatherBox.h + 24 : SAVER_EDGE;
+      top = Math.max(top, newsTop + list.offsetTop + headline.offsetHeight + gap + 1.5 * rem);
+    }
     const next = Math.round(top);
     setCeiling((prev) => (prev === next ? prev : next));
-  }, [showBuiltIn, weatherBox, wide, largeDetails, portrait]);
+  }, [showBuiltIn, weatherBox, wide, largeDetails, portrait, hasNews, newsUnder, news]);
 
   const [lessonRows, setLessonRows] = useState(0);
   const totals = useMemo(
@@ -632,10 +641,10 @@ export function Screensaver({ photos, previewLayout = null }: ScreensaverProps) 
       >
         {/* Background Photo - Only render current and previous for performance */}
         <div className="absolute inset-0">
-          {/* Previous photo (fading out) */}
+          {/* Keep the decoded image mounted beneath the incoming photo */}
           {previousBlobUrl && previousPhotoKey !== currentPhotoKey && (
             <ScreensaverPhotoLayer
-              key={`prev-${previousPhotoKey}`}
+              key={previousBlobUrl}
               src={previousBlobUrl}
               photoAspect={previousAspect}
               viewportAspect={viewportAspect}
@@ -645,7 +654,7 @@ export function Screensaver({ photos, previewLayout = null }: ScreensaverProps) 
           {/* Current photo (fading in) */}
           {currentBlobUrl && (
             <ScreensaverPhotoLayer
-              key={`curr-${currentPhotoKey}`}
+              key={currentBlobUrl}
               src={currentBlobUrl}
               photoAspect={currentAspect}
               viewportAspect={viewportAspect}
@@ -1017,7 +1026,7 @@ export function Screensaver({ photos, previewLayout = null }: ScreensaverProps) 
             a line to the stack and made the gap above the clock uneven (#282). */}
         {photoUrls.length > 1 && (
           <span
-            className="absolute bottom-4 right-4 text-white/40 text-xs safe-area-inset screensaver-fade-in"
+            className="absolute bottom-4 right-4 text-white/70 text-xs safe-area-inset screensaver-fade-in"
             style={{ animationDelay: "1s", ...burnInStyle }}
             data-testid="screensaver-photo-count"
           >
@@ -1076,7 +1085,7 @@ export function Screensaver({ photos, previewLayout = null }: ScreensaverProps) 
         {!(showForecast && weather) && showBuiltIn && (
         <p
           data-testid="screensaver-touch-hint"
-          className="absolute top-8 left-1/2 -translate-x-1/2 text-white/40 text-sm safe-area-inset screensaver-fade-in"
+          className="absolute top-2 xl:top-8 left-1/2 w-max max-w-[90vw] -translate-x-1/2 text-white/70 text-sm text-center safe-area-inset screensaver-fade-in"
           style={{ animationDelay: "2s", paddingTop: 'var(--safe-top)', ...burnInStyle }}
         >
           {t("touchHint")}

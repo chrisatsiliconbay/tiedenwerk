@@ -68,11 +68,11 @@ export function RedemptionInbox({
         <div key={r.id} className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex min-w-0 items-center gap-2 text-sm font-medium">
             <RewardIcon icon={r.icon} className="text-lg" />
-            <span className="truncate">
+            <span className="min-w-0 [overflow-wrap:anywhere]">
               {t("redemptionRow", { name: nameOf(r.person_id), title: r.title, count: r.cost_points })}
             </span>
           </p>
-          <div className="flex gap-2">
+          <div className="ml-auto flex flex-wrap gap-2 [&>button]:min-h-11">
             <Button
               size="sm"
               // One decision at a time per request: a double tap must not
@@ -120,7 +120,7 @@ function RewardRow({ reward }: { reward: PointReward }) {
     save.mutateAsync({ id: reward.id, draft }).catch(fail);
 
   return (
-    <li className="grid grid-cols-[3.5rem_1fr_5.5rem] items-center gap-2 sm:grid-cols-[3.5rem_1fr_6rem_auto_auto]" data-testid="reward-row">
+    <li className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-2 rounded-xl bg-muted/30 p-2 sm:grid-cols-[3.5rem_minmax(0,1fr)_6rem_auto_auto]" data-testid="reward-row">
       <EmojiIconField
         value={reward.icon}
         label={t("rewardIconLabel")}
@@ -130,6 +130,7 @@ function RewardRow({ reward }: { reward: PointReward }) {
         }}
       />
       <Input
+        className="col-span-2 sm:col-span-1"
         aria-label={t("rewardTitleLabel")}
         defaultValue={reward.title}
         maxLength={REWARD_TITLE_MAX}
@@ -142,25 +143,29 @@ function RewardRow({ reward }: { reward: PointReward }) {
           if (title !== reward.title) patch({ title });
         }}
       />
-      <Input
-        aria-label={t("rewardCostLabel")}
-        type="number"
-        inputMode="numeric"
-        min={REWARD_COST_MIN}
-        max={REWARD_COST_MAX}
-        step={1}
-        defaultValue={reward.cost_points}
-        onBlur={(e) => {
-          const cost = costOf(e.target.value);
-          if (cost === null) {
-            e.target.value = String(reward.cost_points);
-            toast.error(t("rewardCostInvalid", { min: REWARD_COST_MIN, max: REWARD_COST_MAX }));
-            return;
-          }
-          if (cost !== reward.cost_points) patch({ cost_points: cost });
-        }}
-      />
-      <label className="col-span-2 flex items-center gap-2 text-sm sm:col-span-1">
+      <label className="col-span-3 flex min-w-0 items-center gap-2 text-sm sm:col-span-1">
+        <span className="flex-1 text-muted-foreground sm:hidden">{t("rewardCostLabel")}</span>
+        <Input
+          className="max-w-28 tabular-nums"
+          aria-label={t("rewardCostLabel")}
+          type="number"
+          inputMode="numeric"
+          min={REWARD_COST_MIN}
+          max={REWARD_COST_MAX}
+          step={1}
+          defaultValue={reward.cost_points}
+          onBlur={(e) => {
+            const cost = costOf(e.target.value);
+            if (cost === null) {
+              e.target.value = String(reward.cost_points);
+              toast.error(t("rewardCostInvalid", { min: REWARD_COST_MIN, max: REWARD_COST_MAX }));
+              return;
+            }
+            if (cost !== reward.cost_points) patch({ cost_points: cost });
+          }}
+        />
+      </label>
+      <label className="col-span-2 row-start-3 flex min-h-11 items-center gap-2 text-sm sm:col-span-1 sm:row-auto">
         <Switch
           checked={reward.active}
           onCheckedChange={(active) => patch({ active })}
@@ -171,6 +176,7 @@ function RewardRow({ reward }: { reward: PointReward }) {
       <Button
         variant="ghost"
         size="sm"
+        className="col-start-3 row-start-3 size-11 justify-self-end sm:col-auto sm:row-auto"
         aria-label={t("rewardDeleteAria", { title: reward.title })}
         onClick={() => del.mutateAsync(reward.id).catch(fail)}
         disabled={del.isPending}
@@ -210,7 +216,7 @@ export function RewardCatalogue() {
   };
 
   return (
-    <Card id="rewards" data-setting="rewards" className="p-4 space-y-3" data-testid="reward-catalogue">
+    <Card id="rewards" data-setting="rewards" className="scroll-mt-24 p-4 space-y-3 [&_input]:h-11 [&_input]:min-w-0" data-testid="reward-catalogue">
       <div>
         <h3 className="font-semibold flex items-center gap-2">
           <Gift className="size-4" />
@@ -230,7 +236,7 @@ export function RewardCatalogue() {
       )}
 
       <form
-        className="grid grid-cols-[3.5rem_1fr_5.5rem] items-end gap-2 border-t border-border pt-3 sm:grid-cols-[3.5rem_1fr_6rem_auto]"
+        className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-end gap-2 border-t border-border pt-3 sm:grid-cols-[3.5rem_minmax(0,1fr)_6rem_auto]"
         onSubmit={(e) => {
           e.preventDefault();
           add();
@@ -256,7 +262,7 @@ export function RewardCatalogue() {
             onChange={(e) => setTitle(e.target.value)}
           />
         </div>
-        <div className="space-y-1">
+        <div className="col-span-2 space-y-1 sm:col-span-1">
           <Label htmlFor="new-reward-cost" className="text-xs">{t("rewardCostLabel")}</Label>
           <Input
             id="new-reward-cost"
@@ -270,7 +276,7 @@ export function RewardCatalogue() {
             onChange={(e) => setCost(e.target.value)}
           />
         </div>
-        <Button type="submit" disabled={!canAdd} className="col-span-3 sm:col-span-1">
+        <Button type="submit" disabled={!canAdd} className="col-span-2 min-h-11 sm:col-span-1">
           <Plus className="size-4 mr-1" />
           {t("rewardAdd")}
         </Button>

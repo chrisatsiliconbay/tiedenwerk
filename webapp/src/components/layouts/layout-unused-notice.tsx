@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Loader2, MonitorOff } from "lucide-react";
+import { Loader2, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDevices } from "@/hooks/use-queries";
@@ -32,6 +33,7 @@ export function assignableDevices(devices: Device[], layout: Layout): Device[] {
  */
 export function LayoutUnusedNotice({ layout }: { layout: Layout }) {
   const t = useTranslations("settings.layouts.editor.unused");
+  const settings = useTranslations("settings");
   const { data: devices } = useDevices();
   const { data: layouts } = useLayouts();
   const { data: defaults } = useLayoutDefaults();
@@ -61,27 +63,47 @@ export function LayoutUnusedNotice({ layout }: { layout: Layout }) {
     <div
       role="status"
       data-testid="editor-unused"
-      className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm"
+      className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-primary/20 bg-card px-4 py-3 text-sm"
     >
-      <MonitorOff className="size-4 shrink-0" aria-hidden="true" />
-      <span className="min-w-0 flex-1">{options.length > 0 ? t("text") : t("noScreen")}</span>
+      <div className="flex min-w-0 flex-[1_1_15rem] items-start gap-3">
+        <Monitor className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" />
+        <div className="min-w-0">
+          <h2 className="font-display font-semibold">{t("title")}</h2>
+          <p className="text-muted-foreground">{target ? t("text") : t("noScreen")}</p>
+        </div>
+      </div>
+      {!target && (
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" className="min-h-11">
+            <Link href="/settings/devices">{settings("devices.title")}</Link>
+          </Button>
+          <Button asChild variant="outline" className="min-h-11">
+            <Link href="/settings/layouts">{settings("layouts.title")}</Link>
+          </Button>
+        </div>
+      )}
       {target && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:max-w-full">
           {options.length > 1 && (
             <Select value={target.id} onValueChange={setPicked} disabled={assign.isPending}>
-              <SelectTrigger className="h-8 w-auto min-w-0 max-w-[14rem] text-sm" aria-label={t("pick")} data-testid="editor-unused-device">
-                <SelectValue />
+              <SelectTrigger className="h-auto min-h-11 w-full min-w-0 text-left text-sm sm:w-56" aria-label={t("pick")} data-testid="editor-unused-device">
+                <span className="min-w-0 truncate"><SelectValue /></span>
               </SelectTrigger>
               <SelectContent>
                 {options.map((d) => (
-                  <SelectItem key={d.id} value={d.id}>
-                    {d.name}
+                  <SelectItem key={d.id} value={d.id} textValue={d.name} className="min-h-11">
+                    <span className="block truncate">{d.name}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {d.is_kiosk && settings("devices.kioskBadge")}
+                      {d.is_kiosk && d.screen && " · "}
+                      {d.screen && `${Math.round(d.screen.viewportWidth)} × ${Math.round(d.screen.viewportHeight)}`}
+                    </span>
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           )}
-          <Button size="sm" variant="outline" className="gap-2" onClick={() => void apply()} disabled={assign.isPending} data-testid="editor-unused-assign">
+          <Button size="sm" className="h-auto min-h-11 w-full sm:w-auto max-w-full whitespace-normal [overflow-wrap:anywhere] gap-2" onClick={() => void apply()} disabled={assign.isPending} data-testid="editor-unused-assign">
             {assign.isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
             {t("assign", { name: target.name })}
           </Button>

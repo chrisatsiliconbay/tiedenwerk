@@ -103,7 +103,7 @@ export default function NotificationSettingsPage() {
   if (prefsLoading) {
     return (
       <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-        <div className="relative z-10 max-w-2xl mx-auto flex flex-col gap-6">
+        <div className="relative z-10 max-w-3xl mx-auto flex flex-col gap-6">
           <Skeleton className="h-12 w-48" />
           <Skeleton className="h-32 w-full rounded-xl" />
           <Skeleton className="h-48 w-full rounded-xl" />
@@ -114,12 +114,12 @@ export default function NotificationSettingsPage() {
 
   return (
     <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-      <div className="relative z-10 max-w-2xl mx-auto">
+      <div className="relative z-10 max-w-3xl mx-auto">
         <PageHeader
           icon={Bell}
           title={t("title")}
           subtitle={t("subtitle")}
-          className="mb-8"
+          className="mb-5 [&_h1]:whitespace-normal [&_h1]:[overflow-wrap:anywhere] max-[400px]:[&_h1]:text-lg [&_h1+div]:whitespace-normal"
         />
 
         {/* Server-side push config: VAPID keys missing in .env. Independent
@@ -209,7 +209,7 @@ export default function NotificationSettingsPage() {
               </div>
             ) : (
               <div className="flex flex-col gap-4">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-3 [overflow-wrap:anywhere]">
                   <div className="flex items-center gap-3">
                     <div className={`size-3 rounded-full ${
                       isSubscribed ? "bg-success animate-pulse" : "bg-muted-foreground"
@@ -308,11 +308,11 @@ export default function NotificationSettingsPage() {
           <h2 className="text-sm font-medium text-muted-foreground mb-3 px-1">
             {t("shoppingHeading")}
           </h2>
-          <Card className={`p-4 ${!isSubscribed ? "opacity-50" : ""}`}>
+          <Card className={`p-4 ${!isSubscribed ? "bg-muted/40" : ""}`}>
             <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3 [overflow-wrap:anywhere]">
                 <div className="flex items-center gap-3">
-                  <ShoppingCart className="size-5 text-primary" />
+                  <ShoppingCart className="size-5 shrink-0 text-primary" />
                   <div>
                     <Label className="font-medium">{t("shoppingNewItemsLabel")}</Label>
                     <p className="text-xs text-muted-foreground">
@@ -330,9 +330,9 @@ export default function NotificationSettingsPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3 [overflow-wrap:anywhere]">
                 <div className="flex items-center gap-3">
-                  <Bell className="size-5 text-primary" />
+                  <Bell className="size-5 shrink-0 text-primary" />
                   <div>
                     <Label className="font-medium">{t("shoppingRemindersLabel")}</Label>
                     <p className="text-xs text-muted-foreground">
@@ -363,11 +363,11 @@ export default function NotificationSettingsPage() {
           <h2 className="text-sm font-medium text-muted-foreground mb-3 px-1">
             {t("todoHeading")}
           </h2>
-          <Card className={`p-4 ${!isSubscribed ? "opacity-50" : ""}`}>
+          <Card className={`p-4 ${!isSubscribed ? "bg-muted/40" : ""}`}>
             <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3 [overflow-wrap:anywhere]">
                 <div className="flex items-center gap-3">
-                  <ListTodo className="size-5 text-primary" />
+                  <ListTodo className="size-5 shrink-0 text-primary" />
                   <div>
                     <Label className="font-medium">{t("todoNewLabel")}</Label>
                     <p className="text-xs text-muted-foreground">
@@ -385,9 +385,9 @@ export default function NotificationSettingsPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3 [overflow-wrap:anywhere]">
                 <div className="flex items-center gap-3">
-                  <Bell className="size-5 text-primary" />
+                  <Bell className="size-5 shrink-0 text-primary" />
                   <div>
                     <Label className="font-medium">{t("todoReminderLabel")}</Label>
                     <p className="text-xs text-muted-foreground">
@@ -418,11 +418,11 @@ export default function NotificationSettingsPage() {
           <h2 className="text-sm font-medium text-muted-foreground mb-3 px-1">
             {t("calendarHeading")}
           </h2>
-          <Card className={`p-4 ${!isSubscribed ? "opacity-50" : ""}`}>
+          <Card className={`p-4 ${!isSubscribed ? "bg-muted/40" : ""}`}>
             <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3 [overflow-wrap:anywhere]">
                 <div className="flex items-center gap-3">
-                  <CalendarClock className="size-5 text-primary" />
+                  <CalendarClock className="size-5 shrink-0 text-primary" />
                   <div>
                     <Label className="font-medium">{t("calendarLabel")}</Label>
                     <p className="text-xs text-muted-foreground">
@@ -441,7 +441,7 @@ export default function NotificationSettingsPage() {
               </div>
 
               {prefs.calendar_reminders && (
-                <div className="pt-2 border-t border-border/50 flex items-center gap-3">
+                <div className="pt-2 border-t border-border/50 flex flex-wrap items-center gap-3">
                   <Label className="text-xs text-muted-foreground shrink-0">
                     {t("calendarMinutesLabel")}
                   </Label>
@@ -455,7 +455,7 @@ export default function NotificationSettingsPage() {
                     {/* SelectValue supplies the visible text but no accessible
                         name, so this reached assistive tech as an unnamed
                         combobox (audit KB-18). */}
-                    <SelectTrigger className="w-36" aria-label={t("calendarMinutesLabel")}>
+                    <SelectTrigger className="h-11 w-36 max-w-full" aria-label={t("calendarMinutesLabel")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -481,10 +481,10 @@ export default function NotificationSettingsPage() {
           <h2 className="text-sm font-medium text-muted-foreground mb-3 px-1">
             {t("birthdayTitle")}
           </h2>
-          <Card className={`p-4 ${!isSubscribed ? "opacity-50" : ""}`}>
-            <div className="flex items-center justify-between">
+          <Card className={`p-4 ${!isSubscribed ? "bg-muted/40" : ""}`}>
+            <div className="flex items-center justify-between gap-3 [overflow-wrap:anywhere]">
               <div className="flex items-center gap-3">
-                <Cake className="size-5 text-primary" />
+                <Cake className="size-5 shrink-0 text-primary" />
                 <div>
                   <Label className="font-medium">{t("birthdayRemindersLabel")}</Label>
                   <p className="text-xs text-muted-foreground">
@@ -511,10 +511,10 @@ export default function NotificationSettingsPage() {
           transition={{ delay: 0.295 }}
           className="mb-6"
         >
-          <Card className={`p-4 ${!isSubscribed ? "opacity-50" : ""}`}>
-            <div className="flex items-center justify-between">
+          <Card className={`p-4 ${!isSubscribed ? "bg-muted/40" : ""}`}>
+            <div className="flex items-center justify-between gap-3 [overflow-wrap:anywhere]">
               <div className="flex items-center gap-3">
-                <ChefHat className="size-5 text-primary" />
+                <ChefHat className="size-5 shrink-0 text-primary" />
                 <div>
                   <Label className="font-medium">{t("mealPrepLabel")}</Label>
                   <p className="text-xs text-muted-foreground">
@@ -546,10 +546,10 @@ export default function NotificationSettingsPage() {
           <h2 className="text-sm font-medium text-muted-foreground mb-3 px-1">
             {t("rewardsHeading")}
           </h2>
-          <Card className={`p-4 ${!isSubscribed ? "opacity-50" : ""}`}>
-            <div className="flex items-center justify-between">
+          <Card className={`p-4 ${!isSubscribed ? "bg-muted/40" : ""}`}>
+            <div className="flex items-center justify-between gap-3 [overflow-wrap:anywhere]">
               <div className="flex items-center gap-3">
-                <Gift className="size-5 text-primary" />
+                <Gift className="size-5 shrink-0 text-primary" />
                 <div>
                   <Label className="font-medium">{t("rewardsLabel")}</Label>
                   <p className="text-xs text-muted-foreground">
@@ -580,11 +580,11 @@ export default function NotificationSettingsPage() {
           <h2 className="text-sm font-medium text-muted-foreground mb-3 px-1">
             {t("quietHoursHeading")}
           </h2>
-          <Card className={`p-4 ${!isSubscribed ? "opacity-50" : ""}`}>
+          <Card className={`p-4 ${!isSubscribed ? "bg-muted/40" : ""}`}>
             <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3 [overflow-wrap:anywhere]">
                 <div className="flex items-center gap-3">
-                  <Moon className="size-5 text-primary" />
+                  <Moon className="size-5 shrink-0 text-primary" />
                   <div>
                     <Label className="font-medium">{t("quietHoursLabel")}</Label>
                     <p className="text-xs text-muted-foreground">
@@ -603,7 +603,7 @@ export default function NotificationSettingsPage() {
               </div>
 
               {prefs.quiet_hours_enabled && (
-                <div className="flex items-center gap-4 pt-2 border-t border-border/50">
+                <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-border/50">
                   <div className="flex-1">
                     <Label className="text-xs text-muted-foreground">{t("quietHoursFromLabel")}</Label>
                     <Input

@@ -194,7 +194,11 @@ test.describe("history windows that end now", () => {
   test("each fetch of the same query asks up to its own now", async () => {
     dom = await domRender();
     globalThis.fetch = (async (input: string) => {
-      ends.push(new URL(String(input), "http://localhost").searchParams.get("end_time"));
+      // Other requests in the shared test worker are not history samples.
+      const url = new URL(String(input), "http://localhost");
+      if (url.pathname === "/api/homeassistant/history") {
+        ends.push(url.searchParams.get("end_time"));
+      }
       return Response.json({ histories: [] });
     }) as typeof fetch;
     useFamilyStore.setState({ family: { id: FAMILY } as never });

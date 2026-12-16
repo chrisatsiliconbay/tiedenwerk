@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Link as LinkIcon, Plus } from "lucide-react";
+import { TYPE } from "@/components/type-scale";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -70,7 +71,7 @@ export default function NewRecipePage() {
           <PageHeader icon={Plus} title={t("new.title")} subtitle={t("new.subtitle")} backHref="/recipes" className="mb-6" />
 
           <Card className="p-4 sm:p-6">
-            <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold">
+            <h2 className={`mb-1 flex items-center gap-2 ${TYPE.section}`}>
               <LinkIcon className="size-5 text-primary" aria-hidden="true" />
               {t("new.importHeading")}
             </h2>

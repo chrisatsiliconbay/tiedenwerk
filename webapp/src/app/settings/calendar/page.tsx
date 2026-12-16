@@ -57,7 +57,7 @@ export default function CalendarSettingsPage() {
 
   return (
     <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-    <div className="relative z-10 max-w-2xl mx-auto space-y-6">
+    <div className="relative z-10 max-w-3xl mx-auto [overflow-wrap:anywhere] [&_h1]:whitespace-normal [&_h1+div]:whitespace-normal max-[400px]:[&_h1]:text-lg space-y-6">
       <PageHeader title={t("title")} icon={Calendar} />
 
       <p className="text-sm text-muted-foreground">{t("intro")}</p>
@@ -78,13 +78,13 @@ export default function CalendarSettingsPage() {
           href="/settings/google"
           className="block group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-4 focus-visible:ring-offset-background rounded-lg"
         >
-          <Card className="p-5 flex items-center gap-4 group-hover:bg-muted/30 transition-colors">
-            <div className="p-3 rounded-xl bg-primary/10 shrink-0">
+          <Card className="p-4 sm:p-5 flex items-center gap-3 sm:gap-4 group-hover:border-primary/40 group-hover:bg-accent/50 transition-colors">
+            <div className="p-2 sm:p-3 rounded-xl bg-primary/10 shrink-0">
               <Calendar className="size-6 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <h2 className="font-medium">{t("googleHeading")}</h2>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+                <h2 className="font-semibold">{t("googleHeading")}</h2>
                 {googleLoading ? (
                   <Skeleton className="h-5 w-20" />
                 ) : googleConnected ? (
@@ -98,7 +98,7 @@ export default function CalendarSettingsPage() {
                   </Badge>
                 )}
               </div>
-              <p className="text-sm text-muted-foreground truncate">
+              <p className="text-sm text-muted-foreground">
                 {googleConnected && googleEmail
                   ? googleEmail
                   : t("googleDescription")}
@@ -119,13 +119,13 @@ export default function CalendarSettingsPage() {
           href="/settings/ics"
           className="block group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-4 focus-visible:ring-offset-background rounded-lg"
         >
-          <Card className="p-5 flex items-center gap-4 group-hover:bg-muted/30 transition-colors">
-            <div className="p-3 rounded-xl bg-primary/10 shrink-0">
+          <Card className="p-4 sm:p-5 flex items-center gap-3 sm:gap-4 group-hover:border-primary/40 group-hover:bg-accent/50 transition-colors">
+            <div className="p-2 sm:p-3 rounded-xl bg-primary/10 shrink-0">
               <Rss className="size-6 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <h2 className="font-medium">{t("icsHeading")}</h2>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+                <h2 className="font-semibold">{t("icsHeading")}</h2>
                 {calendarsLoading ? (
                   <Skeleton className="h-5 w-16" />
                 ) : icsCount > 0 ? (
@@ -155,13 +155,13 @@ export default function CalendarSettingsPage() {
           href="/settings/caldav"
           className="block group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-4 focus-visible:ring-offset-background rounded-lg"
         >
-          <Card className="p-5 flex items-center gap-4 group-hover:bg-muted/30 transition-colors">
-            <div className="p-3 rounded-xl bg-primary/10 shrink-0">
+          <Card className="p-4 sm:p-5 flex items-center gap-3 sm:gap-4 group-hover:border-primary/40 group-hover:bg-accent/50 transition-colors">
+            <div className="p-2 sm:p-3 rounded-xl bg-primary/10 shrink-0">
               <Server className="size-6 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <h2 className="font-medium">{t("caldavHeading")}</h2>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+                <h2 className="font-semibold">{t("caldavHeading")}</h2>
                 {calendarsLoading ? (
                   <Skeleton className="h-5 w-16" />
                 ) : caldavCount > 0 ? (
@@ -191,13 +191,13 @@ export default function CalendarSettingsPage() {
           href="/settings/local-calendars"
           className="block group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-4 focus-visible:ring-offset-background rounded-lg"
         >
-          <Card className="p-5 flex items-center gap-4 group-hover:bg-muted/30 transition-colors">
-            <div className="p-3 rounded-xl bg-primary/10 shrink-0">
+          <Card className="p-4 sm:p-5 flex items-center gap-3 sm:gap-4 group-hover:border-primary/40 group-hover:bg-accent/50 transition-colors">
+            <div className="p-2 sm:p-3 rounded-xl bg-primary/10 shrink-0">
               <CalendarPlus className="size-6 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <h2 className="font-medium">{t("localHeading")}</h2>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+                <h2 className="font-semibold">{t("localHeading")}</h2>
                 {calendarsLoading ? (
                   <Skeleton className="h-5 w-16" />
                 ) : localCount > 0 ? (
@@ -230,13 +230,13 @@ export default function CalendarSettingsPage() {
           href="/settings/google#person-mapping"
           className="block group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-4 focus-visible:ring-offset-background rounded-lg"
         >
-          <Card className="p-5 flex items-center gap-4 group-hover:bg-muted/30 transition-colors">
-            <div className="p-3 rounded-xl bg-primary/10 shrink-0">
+          <Card className="p-4 sm:p-5 flex items-center gap-3 sm:gap-4 group-hover:border-primary/40 group-hover:bg-accent/50 transition-colors">
+            <div className="p-2 sm:p-3 rounded-xl bg-primary/10 shrink-0">
               <Users className="size-6 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <h2 className="font-medium">{t("peopleHeading")}</h2>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+                <h2 className="font-semibold">{t("peopleHeading")}</h2>
               </div>
               <p className="text-sm text-muted-foreground">{t("peopleDescription")}</p>
             </div>

@@ -68,7 +68,7 @@ export function CreatureShop({
   const [confirming, setConfirming] = useState<ShopItem | null>(null);
   const uid = useId();
   // At least 44px tall on a touch screen, for a child's finger.
-  const touch = "w-full [@media(pointer:coarse)]:h-11";
+  const touch = "h-auto min-h-11 w-full whitespace-normal [overflow-wrap:anywhere]";
 
   // The previews: a drawn style (a classic picture cannot show an item), and
   // a creature grown far enough that the item reads at card size, so an
@@ -144,7 +144,7 @@ export function CreatureShop({
         return (
           <div key={slot} className="space-y-2" data-testid={`shop-slot-${slot}`}>
             <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(`slots.${slot}` as never)}</h3>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3">
               {items.map((item) => {
                 const mine = owned.has(item.id);
                 const worn = look[slot] === item.id;
@@ -166,7 +166,7 @@ export function CreatureShop({
                         animated={false}
                         label={t("previewAria", { name, item: itemName(item) })}
                       />
-                      <p className="font-semibold leading-tight">{itemName(item)}</p>
+                      <p className="max-w-full font-medium leading-snug [overflow-wrap:anywhere]">{itemName(item)}</p>
                       {mine ? (
                         <p className="flex items-center gap-1 text-xs font-medium text-success">
                           <Check className="size-3.5" aria-hidden="true" />
