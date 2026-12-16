@@ -12,9 +12,9 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { WidgetLoadFailed } from "@/components/widget-card";
+import { WidgetStatus, WidgetCard, widgetHeaderLink, WidgetLoadFailed } from "@/components/widget-card";
 import {
   Tooltip,
   TooltipContent,
@@ -328,78 +328,73 @@ export function ScheduleWidget({
     <motion.div
       {...entrance}
     >
-      <Card className={`accent-border-top h-full ${className}`}>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between gap-2">
-            <CardTitle className="flex min-w-0 items-center gap-2 font-display text-lg font-semibold">
-              <span className="icon-badge shrink-0">
-                <GraduationCap className="size-5 text-primary" strokeWidth={1.75} />
-              </span>
-              <span className="truncate">{t("title")}</span>
-            </CardTitle>
-            <div className="flex shrink-0 items-center gap-2">
-              {/* Only an unpinned card gets the child switcher. `personId` below
-                  resolves as `propPersonId || selectedChildId || firstChild?.id`,
-                  so on a card the dashboard pinned to one child (the per-child
-                  option from discussion #264) the prop always wins and these
-                  buttons would set state nothing reads — controls on the wall
-                  that visibly do nothing. Pinned cards show the name badge. */}
-              {!propPersonId && children.length > 1 ? (
-                <div className="flex gap-1">
-                  {children.map((child) => (
-                    <button
-                      key={child.id}
-                      onClick={() => setSelectedChildId(child.id)}
-                      className={`text-xs px-2 py-0.5 rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-1 focus-visible:ring-offset-background ${
-                        child.id === personId
-                          ? "font-medium"
-                          : "opacity-50 hover:opacity-80"
-                      }`}
-                      style={{
-                        // Raw colour as text on a tint of itself measured
-                        // 2.1-3.4:1 in dark mode; personText/personTint flip
-                        // with the theme. The border is non-text (3:1) so it
-                        // keeps the identity colour unmodified.
-                        borderColor: child.color || personColor,
-                        color: personText(child.color || personColor),
-                        backgroundColor:
-                          child.id === personId
-                            ? personTint(child.color || personColor)
-                            : "transparent",
-                      }}
-                      aria-label={t("childSelectAria", { name: child.name })}
-                      aria-pressed={child.id === personId}
-                    >
-                      {child.name}
-                    </button>
-                  ))}
-                </div>
-              ) : person ? (
-                <Badge
-                  variant="outline"
-                  style={{ borderColor: personColor, color: personColor }}
-                >
-                  {personName}
-                </Badge>
-              ) : null}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Link
-                    href="/schedule"
-                    className="p-1 rounded-lg hover:bg-accent/50 transition-colors"
-                    aria-label={t("viewAllAria")}
-                  >
-                    <ChevronRight className="size-4 text-muted-foreground" />
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{t("viewAllTooltip")}</p>
-                </TooltipContent>
-              </Tooltip>
-            </div>
+      <WidgetCard
+        icon={GraduationCap}
+        title={t("title")}
+        className={`h-full ${className}`}
+        headerRight={
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link
+                href="/schedule"
+                className={widgetHeaderLink}
+                aria-label={t("viewAllAria")}
+              >
+                <ChevronRight className="size-4 text-muted-foreground" />
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{t("viewAllTooltip")}</p>
+            </TooltipContent>
+          </Tooltip>
+        }
+      >
+        {/* Only an unpinned card gets the child switcher. `personId` below
+            resolves as `propPersonId || selectedChildId || firstChild?.id`,
+            so on a card the dashboard pinned to one child (the per-child
+            option from discussion #264) the prop always wins and these
+            buttons would set state nothing reads — controls on the wall
+            that visibly do nothing. Pinned cards show the name badge. */}
+        {!propPersonId && children.length > 1 ? (
+          <div className="flex flex-wrap gap-2">
+            {children.map((child) => (
+              <button
+                key={child.id}
+                onClick={() => setSelectedChildId(child.id)}
+                className={`min-h-11 min-w-11 max-w-full [overflow-wrap:anywhere] text-sm px-3 py-1 rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-1 focus-visible:ring-offset-background ${
+                  child.id === personId
+                    ? "font-semibold shadow-[inset_0_0_0_1px_currentColor]"
+                    : "hover:bg-accent/50"
+                }`}
+                style={{
+                  // Raw colour as text on a tint of itself measured
+                  // 2.1-3.4:1 in dark mode; personText/personTint flip
+                  // with the theme. The border is non-text (3:1) so it
+                  // keeps the identity colour unmodified.
+                  borderColor: child.color || personColor,
+                  color: personText(child.color || personColor),
+                  backgroundColor:
+                    child.id === personId
+                      ? personTint(child.color || personColor)
+                      : undefined,
+                }}
+                aria-label={t("childSelectAria", { name: child.name })}
+                aria-pressed={child.id === personId}
+              >
+                {child.name}
+              </button>
+            ))}
           </div>
-        </CardHeader>
-        <CardContent>
+        ) : person ? (
+          <Badge
+            variant="outline"
+            className="w-fit max-w-full whitespace-normal [overflow-wrap:anywhere]"
+            style={{ borderColor: personColor, color: personText(personColor) }}
+          >
+            {personName}
+          </Badge>
+        ) : null}
+        <div>
           {nextLabel && !noScheduleToday && (
             <p className="mb-3 text-sm font-medium text-primary" data-next-school-day={next?.date}>{nextLabel}</p>
           )}
@@ -412,10 +407,7 @@ export function ScheduleWidget({
             </div>
           ) : isWeekend ? (
             /* Weekend */
-            <div className="text-center py-4">
-              <PartyPopper className="size-8 mx-auto mb-2 text-primary/60" strokeWidth={1.75} />
-              <p className="text-muted-foreground">{t("weekend")}</p>
-            </div>
+            <WidgetStatus icon={PartyPopper} message={t("weekend")} />
           ) : noScheduleToday ? (
             /* No schedule configured */
             <div className="text-center py-4">
@@ -437,10 +429,7 @@ export function ScheduleWidget({
             </div>
           ) : schoolOver ? (
             /* School day over */
-            <div className="text-center py-4">
-              <PartyPopper className="size-8 mx-auto mb-2 text-primary/60" strokeWidth={1.75} />
-              <p className="text-muted-foreground">{t("schoolOver")}</p>
-            </div>
+            <WidgetStatus icon={PartyPopper} message={t("schoolOver")} />
           ) : currentSlot ? (
             /* Currently in class */
             <div className="flex flex-col gap-4" aria-live="polite" aria-atomic="true">
@@ -553,13 +542,10 @@ export function ScheduleWidget({
             </div>
           ) : (
             /* No schedule today */
-            <div className="flex flex-col items-center justify-center py-4 text-muted-foreground">
-              <BookOpen className="size-8 mb-2 text-primary/20" />
-              <p className="text-sm">{t("noLessonsToday")}</p>
-            </div>
+            <WidgetStatus icon={BookOpen} message={t("noLessonsToday")} />
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </WidgetCard>
     </motion.div>
     </TooltipProvider>
   );

@@ -60,7 +60,7 @@ export function GrowthSettings() {
   };
 
   return (
-    <Card id="growth" data-setting="growth" className="p-4 space-y-4" data-testid="growth-points">
+    <Card id="growth" data-setting="growth" className="scroll-mt-24 p-4 space-y-4" data-testid="growth-points">
       <div className="space-y-1">
         <Label className="text-base">{t("growthLabel")}</Label>
         <p className="text-sm text-muted-foreground">{t("growthHint")}</p>
@@ -84,7 +84,7 @@ export function GrowthSettings() {
                 key={`${stage}:${points}`}
                 id={`growth-${stage}`}
                 aria-label={t("growthAria", { n: stage })}
-                className="w-28 text-right tabular-nums"
+                className="w-28 h-11 text-right tabular-nums"
                 type="number"
                 inputMode="numeric"
                 min={1}

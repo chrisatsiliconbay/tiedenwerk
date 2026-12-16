@@ -15,7 +15,6 @@ import {
   LayoutGrid,
   Plus,
   Trash2,
-  GripVertical,
   Settings2,
   Zap,
   RefreshCw,
@@ -120,14 +119,14 @@ function HomeAssistantSettingsContent() {
   if (loadingSettings || loadingDashboards) {
     return (
       <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-        <div className="relative z-10 max-w-2xl mx-auto flex flex-col gap-6">
+        <div className="relative z-10 max-w-3xl mx-auto [overflow-wrap:anywhere] [&_h1]:whitespace-normal [&_h1+div]:whitespace-normal max-[400px]:[&_h1]:text-lg flex flex-col gap-6">
           <PageHeader
             icon={Home}
             title={t("title")}
             subtitle={t("subtitleLoading")}
           />
           <Card>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="flex items-center gap-3">
                 <Loader2 className="size-5 animate-spin text-muted-foreground" />
                 <span className="text-muted-foreground">{t("loadingHint")}</span>
@@ -267,7 +266,7 @@ function HomeAssistantSettingsContent() {
 
   return (
     <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-      <div className="relative z-10 max-w-2xl mx-auto flex flex-col gap-6">
+      <div className="relative z-10 max-w-3xl mx-auto [overflow-wrap:anywhere] [&_h1]:whitespace-normal [&_h1+div]:whitespace-normal max-[400px]:[&_h1]:text-lg flex flex-col gap-6">
         <PageHeader
           icon={Home}
           title={t("title")}
@@ -285,6 +284,7 @@ function HomeAssistantSettingsContent() {
 
         {/* Connection Status */}
         <IntegrationStatusBanner
+          className="settings-service"
           connected={isConnected && !needsReauth}
           needsReauth={needsReauth}
           icon={<Home className="size-6" strokeWidth={1.75} />}
@@ -378,7 +378,7 @@ function HomeAssistantSettingsContent() {
               <Button
                 onClick={handleConnect}
                 disabled={!url || !accessToken || testConnection.isPending || saveSettings.isPending}
-                className="w-full"
+                className="h-auto min-h-11 w-full whitespace-normal"
               >
                 {testConnection.isPending || saveSettings.isPending ? (
                   <>
@@ -399,7 +399,7 @@ function HomeAssistantSettingsContent() {
         {/* Dashboard Cards Configuration */}
         {isConnected && customDashboards.length > 0 && (
           <Card id="dashboard-cards" data-setting="dashboard-cards">
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <LayoutGrid className="size-5 text-primary" />
@@ -415,7 +415,7 @@ function HomeAssistantSettingsContent() {
                     value={selectedDashboardId || ""}
                     onValueChange={setSelectedDashboardId}
                   >
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger className="h-auto min-h-11 w-full whitespace-normal text-left [&>span]:line-clamp-none" aria-label={t("dashboardSelectorLabel")}>
                       <SelectValue placeholder={t("dashboardSelectPlaceholder")} />
                     </SelectTrigger>
                     <SelectContent>
@@ -432,7 +432,7 @@ function HomeAssistantSettingsContent() {
               {/* Add Card Button. Wraps: name, count and button are wider
                   than a 320px phone leaves inside the card. */}
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm text-muted-foreground">
                     {currentDashboard?.name}
                   </span>
@@ -471,11 +471,10 @@ function HomeAssistantSettingsContent() {
                   {dashboardCards.map((card) => (
                     <div
                       key={card.id}
-                      className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
+                      className="flex items-center gap-2 p-3 rounded-xl border bg-card"
                     >
-                      <GripVertical className="size-4 text-muted-foreground cursor-grab" />
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium truncate">
+                        <p className="font-medium [overflow-wrap:anywhere]">
                           {card.display_name || card.entity_id}
                         </p>
                         <p className="text-xs text-muted-foreground">
@@ -488,7 +487,7 @@ function HomeAssistantSettingsContent() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="size-8 text-muted-foreground hover:text-destructive"
+                        className="size-11 shrink-0 text-muted-foreground hover:text-destructive"
                         onClick={() => handleRemoveCard(card.id)}
                         aria-label={t("removeCardAria", { name: card.display_name || card.entity_id })}
                       >
@@ -505,7 +504,7 @@ function HomeAssistantSettingsContent() {
         {/* Energy Dashboard Link */}
         {isConnected && (
           <Card>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               {/* Wraps: the two buttons don't fit beside the heading on a phone. */}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -539,7 +538,7 @@ function HomeAssistantSettingsContent() {
         {/* Rooms Configuration */}
         {isConnected && (
           <Card>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-primary/10">
@@ -565,7 +564,7 @@ function HomeAssistantSettingsContent() {
         {/* Home Assistant's own dashboards, as tabs on Home Automation */}
         {isConnected && (
           <Card>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-primary/10">
@@ -591,7 +590,7 @@ function HomeAssistantSettingsContent() {
         {/* Scripts and scenes on Home automation's tiles: a second tap, or one */}
         {isConnected && (
           <Card id="tile-run" data-setting="tile-run">
-            <div className="p-6 flex flex-wrap items-start justify-between gap-4">
+            <div className="p-4 sm:p-6 flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3">
                 <div className="p-2 rounded-lg bg-primary/10">
                   <Play className="size-5 text-primary" />
@@ -623,7 +622,7 @@ function HomeAssistantSettingsContent() {
         {/* The live safety banner: smoke, leak, gas and CO on every screen */}
         {isConnected && (
           <Card id="safety-alerts" data-setting="safety-alerts">
-            <div className="p-6 flex flex-wrap items-start justify-between gap-4">
+            <div className="p-4 sm:p-6 flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3">
                 <div className="p-2 rounded-lg bg-destructive/10">
                   <Siren className="size-5 text-destructive" />
@@ -660,7 +659,7 @@ function HomeAssistantSettingsContent() {
 
         {/* Info */}
         <Card>
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <h3 className="font-medium mb-2">{t("infoHeading")}</h3>
             <ul className="text-sm text-muted-foreground flex flex-col gap-1">
               <li>• {t("info1")}</li>
@@ -688,7 +687,7 @@ function HomeAssistantSettingsContent() {
               data-testid="ha-resync-bar"
               className="fixed inset-x-0 bottom-[var(--nav-spacing)] z-40 border-t border-border bg-card px-4 py-3 md:px-8"
             >
-              <div className="mx-auto flex max-w-2xl justify-end">
+              <div className="mx-auto flex max-w-3xl justify-end">
                 <Button variant="outline" onClick={handleResync} disabled={resyncing}>
                   <RefreshCw className={`size-4 mr-2 ${resyncing ? "animate-spin" : ""}`} />
                   {t("resyncButton")}
@@ -732,14 +731,14 @@ function HomeAssistantSettingsFallback() {
   const t = useTranslations("settings.homeassistant");
   return (
     <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-      <div className="relative z-10 max-w-2xl mx-auto flex flex-col gap-6">
+      <div className="relative z-10 max-w-3xl mx-auto [overflow-wrap:anywhere] [&_h1]:whitespace-normal [&_h1+div]:whitespace-normal max-[400px]:[&_h1]:text-lg flex flex-col gap-6">
         <PageHeader
           icon={Home}
           title={t("title")}
           subtitle={t("subtitleLoading")}
         />
         <Card>
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <div className="flex items-center gap-3">
               <Loader2 className="size-5 animate-spin text-muted-foreground" />
               <span className="text-muted-foreground">{t("loadingHint")}</span>

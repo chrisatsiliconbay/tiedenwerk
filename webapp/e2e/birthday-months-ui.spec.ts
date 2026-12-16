@@ -19,6 +19,7 @@ test("each month expands with every matching birthday, including entries in diff
     await button.click();
     await expect(button).toHaveAttribute("aria-expanded", "true");
     await expect(list).toBeVisible();
+    await expect(list.locator("h3 .household-count")).toHaveText(String(expected.length));
     await expect(button).toHaveAccessibleName(new RegExp(` · ${expected.length}$`));
     const actual = await list.locator("[data-birthday-row]").evaluateAll(
       (rows) => rows.map((row) => row.getAttribute("data-birthday-row")).sort(),

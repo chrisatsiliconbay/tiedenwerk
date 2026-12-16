@@ -209,7 +209,7 @@ export function DayPanel({
             key={step}
             variant="outline"
             size="icon"
-            className="size-9"
+            className="size-11"
             aria-label={formatDay(target, intlLocale, "dayMonthYear")}
             onClick={() => onSelectDate(target)}
           >
@@ -225,7 +225,7 @@ export function DayPanel({
       {hideHeading ? (
         <div className="mb-2 flex justify-end">{daySteps}</div>
       ) : (
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className={TYPE.section}>{formatDay(day, intlLocale, "longWeekdayDayMonthLong")}</h2>
           <div className="flex shrink-0 items-center gap-1.5">
             {/* By the date, not by whether a day was tapped: tapping today kept it today. */}
@@ -362,6 +362,7 @@ function DayTimeline({
                     key={event.id}
                     type="button"
                     data-event-row={event.id}
+                    aria-current={ongoing ? "time" : undefined}
                     className="relative col-start-1 my-0.5 flex min-h-11 min-w-0 flex-col items-start justify-center rounded-xl border-l-4 px-2 py-1.5 text-left [overflow-wrap:anywhere] hover:brightness-110 focus-visible:outline-ring"
                     style={{
                       gridRow: span(slot),
@@ -379,9 +380,9 @@ function DayTimeline({
                     <span className="text-xs text-muted-foreground">
                       {[person?.name, event.location].filter(Boolean).join(" · ")}
                     </span>
-                    {ongoing && <span className="text-xs text-primary">{t("nowBadge")}</span>}
+                    {ongoing && <span className="schedule-status">{t("nowBadge")}</span>}
                     {!ongoing && minutes > 0 && minutes <= 60 && (
-                      <span className="text-xs text-primary">{t("inMinutes", { minutes })}</span>
+                      <span className="schedule-status">{t("inMinutes", { minutes })}</span>
                     )}
                   </button>
                 );

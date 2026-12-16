@@ -215,7 +215,7 @@ export default function NewsSettingsPage() {
           {/* Own feeds first: it's the part of this page people come back
               to, while the catalog is a one-time set-and-forget. */}
           <div id="own-feeds" data-setting="own-feeds">
-            <div className="flex items-baseline justify-between gap-3 mb-3 px-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3 px-1">
               <h2 className="text-sm font-medium text-muted-foreground">
                 {t("customTitle")}
               </h2>
@@ -223,7 +223,7 @@ export default function NewsSettingsPage() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 -mr-2"
+                  className="min-h-11"
                   onClick={() => setAdding(true)}
                 >
                   <Plus className="size-4 mr-1" />
@@ -232,7 +232,7 @@ export default function NewsSettingsPage() {
               )}
             </div>
 
-            <Card className="p-2 divide-y divide-border/50">
+            <Card className="gap-0 p-1 divide-y divide-border/50">
               {feeds.length === 0 && !adding && (
                 <p className="p-3 text-sm text-muted-foreground">{t("customEmpty")}</p>
               )}
@@ -243,7 +243,7 @@ export default function NewsSettingsPage() {
                   <div className="flex-1 min-w-0">
                     <Label
                       htmlFor={`news-source-${feed.id}`}
-                      className="cursor-pointer font-medium block truncate"
+                      className="cursor-pointer font-medium block [overflow-wrap:anywhere]"
                     >
                       {feed.name}
                     </Label>
@@ -260,9 +260,9 @@ export default function NewsSettingsPage() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-8 text-muted-foreground hover:text-destructive"
+                    className="size-11 shrink-0 text-muted-foreground hover:text-destructive"
                     onClick={() => removeFeed(feed)}
-                    aria-label={t("deleteAria")}
+                    aria-label={`${t("deleteAria")} – ${feed.name}`}
                   >
                     <Trash2 className="size-4" />
                   </Button>
@@ -270,12 +270,13 @@ export default function NewsSettingsPage() {
               ))}
 
               {adding && (
-                <div className="p-3 space-y-3">
+                <div className="p-3 space-y-3 [&_button]:min-h-11">
                   <div className="space-y-1.5">
                     <Label htmlFor="feed-url">{t("urlLabel")}</Label>
-                    <div className="flex gap-2">
+                    <div className="flex flex-col gap-2 sm:flex-row">
                       <Input
                         id="feed-url"
+                        className="h-11 min-w-0"
                         value={url}
                         onChange={(e) => {
                           setUrl(e.target.value);
@@ -325,7 +326,7 @@ export default function NewsSettingsPage() {
                       ) : (
                         <AlertCircle className="size-4 mt-0.5 shrink-0" />
                       )}
-                      <div className="min-w-0">
+                      <div className="min-w-0 [overflow-wrap:anywhere]">
                         {test.ok ? (
                           <>
                             {test.discovered && (
@@ -360,11 +361,11 @@ export default function NewsSettingsPage() {
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between gap-3 pt-1">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                     <span className="text-xs text-muted-foreground">
                       {!test?.ok && t("testFirstHint")}
                     </span>
-                    <div className="flex gap-2">
+                    <div className="ml-auto flex flex-wrap justify-end gap-2">
                       <Button variant="ghost" onClick={resetForm}>
                         {tCommon("cancel")}
                       </Button>
@@ -398,7 +399,7 @@ export default function NewsSettingsPage() {
               <h3 className="text-sm font-medium text-muted-foreground mb-3 px-1">
                 {t(`lang_${lang}`)}
               </h3>
-              <Card className="p-2 divide-y divide-border/50">
+              <Card className="gap-0 p-1 divide-y divide-border/50">
                 {providersLoading && (
                   <div className="p-3 space-y-3">
                     <Skeleton className="h-10" />

@@ -177,7 +177,7 @@ export function SchoolHolidaySyncSection() {
             <div className="flex min-w-0 flex-col gap-2">
               <Label htmlFor="school-sync-region">{t("regionLabel")}</Label>
               <Select value={parent ?? ""} onValueChange={(v) => change({ region: v })} disabled={update.isPending}>
-                <SelectTrigger id="school-sync-region" className="w-full min-w-0">
+                <SelectTrigger id="school-sync-region" className="h-auto min-h-11 w-full min-w-0 whitespace-normal text-left [&>span]:line-clamp-none [&>span]:[overflow-wrap:anywhere]">
                   <SelectValue placeholder={t("regionPlaceholder")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -193,7 +193,7 @@ export function SchoolHolidaySyncSection() {
               <div className="flex min-w-0 flex-col gap-2">
                 <Label htmlFor="school-sync-child">{t("childLabel")}</Label>
                 <Select value={childValue ?? ""} onValueChange={(v) => change({ region: v })} disabled={update.isPending}>
-                  <SelectTrigger id="school-sync-child" className="w-full min-w-0">
+                  <SelectTrigger id="school-sync-child" className="h-auto min-h-11 w-full min-w-0 whitespace-normal text-left [&>span]:line-clamp-none [&>span]:[overflow-wrap:anywhere]">
                     <SelectValue placeholder={t("childPlaceholder")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -210,7 +210,7 @@ export function SchoolHolidaySyncSection() {
               <div className="flex min-w-0 flex-col gap-2">
                 <Label htmlFor="school-sync-group">{t(regionGroups ? "holidayRegionLabel" : "groupLabel")}</Label>
                 <Select value={setting.group ?? ""} onValueChange={(v) => change({ group: v })} disabled={update.isPending}>
-                  <SelectTrigger id="school-sync-group" className="w-full min-w-0">
+                  <SelectTrigger id="school-sync-group" className="h-auto min-h-11 w-full min-w-0 whitespace-normal text-left [&>span]:line-clamp-none [&>span]:[overflow-wrap:anywhere]">
                     <SelectValue placeholder={t(regionGroups ? "holidayRegionPlaceholder" : "groupPlaceholder")} />
                   </SelectTrigger>
                   <SelectContent>

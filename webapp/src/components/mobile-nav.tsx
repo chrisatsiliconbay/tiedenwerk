@@ -9,7 +9,7 @@ import { isNoNavPath, navEntryLabel } from "@/lib/constants";
 import { useNavBadges } from "@/hooks/use-nav-badges";
 import { useVisibleNavItems } from "@/hooks/use-visible-nav-items";
 import { useHiddenNavItems } from "@/hooks/use-hidden-nav-items";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 
@@ -61,9 +61,9 @@ export function MobileNav() {
   const moreActive = !fixedTabs.some((tab) => tab.active);
 
   return (
-    <>
+    <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-stretch border-t border-border bg-card"
+        className="signature-tabs md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-stretch border-t border-border bg-card"
         // Exactly --nav-spacing tall (border-box: the safe-area padding is inside it), so
         // what is placed above the nav by that variable meets it without a gap.
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)", height: "var(--nav-spacing)" }}
@@ -101,69 +101,66 @@ export function MobileNav() {
         {/* This phone's notifications (RFC-026 §4); renders nothing on a wall screen. */}
         <NotificationBell variant="tab" />
 
-        <button
-          type="button"
-          onClick={() => setMoreOpen(true)}
-          aria-haspopup="dialog"
-          aria-expanded={moreOpen}
-          aria-label={tNav("more")}
-          className={tabClass(moreActive)}
-        >
-          <MoreHorizontal size={23} strokeWidth={1.75} />
-          <span className={`text-3xs ${moreActive ? "font-semibold" : "font-medium"}`}>
-            {tNav("more")}
-          </span>
-        </button>
+        <SheetTrigger asChild>
+          <button
+            type="button"
+            aria-label={tNav("more")}
+            className={tabClass(moreActive)}
+          >
+            <MoreHorizontal size={23} strokeWidth={1.75} />
+            <span className={`text-3xs ${moreActive ? "font-semibold" : "font-medium"}`}>
+              {tNav("more")}
+            </span>
+          </button>
+        </SheetTrigger>
       </nav>
 
-      <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-        <SheetContent side="bottom" className="max-h-[min(80vh,var(--bottom-sheet-ceiling))] overflow-y-auto rounded-t-2xl bg-card border-border">
-          <SheetHeader>
-            {/* The theme toggle lives only in DesktopNav, which is `hidden md:block`
-                — so on a phone the control exists in the DOM but is never visible,
-                and light/dark can only be reached via Settings → Design (audit
-                KB-33). The "More" sheet is the phone's equivalent surface. */}
-            <div className="flex items-center justify-between gap-3 pr-6">
-              <SheetTitle>{tNav("more")}</SheetTitle>
-              <ThemeToggle />
-            </div>
-          </SheetHeader>
-          <ul className="mt-4 grid grid-cols-2 gap-2 pb-2">
-            {moreItems.map((item) => {
-              const Icon = item.icon;
-              const badge = badges[item.href];
-              const active =
-                pathname === item.href ||
-                (item.href !== "/" && pathname.startsWith(item.href + "/"));
-              return (
-                <li key={item.href}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMoreOpen(false);
-                      router.push(item.href);
-                    }}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex min-h-[56px] w-full items-center gap-3 rounded-xl border border-border bg-card px-4 text-left transition-colors hover:bg-accent ${
-                      active ? "text-primary" : "text-foreground"
-                    }`}
-                  >
-                    <Icon size={22} strokeWidth={1.75} className="shrink-0" />
-                    <span className="flex-1 truncate text-sm font-medium">
-                      {navEntryLabel(item, tNav)}
+      <SheetContent side="bottom" className="max-h-[min(80vh,var(--bottom-sheet-ceiling))] overflow-y-auto rounded-t-2xl bg-card border-border">
+        <SheetHeader>
+          {/* The theme toggle lives only in DesktopNav, which is `hidden md:block`
+              — so on a phone the control exists in the DOM but is never visible,
+              and light/dark can only be reached via Settings → Design (audit
+              KB-33). The "More" sheet is the phone's equivalent surface. */}
+          <div className="flex items-center justify-between gap-3">
+            <SheetTitle>{tNav("more")}</SheetTitle>
+            <ThemeToggle />
+          </div>
+        </SheetHeader>
+        <ul className="mt-4 grid grid-cols-1 gap-2 pb-2 min-[380px]:grid-cols-2">
+          {moreItems.map((item) => {
+            const Icon = item.icon;
+            const badge = badges[item.href];
+            const active =
+              pathname === item.href ||
+              (item.href !== "/" && pathname.startsWith(item.href + "/"));
+            return (
+              <li key={item.href}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    router.push(item.href);
+                  }}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-[56px] w-full items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    active ? "border-primary/30 bg-primary/10 text-primary" : "border-border bg-card text-foreground hover:bg-accent"
+                  }`}
+                >
+                  <Icon size={22} strokeWidth={1.75} className="shrink-0" />
+                  <span className="min-w-0 flex-1 text-sm font-medium leading-snug [overflow-wrap:anywhere]">
+                    {navEntryLabel(item, tNav)}
+                  </span>
+                  {badge && (
+                    <span className="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1.5 text-2xs font-bold text-primary-foreground tabular-nums">
+                      {badge}
                     </span>
-                    {badge && (
-                      <span className="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1.5 text-2xs font-bold text-primary-foreground tabular-nums">
-                        {badge}
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </SheetContent>
-      </Sheet>
-    </>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </SheetContent>
+    </Sheet>
   );
 }

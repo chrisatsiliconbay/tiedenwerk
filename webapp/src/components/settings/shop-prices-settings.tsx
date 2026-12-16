@@ -61,7 +61,7 @@ export function ShopPricesSettings() {
   };
 
   return (
-    <Card id="prices" data-setting="prices" className="p-4 space-y-4" data-testid="shop-prices">
+    <Card id="prices" data-setting="prices" className="scroll-mt-24 p-4 space-y-4" data-testid="shop-prices">
       <div className="space-y-1">
         <Label className="text-base">{t("pricesLabel")}</Label>
         <p className="text-sm text-muted-foreground">{t("pricesHint")}</p>
@@ -90,7 +90,7 @@ export function ShopPricesSettings() {
                       key={`${item.id}:${price}`}
                       id={`price-${item.id}`}
                       aria-label={t("priceAria", { item: name })}
-                      className="w-24 text-right tabular-nums"
+                      className="w-24 h-11 text-right tabular-nums"
                       type="number"
                       inputMode="numeric"
                       min={MIN_PRICE}

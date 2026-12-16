@@ -29,6 +29,7 @@ import { useFamilyStore } from "@/stores/family-store";
 import { showUndoToast } from "@/lib/undo-toast";
 import { restoreFromBin } from "@/lib/recycle-bin";
 import { ErrorState } from "@/components/error-state";
+import { LoadingStatus } from "@/components/loading-status";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import {
@@ -47,6 +48,8 @@ import type { RecipeWithIngredients } from "@/types/database";
 import { ConfirmDestructive } from "@/components/confirm-destructive";
 import { RecipeImportSheet } from "@/components/recipes/recipe-import-sheet";
 import { cn } from "@/lib/utils";
+
+const RECIPE_GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
 const DIFFICULTY_COLORS: Record<string, string> = {
   einfach: "bg-success/15 text-success",
@@ -114,6 +117,28 @@ export default function RecipesPage() {
     }
   };
 
+  const emptyLibrary = !isLoading && !error && recipes.length === 0;
+  const libraryActions = (
+    <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto [&_a]:h-auto [&_a]:whitespace-normal [&_button]:h-auto [&_button]:whitespace-normal">
+      <Button variant="outline" size="sm" className="min-h-11 flex-auto sm:flex-none" onClick={() => setShowImport(true)}>
+        <Import className="size-4" />
+        {t("importButton")}
+      </Button>
+      <Button asChild variant="outline" size="sm" className="min-h-11 flex-auto sm:flex-none">
+        <Link href="/recipes/search" aria-label={t("searchButtonAria")}>
+          <Search className="size-4" />
+          {t("searchButton")}
+        </Link>
+      </Button>
+      <Button asChild size="sm" className="min-h-11 flex-auto sm:flex-none">
+        <Link href="/recipes/new">
+          <Plus className="size-4" />
+          {t("newButton")}
+        </Link>
+      </Button>
+    </div>
+  );
+
   const header = (subtitle: React.ReactNode) => (
     <PageHeader
       icon={ChefHat}
@@ -121,26 +146,7 @@ export default function RecipesPage() {
       subtitle={subtitle}
       backHref="/"
       className="mb-5"
-      actions={
-        <div className="flex w-full items-center gap-2 sm:w-auto">
-          <Button variant="outline" size="sm" className="flex-1 sm:flex-none" onClick={() => setShowImport(true)}>
-            <Import className="size-4" />
-            {t("importButton")}
-          </Button>
-          <Button asChild variant="outline" size="sm" className="flex-1 sm:flex-none">
-            <Link href="/recipes/search" aria-label={t("searchButtonAria")}>
-              <Search className="size-4" />
-              {t("searchButton")}
-            </Link>
-          </Button>
-          <Button asChild size="sm" className="flex-1 sm:flex-none">
-            <Link href="/recipes/new">
-              <Plus className="size-4" />
-              {t("newButton")}
-            </Link>
-          </Button>
-        </div>
-      }
+      actions={!emptyLibrary && libraryActions}
     />
   );
 
@@ -150,10 +156,20 @@ export default function RecipesPage() {
         <div className="page-gradient" />
         <div className="relative z-10 p-4 md:p-8 max-w-7xl mx-auto safe-area-inset">
           {header(<Skeleton className="h-4 w-32" />)}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <Skeleton key={i} className="h-60 w-full rounded-2xl" />
-            ))}
+          <LoadingStatus />
+          <div aria-hidden="true" className="space-y-5">
+            <Skeleton className="h-11 w-full rounded-xl" />
+            <div className={RECIPE_GRID}>
+              {Array.from({ length: 8 }, (_, i) => (
+                <Card key={i} className="overflow-hidden">
+                  <Skeleton className="aspect-video w-full rounded-none" />
+                  <div className="space-y-2 p-4">
+                    <Skeleton className="h-5 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </div>
+                </Card>
+              ))}
+            </div>
           </div>
         </div>
       </main>
@@ -181,8 +197,9 @@ export default function RecipesPage() {
           icon={ChefHat}
           title={t("emptyTitle")}
           description={t("emptyDescription")}
-          action={{ label: t("importButton"), onClick: () => setShowImport(true), variant: "default" }}
-        />
+        >
+          {libraryActions}
+        </EmptyState>
       );
     }
     const title = searching
@@ -213,13 +230,13 @@ export default function RecipesPage() {
         <div className="page-gradient" />
 
         <div className="relative z-10 p-4 md:p-8 max-w-7xl mx-auto safe-area-inset">
-          {header(t("subtitleCount", { count: recipes.length }))}
+          {header(emptyLibrary ? null : t("subtitleCount", { count: recipes.length }))}
 
           {recipes.length > 0 && (
             <div className="mb-5 flex flex-col gap-3">
               {/* The search has its own line: beside the chips it was squeezed to "Re…" on the wall. */}
-              <div className="flex gap-2">
-                <div className="relative min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative min-w-0 basis-full sm:flex-1">
                   <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                   <Input
                     type="search"
@@ -227,21 +244,21 @@ export default function RecipesPage() {
                     placeholder={t("searchPlaceholder")}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    className="h-11 pl-10 pr-10"
+                    className="h-12 rounded-2xl bg-card pl-10 pr-12 text-base"
                   />
                   {query && (
                     <button
                       type="button"
                       onClick={() => setQuery("")}
                       aria-label={t("emptySearchAction")}
-                      className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                      className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
                     >
                       <X className="size-4" />
                     </button>
                   )}
                 </div>
                 <Select value={sort} onValueChange={(v) => setSort(v as RecipeSort)}>
-                  <SelectTrigger className="h-11 w-auto min-w-[7.5rem] shrink-0" aria-label={t("sortLabel")}>
+                  <SelectTrigger className="h-12 w-auto min-w-[7.5rem] flex-1 rounded-2xl sm:flex-none" aria-label={t("sortLabel")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -250,11 +267,11 @@ export default function RecipesPage() {
                     <SelectItem value="time">{t("sortTime")}</SelectItem>
                   </SelectContent>
                 </Select>
-                <div className="hidden shrink-0 rounded-lg border sm:flex">
+                <div className="household-switch flex shrink-0 gap-1 p-1">
                   <Button
                     variant={viewMode === "grid" ? "outline" : "ghost"}
                     size="icon"
-                    className="size-11 rounded-r-none"
+                    className="size-11 border-0"
                     onClick={() => setViewMode("grid")}
                     aria-label={t("gridViewAria")}
                     aria-pressed={viewMode === "grid"}
@@ -264,7 +281,7 @@ export default function RecipesPage() {
                   <Button
                     variant={viewMode === "list" ? "outline" : "ghost"}
                     size="icon"
-                    className="size-11 rounded-l-none"
+                    className="size-11 border-0"
                     onClick={() => setViewMode("list")}
                     aria-label={t("listViewAria")}
                     aria-pressed={viewMode === "list"}
@@ -308,7 +325,7 @@ export default function RecipesPage() {
           {shown.length === 0 ? (
             empty
           ) : viewMode === "grid" ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className={RECIPE_GRID}>
               {shown.map((recipe) => (
                 <RecipeCard
                   key={recipe.id}
@@ -384,8 +401,8 @@ function RecipeCard({
           {recipe.image_url ? (
             <img src={recipe.image_url} alt="" loading="lazy" decoding="async" className="aspect-[16/9] w-full bg-muted object-cover" />
           ) : (
-            <div className="flex items-center px-4 pt-4">
-              <ChefHat className="size-6 text-month-primary" aria-hidden="true" />
+            <div className="flex items-center px-4 pt-3">
+              <ChefHat className="size-10 rounded-xl bg-primary/10 p-2 text-primary" aria-hidden="true" />
             </div>
           )}
           <FavoriteButton recipe={recipe} onToggle={onToggleFavorite} className="absolute right-2 top-2 border border-border bg-card text-foreground" />
@@ -444,22 +461,22 @@ function RecipeListItem({
   const t = useTranslations("recipes");
   return (
     <Link href={`/recipes/${recipe.id}`} className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <Card className="flex gap-4 p-3 transition-shadow group-hover:ring-2 group-hover:ring-primary/40">
-        <div className="size-20 shrink-0 overflow-hidden rounded-lg bg-muted">
+      <Card className="flex gap-2 p-3 transition-shadow sm:gap-4 group-hover:ring-2 group-hover:ring-primary/40">
+        <div className="size-12 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-20">
           {recipe.image_url ? (
             <img src={recipe.image_url} alt="" loading="lazy" className="size-full object-cover" />
           ) : (
             <div className="flex size-full items-center justify-center">
-              <ChefHat className="size-8 text-muted-foreground/30" aria-hidden="true" />
+              <ChefHat className="size-8 text-primary/70" aria-hidden="true" />
             </div>
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className={cn("truncate", TYPE.rowTitle)}>{recipe.title}</h2>
+          <h2 className={cn("line-clamp-2 break-words", TYPE.rowTitle)}>{recipe.title}</h2>
           <RecipeMeta recipe={recipe} formatTime={formatTime} />
           <p className={cn("mt-1", TYPE.meta)}>{t("ingredientsCount", { count: recipe.ingredients?.length || 0 })}</p>
         </div>
-        <div className="flex shrink-0 items-start">
+        <div className="flex shrink-0 flex-col items-start min-[420px]:flex-row">
           <FavoriteButton recipe={recipe} onToggle={onToggleFavorite} className="hover:bg-muted" />
           <button
             type="button"

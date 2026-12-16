@@ -24,7 +24,7 @@ export default function VehiclesPage() {
 
   if (isPending) {
     return (
-      <main id="main-content" className="p-4 md:p-8 max-w-2xl mx-auto space-y-3">
+      <main id="main-content" className="min-h-page p-4 md:p-8 max-w-7xl mx-auto safe-area-inset space-y-3">
         <Skeleton className="h-10 w-48" />
         <Skeleton className="h-32" />
         <Skeleton className="h-32" />
@@ -34,7 +34,7 @@ export default function VehiclesPage() {
 
   if (vehicles.length === 0) {
     return (
-      <main id="main-content" className="p-4 md:p-8 max-w-2xl mx-auto">
+      <main id="main-content" className="min-h-page p-4 md:p-8 max-w-7xl mx-auto safe-area-inset">
         <PageHeader backHref="/" title={t("title")} icon={Car} />
         {/* A failed fetch also lands here with an empty list — offering
             "add your first vehicle" would be the wrong thing to do. */}
@@ -60,7 +60,7 @@ export default function VehiclesPage() {
         icon={Car}
         subtitle={active.nickname}
         actions={
-          <Button asChild variant="outline" size="sm" className="min-h-11">
+          <Button asChild variant="outline" size="sm" className="min-h-11 rounded-full">
             <Link href="/settings/vehicles">{t("manage")}</Link>
           </Button>
         }
@@ -70,9 +70,9 @@ export default function VehiclesPage() {
         <>
           {/* A phone: the cars as tabs, scrolling when there are many. */}
           <div className="sm:hidden" data-testid="vehicle-tabs">
-            <SegmentedControl value={active.id} onValueChange={setActiveId} className="w-full justify-start overflow-x-auto">
+            <SegmentedControl value={active.id} onValueChange={setActiveId} className="household-switch h-auto w-full justify-start overflow-x-auto">
               {vehicles.map((v) => (
-                <SegmentedControlItem key={v.id} value={v.id} className="min-h-11">
+                <SegmentedControlItem key={v.id} value={v.id} className="min-h-11 shrink-0">
                   {v.nickname}
                 </SegmentedControlItem>
               ))}

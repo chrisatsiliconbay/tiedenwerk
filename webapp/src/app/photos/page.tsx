@@ -284,7 +284,7 @@ export default function PhotosPage() {
   const subtitle = state === "ready" && library.totalKnown ? t("subtitle", { count: total }) : undefined;
 
   return (
-    <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
+    <main id="main-content" className="min-h-page p-4 md:p-8 relative safe-area-inset">
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-6">
         <PageHeader
           icon={Images}
@@ -390,9 +390,9 @@ export default function PhotosPage() {
                 key={album.id}
                 type="button"
                 onClick={() => openAlbum({ id: album.id, title: album.title })}
-                className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:bg-accent"
+                className="flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:bg-accent"
               >
-                <FolderOpen className="size-5 shrink-0 text-month-primary" aria-hidden />
+                <FolderOpen className="size-11 shrink-0 rounded-xl bg-primary/10 p-2.5 text-primary" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className={`block [overflow-wrap:anywhere] ${TYPE.rowTitle}`}>{album.title}</span>
                   {album.count != null && (

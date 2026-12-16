@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { LineChart, Plus, Trash2, Search, Check, GripVertical } from "lucide-react";
+import { LineChart, Plus, Trash2, Search, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -50,7 +50,8 @@ export default function StonksSettingsPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("searchPlaceholder")}
-                className="pl-9"
+                aria-label={t("searchPlaceholder")}
+                className="h-11 pl-9"
               />
             </div>
           </div>
@@ -85,10 +86,10 @@ export default function StonksSettingsPage() {
                         .then(() => setQuery(""))
                         .catch(() => toast.error(t("addFailed")))
                     }
-                    className="w-full flex items-center justify-between gap-3 p-3 rounded-md border border-border hover:bg-muted/30 disabled:opacity-50 disabled:cursor-not-allowed text-left"
+                    className="w-full flex items-center justify-between gap-3 p-3 rounded-xl border border-border hover:bg-muted/30 disabled:opacity-50 disabled:cursor-not-allowed text-left"
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
                         <span className="font-medium">{r.symbol}</span>
                         <Badge variant="outline" className="text-3xs py-0 px-1.5">
                           {r.assetType}
@@ -97,7 +98,7 @@ export default function StonksSettingsPage() {
                           <span className="text-xs text-muted-foreground">{r.exchange}</span>
                         )}
                       </div>
-                      <p className="text-sm text-muted-foreground truncate">{r.name}</p>
+                      <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{r.name}</p>
                     </div>
                     {alreadyAdded ? (
                       <Check className="size-5 text-success shrink-0" />
@@ -131,9 +132,9 @@ export default function StonksSettingsPage() {
                 >
                   <Card className="p-4">
                     <div className="flex items-center gap-3">
-                      <GripVertical className="size-4 text-muted-foreground/40 shrink-0" />
+                      <LineChart aria-hidden="true" className="size-5 shrink-0 text-primary" />
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
                           <span className="font-medium">{tk.symbol}</span>
                           <Badge variant="outline" className="text-3xs py-0 px-1.5">
                             {tk.asset_type}
@@ -152,7 +153,7 @@ export default function StonksSettingsPage() {
                         confirmLabel={t("deleteButton")}
                         onConfirm={() => void deleteTicker.mutateAsync(tk.id).catch(() => toast.error(t("deleteFailed")))}
                       >
-                        <Button variant="ghost" size="sm" aria-label={t("deleteAria", { symbol: tk.symbol })}>
+                        <Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label={t("deleteAria", { symbol: tk.symbol })}>
                           <Trash2 className="size-4 text-destructive" />
                         </Button>
                       </ConfirmDestructive>

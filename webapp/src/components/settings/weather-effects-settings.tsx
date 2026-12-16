@@ -167,19 +167,19 @@ export function WeatherEffectsSettings({ units }: { units: UnitSystem }) {
             <p className="mb-2 text-xs text-muted-foreground">{t("effectsListHint")}</p>
             <ul className="divide-y divide-border rounded-lg border">
               {WEATHER_EFFECTS.map((effect) => (
-                <li key={effect} className="flex items-center justify-between gap-3 px-3 py-2">
+                <li key={effect} className="flex flex-col gap-2 px-3 py-3 min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between">
                   <div className="min-w-0">
                     <Label htmlFor={`weather-effect-${effect}`} className="text-sm">
                       {t(`effectName.${effect}`)}
                     </Label>
                     <p className="text-xs text-muted-foreground">{t(`effectWhen.${effect}`)}</p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-3">
+                  <div className="flex shrink-0 items-center justify-between gap-3">
                     <Button
                       type="button"
                       variant={previewing === effect ? "outline" : "ghost"}
                       size="sm"
-                      className="h-8 px-2 text-xs"
+                      className="min-h-11 px-2 text-sm"
                       aria-pressed={previewing === effect}
                       onClick={() => setPreviewing(previewing === effect ? null : effect)}
                       data-testid={`weather-effect-preview-${effect}`}

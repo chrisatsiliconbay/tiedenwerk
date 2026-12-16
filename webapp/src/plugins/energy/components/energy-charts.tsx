@@ -24,7 +24,7 @@ type ChartType = "power" | "energy";
 const CHART_HEIGHT = 280;
 
 function Placeholder({ children }: { children: ReactNode }) {
-  return <div className="flex h-[280px] items-center justify-center text-muted-foreground">{children}</div>;
+  return <div className="flex min-h-[280px] items-center justify-center text-center text-sm text-muted-foreground">{children}</div>;
 }
 
 /**
@@ -182,9 +182,9 @@ export function EnergyCharts({
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className={TYPE.section}>{isToday && chartType === "power" ? t("chartPowerHeading") : t("chartEnergyHeading")}</h2>
           {isToday && (
-            <SegmentedControl value={chartType} onValueChange={(v) => setChartType(v as ChartType)} className="h-auto" aria-label={t("chartTypeAria")}>
-              <SegmentedControlItem value="power" className="min-h-11 px-4">{t("chartTabPower")}</SegmentedControlItem>
-              <SegmentedControlItem value="energy" className="min-h-11 px-4">{t("chartTabEnergy")}</SegmentedControlItem>
+            <SegmentedControl value={chartType} onValueChange={(v) => setChartType(v as ChartType)} className="household-switch h-auto w-full max-w-full flex-wrap sm:w-auto" aria-label={t("chartTypeAria")}>
+              <SegmentedControlItem value="power" className="min-h-11 flex-1 px-2 sm:px-4">{t("chartTabPower")}</SegmentedControlItem>
+              <SegmentedControlItem value="energy" className="min-h-11 flex-1 px-2 sm:px-4">{t("chartTabEnergy")}</SegmentedControlItem>
             </SegmentedControl>
           )}
         </div>
@@ -193,11 +193,11 @@ export function EnergyCharts({
 
         {isToday && config.battery_soc && (soc.data ?? []).length > 0 && (
           <div className="mt-6 border-t border-border/50 pt-6">
-            <div className="mb-3 flex items-center gap-2">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
               <Battery className="size-4 text-energy-battery" />
               <h3 className={TYPE.subheading}>{t("batteryHeading")}</h3>
               {batterySoc !== null && (
-                <span className="ml-auto text-xs text-muted-foreground">{t("batteryCurrent", { soc: formatPercent(batterySoc, intlLocale) })}</span>
+                <span className="ml-auto text-sm tabular-nums text-muted-foreground">{t("batteryCurrent", { soc: formatPercent(batterySoc, intlLocale) })}</span>
               )}
             </div>
             <BatteryChart history={soc.data![0]} period={period} height={120} />

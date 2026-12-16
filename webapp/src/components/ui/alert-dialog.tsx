@@ -3,6 +3,7 @@
 import * as React from "react"
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
 
+import { dialogPadding, dialogHeader, dialogTitle, dialogDescription, dialogFooter } from "./dialog-styles"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 
@@ -36,7 +37,8 @@ const AlertDialogContent = React.forwardRef<
     <AlertDialogPrimitive.Content
       ref={ref}
       className={cn(
-        "modal-safe-area fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg max-h-[calc(100dvh-2rem-var(--safety-banner-offset,0px))] mt-[calc(var(--safety-banner-offset,0px)/2)] overflow-y-auto translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 elev-md duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
+        "modal-safe-area fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg [&>*]:min-w-0 [overflow-wrap:anywhere] max-h-[calc(100dvh-2rem-var(--safety-banner-offset,0px))] mt-[calc(var(--safety-banner-offset,0px)/2)] overflow-y-auto translate-x-[-50%] translate-y-[-50%] gap-4 border border-border bg-background elev-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-2xl",
+        dialogPadding,
         className
       )}
       {...props}
@@ -51,7 +53,7 @@ const AlertDialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col space-y-2 text-center sm:text-left",
+      dialogHeader,
       className
     )}
     {...props}
@@ -65,7 +67,7 @@ const AlertDialogFooter = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+      dialogFooter,
       className
     )}
     {...props}
@@ -79,7 +81,7 @@ const AlertDialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold", className)}
+    className={cn(dialogTitle, className)}
     {...props}
   />
 ))
@@ -91,7 +93,7 @@ const AlertDialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
+    className={cn(dialogDescription, className)}
     {...props}
   />
 ))
@@ -104,7 +106,7 @@ const AlertDialogAction = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Action
     ref={ref}
-    className={cn(buttonVariants(), className)}
+    className={cn(buttonVariants(), "h-auto min-h-11 whitespace-normal", className)}
     {...props}
   />
 ))
@@ -118,7 +120,7 @@ const AlertDialogCancel = React.forwardRef<
     ref={ref}
     className={cn(
       buttonVariants({ variant: "outline" }),
-      "mt-2 sm:mt-0",
+      "h-auto min-h-11 whitespace-normal",
       className
     )}
     {...props}

@@ -1,5 +1,7 @@
 "use client";
 
+import { reorderWithKeys } from "@/components/settings/reorder-keys";
+
 import { Reorder, useDragControls } from "framer-motion";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
@@ -154,7 +156,7 @@ export default function WidgetSettingsPage() {
 
   return (
     <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-      <div className="relative z-10 max-w-2xl mx-auto">
+      <div className="relative z-10 max-w-3xl mx-auto">
         <PageHeader
           iconSlot={
             <div className="p-2.5 rounded-xl bg-primary/10 shrink-0">
@@ -194,15 +196,16 @@ export default function WidgetSettingsPage() {
             const label = t(widget.labelKey);
 
             return (
-              <WidgetReorderRow value={widget.key} key={widget.key} label={label}>
+              <WidgetReorderRow value={widget.key} key={widget.key} label={label}
+                onMove={(event) => reorderWithKeys(event, orderedConfigs.map((item) => item.key), widget.key, saveOrder)}>
                 <Card
-                  className={`min-w-0 flex-1 p-4 transition-all duration-200 ${
-                    enabled ? "" : "opacity-50"
+                  className={`min-w-0 flex-1 p-3 sm:p-4 transition-colors [overflow-wrap:anywhere] ${
+                    enabled ? "" : "bg-muted/40 text-muted-foreground"
                   }`}
                 >
-                  <div className="flex items-start gap-4">
+                  <div className="flex items-start gap-3">
                     {/* Icon */}
-                    <div className={`p-2 rounded-lg shrink-0 ${
+                    <div className={`hidden min-[460px]:block p-2 rounded-xl shrink-0 ${
                       enabled ? "bg-primary/10" : "bg-muted/20"
                     }`}>
                       <Icon
@@ -213,7 +216,7 @@ export default function WidgetSettingsPage() {
 
                     {/* Content */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center justify-between gap-2 mb-1">
                         <p className="font-medium">{label}</p>
                         <Switch
                           checked={enabled}
@@ -231,7 +234,7 @@ export default function WidgetSettingsPage() {
                         enabled ? "opacity-100" : "opacity-40"
                       }`}>
                         {widget.previewKeys.map((previewKey, i) => (
-                          <p key={i} className="text-xs text-muted-foreground/80 truncate leading-relaxed">
+                          <p key={i} className="text-xs text-muted-foreground leading-relaxed">
                             {t(previewKey)}
                           </p>
                         ))}
@@ -357,12 +360,12 @@ export default function WidgetSettingsPage() {
   );
 }
 
-function WidgetReorderRow({ value, label, children }: { value: string; label: string; children: ReactNode }) {
+function WidgetReorderRow({ value, label, children, onMove }: { value: string; label: string; children: ReactNode; onMove: React.KeyboardEventHandler<HTMLButtonElement> }) {
   const controls = useDragControls();
   const t = useTranslations("settings.widgets");
   return (
-    <Reorder.Item value={value} dragListener={false} dragControls={controls} className="flex gap-2">
-      <button type="button" onPointerDown={(event) => controls.start(event)} className="touch-none cursor-grab rounded-md px-1 text-muted-foreground active:cursor-grabbing" aria-label={t("dragToReorder", { label })}>
+    <Reorder.Item value={value} dragListener={false} dragControls={controls} className="flex gap-1 sm:gap-2">
+      <button type="button" onPointerDown={(event) => controls.start(event)} onKeyDown={onMove} aria-keyshortcuts="ArrowUp ArrowDown" className="grid size-11 shrink-0 touch-none cursor-grab place-items-center rounded-xl text-muted-foreground hover:bg-muted active:cursor-grabbing" aria-label={t("dragToReorder", { label })}>
         <GripVertical className="size-5" />
       </button>
       {children}

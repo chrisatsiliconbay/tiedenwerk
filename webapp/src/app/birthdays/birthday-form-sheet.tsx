@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BirthdayPhotoField } from "@/components/birthday-photo-field";
-import { BOTTOM_SHEET } from "@/components/ui/sheet-placement";
+import { BOTTOM_SHEET, SHEET_HEADING, SHEET_ACTIONS } from "@/components/ui/sheet-placement";
 import { useDateFnsLocale } from "@/hooks/use-intl-locale";
 import { useCreateBirthday, useUpdateBirthday } from "@/hooks";
 import { NO_REMINDER, UNKNOWN_BIRTH_YEAR, parseBirthdayDate } from "@/lib/birthday";
@@ -170,13 +170,13 @@ export function BirthdayFormSheet({
           (event.currentTarget as HTMLElement | null)?.focus();
         }}
       >
-        <DialogHeader className="p-6 pb-2 text-left">
+        <DialogHeader className={SHEET_HEADING}>
           <DialogTitle>{member ? t("ownEntryTitle", { name: member.name }) : editing ? t("editDialogTitle") : t("addDialogTitle")}</DialogTitle>
           {member && <p className="text-sm text-muted-foreground">{t("ownEntryHint", { name: member.name })}</p>}
         </DialogHeader>
 
         <form
-          className="flex flex-col gap-4 px-6 pb-4 pt-2"
+          className="flex flex-col gap-4 px-4 pb-4 pt-2 sm:px-6"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -191,7 +191,7 @@ export function BirthdayFormSheet({
             {fieldError("name")}
           </div>
 
-          <div className="grid grid-cols-[5rem_minmax(0,1fr)_6rem] gap-3">
+          <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-end gap-3 min-[410px]:grid-cols-[5rem_minmax(0,1fr)_6rem]">
             <div className="flex flex-col gap-2">
               <Label htmlFor={ids.day}>{t("fieldDay")}</Label>
               <Input id={ids.day} type="number" inputMode="numeric" min={1} max={31} placeholder="15" value={day} onChange={(e) => setDay(e.target.value)} {...invalid("day")} />
@@ -209,7 +209,7 @@ export function BirthdayFormSheet({
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 col-span-2 min-[410px]:col-span-1">
               <Label htmlFor={ids.year}>{t("fieldYearOptional")}</Label>
               <Input
                 id={ids.year}
@@ -306,7 +306,7 @@ export function BirthdayFormSheet({
           <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
         </form>
 
-        <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t bg-background px-6 py-4">
+        <div className={`sticky bottom-0 ${SHEET_ACTIONS}`}>
           <Button variant="outline" className="min-h-11" onClick={() => onOpenChange(false)}>
             {tCommon("cancel")}
           </Button>

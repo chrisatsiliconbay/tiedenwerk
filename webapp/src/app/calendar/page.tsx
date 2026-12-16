@@ -169,7 +169,7 @@ const SEARCH_PAGE = 20;
   the Home Assistant surfaces place theirs (components/ui/sheet-placement.ts):
   from the bottom on a phone, a centred dialog everywhere else.
 */
-const SHEET = `sm:max-w-lg max-h-[min(88vh,calc(100dvh-2rem-var(--safety-banner-offset,0px)))] ${BOTTOM_SHEET}`;
+const SHEET = `sm:max-w-lg max-h-[min(88vh,calc(100dvh-2rem-var(--safety-banner-offset,0px)))] ${BOTTOM_SHEET} max-sm:pb-[calc(1rem+var(--modal-safe-bottom,env(safe-area-inset-bottom,0px)))]`;
 
 function CalendarSkeleton({ view = "month" }: { view?: "month" | "week" }) {
   if (view === "week") {
@@ -1135,10 +1135,10 @@ export default function CalendarPage() {
           )}
 
           {/* One row: the view, ‹ Today ›, search. The people below it. */}
-          <div className="mb-3 flex items-center gap-2" data-calendar-toolbar>
-            <SegmentedControl value={view} onValueChange={(v) => setView(v as "month" | "week")} aria-label={t("viewSwitcherAria")} className="h-11">
-              <SegmentedControlItem value="month" className="h-9 px-3 text-sm">{t("viewMonth")}</SegmentedControlItem>
-              <SegmentedControlItem value="week" className="h-9 px-3 text-sm">{t("viewWeek")}</SegmentedControlItem>
+          <div className="mb-3 flex flex-wrap items-center gap-1 sm:gap-2" data-calendar-toolbar>
+            <SegmentedControl value={view} onValueChange={(v) => setView(v as "month" | "week")} aria-label={t("viewSwitcherAria")} className="household-switch h-11">
+              <SegmentedControlItem value="month" className="h-9 px-2 sm:px-3 text-sm">{t("viewMonth")}</SegmentedControlItem>
+              <SegmentedControlItem value="week" className="h-9 px-2 sm:px-3 text-sm">{t("viewWeek")}</SegmentedControlItem>
             </SegmentedControl>
             <div className="flex items-center gap-1">
               <Button variant="outline" size="icon" className="size-11" onClick={goToPrevious} aria-label={t("previousAria")}>
@@ -1570,8 +1570,8 @@ export default function CalendarPage() {
                   </div>
 
                   {/* Submit */}
-                  <div className="flex gap-2">
-                    <Button variant="outline" className="h-11 flex-1" onClick={() => setEditForm(null)}>
+                  <div className="flex flex-wrap gap-2 [&>button]:h-auto [&>button]:min-h-11 [&>button]:basis-28 [&>button]:whitespace-normal">
+                    <Button variant="outline" className="flex-1" onClick={() => setEditForm(null)}>
                       {tCommon("cancel")}
                     </Button>
                     <Button

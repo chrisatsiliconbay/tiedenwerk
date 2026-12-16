@@ -514,13 +514,13 @@ export function CameraViewer({
 
     if (error) {
       return (
-        <div className={`flex flex-wrap items-center gap-3 bg-card p-4 text-foreground ${isFullscreen ? "size-full justify-center" : ""}`}>
-          <VideoOff className="size-6 shrink-0 text-muted-foreground" />
+        <div className={`camera-failure flex flex-wrap items-center gap-3 bg-card p-4 text-foreground ${isFullscreen ? "size-full justify-center" : ""}`}>
+          <VideoOff className="size-11 shrink-0 rounded-2xl bg-muted p-2.5 text-muted-foreground" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="break-words font-medium">{name}</p>
             <p className="text-sm text-muted-foreground">{error}</p>
           </div>
-          <Button variant="outline" size="sm" className="min-h-11" onClick={(event) => {
+          <Button variant="outline" size="sm" className="h-auto min-h-11 whitespace-normal rounded-xl" onClick={(event) => {
             event.stopPropagation();
             retryStream();
           }}>
@@ -601,7 +601,7 @@ export function CameraViewer({
     <>
       {!fullscreenOnly && (
         <div
-          className={`rounded-2xl border bg-card overflow-hidden transition-all hover:border-primary/30 cursor-pointer group ${className}`}
+          className={`camera-preview rounded-2xl border bg-card overflow-hidden elev-sm transition-colors hover:border-primary/30 cursor-pointer group ${className}`}
           {...pressable(() => setFullscreenOpen(true))}
         >
           {/* Camera Preview */}
@@ -863,7 +863,7 @@ export function CameraGrid({ cameras, columns = 2, openCameraId = null }: Camera
   return (
     <div className="space-y-3">
       {cameras.filter(c => failed.has(c.id)).length > 1 && (
-        <Button variant="outline" className="min-h-11 gap-2" onClick={retryFailed}>
+        <Button variant="outline" className="h-auto min-h-11 max-w-full gap-2 whitespace-normal rounded-xl py-2" onClick={retryFailed}>
           <RefreshCw className="size-4" aria-hidden="true" />
           {t("retryAll")}
         </Button>

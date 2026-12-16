@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Newspaper, RefreshCw, Settings as SettingsIcon, ExternalLink } from "lucide-react";
+import { Newspaper, Search, RefreshCw, Settings as SettingsIcon, ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useMemo } from "react";
 import { formatDistanceToNow } from "date-fns";
@@ -43,7 +43,7 @@ export default function NewsPage() {
     let out = news;
     if (activeSource) out = out.filter((n) => n.source === activeSource);
     if (query.trim()) {
-      const q = query.toLowerCase();
+      const q = query.trim().toLowerCase();
       out = out.filter(
         (n) =>
           n.title.toLowerCase().includes(q) ||
@@ -67,23 +67,27 @@ export default function NewsPage() {
 
         {/* Toolbar */}
         <div className="my-4 flex flex-wrap items-center gap-2">
-          <Input
-            type="search"
-            placeholder={t("searchPlaceholder")}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="min-w-0 flex-1"
-          />
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input
+              type="search"
+              placeholder={t("searchPlaceholder")}
+              aria-label={t("searchPlaceholder")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="h-12 rounded-2xl bg-card pl-10 text-base"
+            />
+          </div>
           <Button
             variant="outline"
-            size="icon"
+            size="icon" className="size-11 rounded-full"
             onClick={() => refetch()}
             disabled={isFetching}
             aria-label={t("refresh")}
           >
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
           </Button>
-          <Button asChild variant="outline" size="icon" aria-label={t("manageSources")}>
+          <Button asChild variant="outline" size="icon" className="size-11 rounded-full" aria-label={t("manageSources")}>
             <Link href="/settings/news">
               <SettingsIcon className="size-4" />
             </Link>
@@ -92,23 +96,25 @@ export default function NewsPage() {
 
         {/* Source pills */}
         {sources.length > 1 && (
-          <div className="flex flex-wrap gap-2 mb-4">
-            <Badge
+          <div className="mb-4 flex flex-wrap gap-2">
+            <Button
+              aria-pressed={activeSource === null}
               variant={activeSource === null ? "default" : "outline"}
-              className="cursor-pointer"
+              className="h-auto min-h-11 max-w-full whitespace-normal rounded-full px-3 [overflow-wrap:anywhere]"
               onClick={() => setActiveSource(null)}
             >
               {t("allSources")}
-            </Badge>
+            </Button>
             {sources.map((s) => (
-              <Badge
+              <Button
                 key={s.id}
+                aria-pressed={activeSource === s.id}
                 variant={activeSource === s.id ? "default" : "outline"}
-                className="cursor-pointer"
+                className="h-auto min-h-11 max-w-full whitespace-normal rounded-full px-3 [overflow-wrap:anywhere]"
                 onClick={() => setActiveSource(s.id)}
               >
                 {s.name}
-              </Badge>
+              </Button>
             ))}
           </div>
         )}
@@ -186,16 +192,16 @@ function NewsCard({
       <Card className="flex items-center gap-1 p-2 transition-colors hover:bg-muted/30">
         <button
           type="button"
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 text-left"
+          className="flex min-w-0 flex-1 flex-col items-start gap-3 rounded-xl p-2 text-left min-[420px]:flex-row min-[420px]:items-center"
           aria-label={t("readArticle") + " · " + item.title}
           onClick={onOpen}
         >
           {item.image && (
-            <img src={item.image} alt="" className="size-14 shrink-0 rounded-lg bg-muted object-cover sm:size-16" loading="lazy" />
+            <img src={item.image} alt="" className="h-24 w-full shrink-0 rounded-xl bg-muted object-cover min-[420px]:size-16 sm:size-20" loading="lazy" />
           )}
           <span className="min-w-0 space-y-1">
             <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <Badge variant="outline">{item.sourceName}</Badge>
+              <Badge variant="outline" className="max-w-full whitespace-normal [overflow-wrap:anywhere]">{item.sourceName}</Badge>
               {relativeDate}
             </span>
             <span className="block font-semibold leading-snug [overflow-wrap:anywhere]">{item.title}</span>

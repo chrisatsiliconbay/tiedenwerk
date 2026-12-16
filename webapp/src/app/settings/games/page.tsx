@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ChevronRight, Gamepad2 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
+import { GameArt, GAME_ART_BG } from "@/plugins/games/game-art";
 import { GAMES } from "@/plugins/games/catalog";
 
 /**
@@ -22,17 +23,24 @@ export default function GamesSettingsPage() {
 
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
 
-        <Card id="library" data-setting="library" className="p-6 space-y-2">
-          <h3 className="font-medium mb-2">{t("libraryHeading")}</h3>
+        <Card id="library" data-setting="library" className="gap-0 p-2 sm:p-3">
+          <h3 className="px-2 py-2 font-medium">{t("libraryHeading")}</h3>
           {GAMES.map((game) => (
             <Link
               key={game.id}
               href={game.href}
-              className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-accent/50"
+              className="flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <span className="min-w-0 flex-1">
+              <span
+                aria-hidden="true"
+                className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:size-16 [&>svg]:size-[88%]"
+                style={{ backgroundColor: GAME_ART_BG[game.id] }}
+              >
+                <GameArt id={game.id} />
+              </span>
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 <span className="block font-medium">{tg(`${game.id}.name`)}</span>
-                <span className="block truncate text-sm text-muted-foreground">{tg(`${game.id}.tagline`)}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{tg(`${game.id}.tagline`)}</span>
               </span>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             </Link>

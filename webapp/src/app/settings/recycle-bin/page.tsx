@@ -6,6 +6,7 @@ import { Trash2, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { RetentionOptions } from "@/components/settings/retention-options";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -113,22 +114,17 @@ export default function RecycleBinPage() {
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col gap-6">
         <PageHeader icon={Trash2} title={t("title")} subtitle={t("subtitle")} />
 
-        <Card id="retention" data-setting="retention" className="flex flex-col gap-3 p-6">
-          <h2 className="font-medium">{t("retentionHeading")}</h2>
+        <Card id="retention" data-setting="retention" className="flex flex-col gap-3 p-4 sm:p-6">
+          <h2 id="retention-heading" className="font-medium">{t("retentionHeading")}</h2>
           <p className="text-sm text-muted-foreground">{t("retentionBody")}</p>
-          <div className="flex flex-wrap gap-2">
-            {WINDOWS.map((d) => (
-              <Button
-                key={d}
-                variant={retentionDays === d ? "default" : "outline"}
-                className="min-h-[44px]"
-                onClick={() => void setWindow(d)}
-                aria-pressed={retentionDays === d}
-              >
-                {d === 0 ? t("keepForever") : t("days", { count: d })}
-              </Button>
-            ))}
-          </div>
+          <RetentionOptions
+            labelledBy="retention-heading"
+            options={WINDOWS}
+            selected={retentionDays}
+            pending={updateSetting.isPending}
+            onSelect={setWindow}
+            label={(d) => d === 0 ? t("keepForever") : t("days", { count: d })}
+          />
         </Card>
 
         {isPending && (
@@ -141,7 +137,7 @@ export default function RecycleBinPage() {
         {isError && (
           <Card className="p-6">
             <p className="text-sm text-destructive">{t("loadFailed")}</p>
-            <Button variant="outline" className="mt-3" onClick={() => void refetch()}>
+            <Button variant="outline" className="mt-3 min-h-11" onClick={() => void refetch()}>
               {t("retry")}
             </Button>
           </Card>
@@ -161,10 +157,10 @@ export default function RecycleBinPage() {
                 transition={{ delay: Math.min(i, 8) * 0.03 }}
               >
                 <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4">
-                  <div className="flex min-w-0 flex-1 flex-col">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 [overflow-wrap:anywhere]">
                     <p className="break-words font-medium">{humanise(item.title)}</p>
                     <p className="text-xs text-muted-foreground">
-                      {t(`types.${item.table}` as never)} · {fmt(item.deleted_at)}
+                      {t(`types.${item.table}` as never)} · <time className="tabular-nums" dateTime={item.deleted_at}>{fmt(item.deleted_at)}</time>
                       {item.subtitle ? ` · ${humanise(item.subtitle)}` : ""}
                     </p>
                     {RESTORES_DEPENDENTS.includes(item.table) && (
@@ -174,10 +170,10 @@ export default function RecycleBinPage() {
                       <p className="mt-0.5 text-xs text-muted-foreground">{t("restoresDependents")}</p>
                     )}
                   </div>
-                  <div className="flex shrink-0 items-center justify-end gap-2">
+                  <div className="flex items-center justify-end gap-2 border-t border-border/50 pt-3 sm:max-w-[50%] sm:border-0 sm:pt-0">
                     <Button
                       variant="outline"
-                      className="min-h-[44px] gap-2"
+                      className="h-auto min-h-11 min-w-0 flex-1 gap-2 whitespace-normal bg-primary/5 px-2 text-primary sm:flex-none"
                       disabled={busy === item.id}
                       onClick={() => void run(item, "restore")}
                     >
@@ -186,14 +182,20 @@ export default function RecycleBinPage() {
                     </Button>
                     <ConfirmDestructive
                       title={t("purgeTitle")}
-                      description={t("purgeBody")}
+                      description={
+                        <>
+                          <p className="font-medium text-foreground [overflow-wrap:anywhere]">{humanise(item.title)}</p>
+                          <p>{t("purgeBody")}</p>
+                        </>
+                      }
                       onConfirm={() => void run(item, "purge")}
                     >
                       <Button
                         variant="ghost"
-                        className="min-h-[44px] text-destructive hover:text-destructive"
+                        size="icon"
+                        className="size-11 shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
                         disabled={busy === item.id}
-                        aria-label={t("purgeTitle")}
+                        aria-label={`${t("purgeTitle")} ${humanise(item.title)}`}
                       >
                         <Trash2 className="size-4" />
                       </Button>

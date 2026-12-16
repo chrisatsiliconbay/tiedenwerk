@@ -127,6 +127,7 @@ export default function ScheduleSettingsPage() {
   const t = useTranslations("settings.schedule");
   const tCommon = useTranslations("common");
   const tSchedule = useTranslations("schedule");
+  const tCalendar = useTranslations("calendar");
   const dateLocale = useDateFnsLocale();
 
   // Localized day names — Monday through Friday (1..5 in date-fns where Mon = day index)
@@ -667,9 +668,9 @@ export default function ScheduleSettingsPage() {
                   aria-label={tSchedule("childSelectorAria")}
                 >
                   {children.map((child) => (
-                    <ToggleGroupItem key={child.id} value={child.id} className="h-11 gap-2 rounded-full px-3">
+                    <ToggleGroupItem key={child.id} value={child.id} aria-label={child.name} className="min-h-11 max-w-full gap-2 rounded-full px-3">
                       <PersonAvatar name={child.name} color={child.color} avatarUrl={child.avatar_url} size={24} />
-                      <span className="hidden sm:inline">{child.name}</span>
+                      <span className="hidden truncate sm:inline">{child.name}</span>
                     </ToggleGroupItem>
                   ))}
                 </ToggleGroup>
@@ -692,10 +693,10 @@ export default function ScheduleSettingsPage() {
           transition={{ delay: 0.05 }}
           className="mb-6"
         >
-          <Card id="timetable" data-setting="timetable" className="p-4 overflow-x-auto">
+          <Card id="timetable" data-setting="timetable" className="min-w-0 p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="font-semibold">{t("gridHeading", { name: selectedChild?.name ?? "" })}</h2>
+                <h2 className="font-semibold [overflow-wrap:anywhere]">{t("gridHeading", { name: selectedChild?.name ?? "" })}</h2>
                 <p className="text-xs text-muted-foreground" data-bell-times={ownPeriods ? "own" : "family"}>
                   {ownPeriods ? t("periodsSummaryOwn") : t("periodsSummaryFamily")}
                 </p>
@@ -710,139 +711,146 @@ export default function ScheduleSettingsPage() {
                 <Loader2 className="size-8 animate-spin text-muted-foreground" />
               </div>
             ) : (
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr>
-                    <th className="p-2 text-left text-sm font-medium text-muted-foreground w-20">
-                      {t("timeColumn")}
-                    </th>
-                    {Array.from({ length: 5 }, (_, idx) => (
-                      <th
-                        key={idx}
-                        className="p-2 text-center text-sm font-medium min-w-[140px]"
-                      >
-                        {dayName(idx)}
+              <div
+                role="region"
+                aria-label={t("gridHeading", { name: selectedChild?.name ?? "" })}
+                tabIndex={0}
+                className="isolate overflow-x-auto rounded-xl focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <table className="w-full table-fixed min-w-[780px] border-collapse">
+                  <thead>
+                    <tr>
+                      <th scope="col" className="sticky left-0 z-10 w-20 bg-card p-2 text-left text-sm font-medium text-muted-foreground">
+                        {t("timeColumn")}
                       </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {gridRows.map((period) => (
-                    <tr key={period.num} className="border-t border-border/30" data-period-row={period.num}>
-                      <td className="p-2 text-xs text-muted-foreground">
-                        <div className="font-medium">{period.num}.</div>
-                        {period.orphan ? (
-                          <div className="italic">{t("periodWithoutBell")}</div>
-                        ) : (
-                          <>
-                            <div>{formatWallClock(period.start)}</div>
-                            {period.end && <div>{formatWallClock(period.end)}</div>}
-                          </>
-                        )}
-                      </td>
-                      {Array.from({ length: 5 }, (_, dayIndex) => {
-                        const slot = getSlotForPeriod(dayIndex + 1, period.num);
-                        const subject = slot ? getSubject(slot.subject) : undefined;
-                        const IconComponent = subject
-                          ? getSubjectIcon(subject.icon)
-                          : BookOpen;
-                        const color = subject?.color || "#6b7280";
+                      {Array.from({ length: 5 }, (_, idx) => (
+                        <th
+                          key={idx}
+                          className="p-2 text-center text-sm font-medium min-w-[140px]"
+                        >
+                          {dayName(idx)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {gridRows.map((period) => (
+                      <tr key={period.num} className="border-t border-border/30" data-period-row={period.num}>
+                        <td className="sticky left-0 z-10 bg-card p-2 text-xs tabular-nums text-muted-foreground shadow-[1px_0_0_hsl(var(--border))]">
+                          <div className="font-medium">{period.num}.</div>
+                          {period.orphan ? (
+                            <div className="italic">{t("periodWithoutBell")}</div>
+                          ) : (
+                            <>
+                              <div>{formatWallClock(period.start)}</div>
+                              {period.end && <div>{formatWallClock(period.end)}</div>}
+                            </>
+                          )}
+                        </td>
+                        {Array.from({ length: 5 }, (_, dayIndex) => {
+                          const slot = getSlotForPeriod(dayIndex + 1, period.num);
+                          const subject = slot ? getSubject(slot.subject) : undefined;
+                          const IconComponent = subject
+                            ? getSubjectIcon(subject.icon)
+                            : BookOpen;
+                          const color = subject?.color || "#6b7280";
 
-                        return (
-                          <td key={dayIndex} className="p-1">
-                            {slot ? (
-                              <Popover>
-                                <PopoverTrigger asChild>
-                                  <button
-                                    className="w-full p-2 rounded-lg text-left transition-all hover:scale-[1.02] hover:elev-md"
-                                    style={{
-                                      backgroundColor: `${color}20`,
-                                      borderLeft: `3px solid ${color}`,
-                                    }}
-                                  >
-                                    <div className="flex items-center gap-1.5">
-                                      <IconComponent
-                                        className="size-4 shrink-0"
-                                        style={{ color }}
-                                      />
-                                      <span className="font-medium text-sm">
-                                        {slot.subject}
-                                      </span>
-                                    </div>
-                                    {slot.room && (
-                                      <div className="text-xs text-muted-foreground mt-0.5">
-                                        {slot.room}
+                          return (
+                            <td key={dayIndex} className="p-1">
+                              {slot ? (
+                                <Popover>
+                                  <PopoverTrigger asChild>
+                                    <button
+                                      className="min-h-16 w-full rounded-xl p-2 text-left [overflow-wrap:anywhere] transition-shadow hover:elev-md"
+                                      style={{
+                                        backgroundColor: `${color}20`,
+                                        borderLeft: `3px solid ${color}`,
+                                      }}
+                                    >
+                                      <div className="flex items-center gap-1.5">
+                                        <IconComponent
+                                          className="size-4 shrink-0"
+                                          style={{ color }}
+                                        />
+                                        <span className="font-medium text-sm">
+                                          {slot.subject}
+                                        </span>
                                       </div>
-                                    )}
-                                  </button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-56">
-                                  <div className="flex flex-col gap-3">
-                                    <div className="flex items-center gap-2">
-                                      <IconComponent
-                                        className="size-5"
-                                        style={{ color }}
-                                      />
-                                      <Badge style={{ backgroundColor: color }}>
-                                        {slot.subject}
-                                      </Badge>
-                                    </div>
-                                    <div className="text-sm">
-                                      <p>
-                                        <span className="text-muted-foreground">
-                                          {t("popoverTimeLabel")}
-                                        </span>{" "}
-                                        {formatWallClock(slot.start)} - {formatWallClock(slot.end)}
-                                      </p>
                                       {slot.room && (
+                                        <div className="text-xs text-muted-foreground mt-0.5">
+                                          {slot.room}
+                                        </div>
+                                      )}
+                                    </button>
+                                  </PopoverTrigger>
+                                  <PopoverContent className="w-56 [overflow-wrap:anywhere]">
+                                    <div className="flex flex-col gap-3">
+                                      <div className="flex items-center gap-2">
+                                        <IconComponent
+                                          className="size-5"
+                                          style={{ color }}
+                                        />
+                                        <Badge style={{ backgroundColor: color }}>
+                                          {slot.subject}
+                                        </Badge>
+                                      </div>
+                                      <div className="text-sm">
                                         <p>
                                           <span className="text-muted-foreground">
-                                            {t("popoverRoomLabel")}
+                                            {t("popoverTimeLabel")}
                                           </span>{" "}
-                                          {slot.room}
+                                          {formatWallClock(slot.start)} - {formatWallClock(slot.end)}
                                         </p>
-                                      )}
+                                        {slot.room && (
+                                          <p>
+                                            <span className="text-muted-foreground">
+                                              {t("popoverRoomLabel")}
+                                            </span>{" "}
+                                            {slot.room}
+                                          </p>
+                                        )}
+                                      </div>
+                                      <div className="flex gap-2">
+                                        <Button
+                                          variant="outline"
+                                          size="sm"
+                                          className="flex-1"
+                                          onClick={() =>
+                                            openSlotDialog(dayIndex + 1, period.num, slot)
+                                          }
+                                        >
+                                          {t("popoverEdit")}
+                                        </Button>
+                                        <Button aria-label={t("slotDeleteAria")}
+                                          variant="destructive"
+                                          size="sm"
+                                          onClick={() =>
+                                            handleDeleteSlot(dayIndex + 1, period.num)
+                                          }
+                                          disabled={isSaving}
+                                        >
+                                          <X className="size-4" />
+                                        </Button>
+                                      </div>
                                     </div>
-                                    <div className="flex gap-2">
-                                      <Button
-                                        variant="outline"
-                                        size="sm"
-                                        className="flex-1"
-                                        onClick={() =>
-                                          openSlotDialog(dayIndex + 1, period.num, slot)
-                                        }
-                                      >
-                                        {t("popoverEdit")}
-                                      </Button>
-                                      <Button aria-label={t("slotDeleteAria")}
-                                        variant="destructive"
-                                        size="sm"
-                                        onClick={() =>
-                                          handleDeleteSlot(dayIndex + 1, period.num)
-                                        }
-                                        disabled={isSaving}
-                                      >
-                                        <X className="size-4" />
-                                      </Button>
-                                    </div>
-                                  </div>
-                                </PopoverContent>
-                              </Popover>
-                            ) : (
-                              <button aria-label={t("slotAddAria", { day: dayName(dayIndex), period: period.num })}
-                                className="w-full h-16 rounded-lg border border-dashed border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-colors flex items-center justify-center"
-                                onClick={() => openSlotDialog(dayIndex + 1, period.num)}
-                              >
-                                <Plus className="size-4 text-muted-foreground" />
-                              </button>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                                  </PopoverContent>
+                                </Popover>
+                              ) : (
+                                <button aria-label={t("slotAddAria", { day: dayName(dayIndex), period: period.num })}
+                                  className="w-full h-16 rounded-lg border border-dashed border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-colors flex items-center justify-center"
+                                  onClick={() => openSlotDialog(dayIndex + 1, period.num)}
+                                >
+                                  <Plus className="size-4 text-muted-foreground" />
+                                </button>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </Card>
         </motion.div>
@@ -854,9 +862,9 @@ export default function ScheduleSettingsPage() {
           className="mb-6"
         >
           <Card id="subjects" data-setting="subjects" className="p-4">
-            <div className="flex items-center justify-between mb-4">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold">{t("subjectsHeading")}</h2>
-              <Button variant="outline" size="sm" onClick={openAddSubjectDialog}>
+              <Button variant="outline" size="sm" className="min-h-11" onClick={openAddSubjectDialog}>
                 <Plus className="size-4 mr-1" />
                 {t("addSubjectButton")}
               </Button>
@@ -872,7 +880,7 @@ export default function ScheduleSettingsPage() {
                   return (
                     <div
                       key={subject.id}
-                      className="flex items-center gap-2 px-3 py-1.5 rounded-full border cursor-pointer hover:bg-muted/50 transition-colors"
+                      className="flex max-w-full items-center gap-2 pl-3 pr-1 py-1 rounded-full border cursor-pointer hover:bg-muted/50 transition-colors"
                       style={{ borderColor: subject.color }}
                       {...pressable(() => openEditSubjectDialog(subject))}
                     >
@@ -881,7 +889,7 @@ export default function ScheduleSettingsPage() {
                         style={{ color: subject.color }}
                       />
                       <span
-                        className="text-sm font-medium"
+                        className="text-sm font-medium [overflow-wrap:anywhere]"
                         style={{ color: personText(subject.color) }}
                       >
                         {subject.name}
@@ -928,12 +936,12 @@ export default function ScheduleSettingsPage() {
           className="mb-6"
         >
           <Card id="packing-list" data-setting="packing-list" className="p-4">
-            <div className="flex items-center justify-between mb-4">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Backpack className="size-4 text-muted-foreground" />
                 <h2 className="font-semibold">{t("packHeading")}</h2>
               </div>
-              <Button variant="outline" size="sm" onClick={openAddPackDialog}>
+              <Button variant="outline" size="sm" className="min-h-11" onClick={openAddPackDialog}>
                 <Plus className="size-4 mr-1" />
                 {t("addPackButton")}
               </Button>
@@ -947,11 +955,11 @@ export default function ScheduleSettingsPage() {
                 {currentPackItems.map((item) => (
                   <div
                     key={item.subject}
-                    className="flex items-center justify-between p-3 rounded-lg bg-muted/30 group"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/30 p-3 [overflow-wrap:anywhere]"
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-medium">{item.subject}</p>
-                      <p className="text-xs text-muted-foreground truncate">
+                      <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
                         {item.items.join(", ")}
                       </p>
                     </div>
@@ -1068,7 +1076,7 @@ export default function ScheduleSettingsPage() {
             <div className="p-3 rounded-lg bg-muted/30">
               <p className="text-xs text-muted-foreground mb-2">{t("subjectPreviewLabel")}</p>
               <div
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full border w-fit"
+                className="flex max-w-full items-center gap-2 pl-3 pr-1 py-1 rounded-full border w-fit"
                 style={{ borderColor: newSubject.color }}
               >
                 {(() => {
@@ -1250,7 +1258,7 @@ export default function ScheduleSettingsPage() {
 
       {/* Periods Configuration Dialog */}
       <Dialog open={periodsDialogOpen} onOpenChange={setPeriodsDialogOpen}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="gap-3 p-4 sm:max-w-[500px] sm:p-6">
           <DialogHeader>
             <DialogTitle>{t("periodsDialogTitle", { name: selectedChild?.name ?? "" })}</DialogTitle>
           </DialogHeader>
@@ -1266,10 +1274,10 @@ export default function ScheduleSettingsPage() {
               className="flex-wrap justify-start gap-1.5"
               aria-label={t("periodsDialogTitle", { name: selectedChild?.name ?? "" })}
             >
-              <ToggleGroupItem value="family" className="h-11 rounded-full px-4" data-periods-source="family">
+              <ToggleGroupItem value="family" className="min-h-11 max-w-full whitespace-normal rounded-full px-4 [overflow-wrap:anywhere]" data-periods-source="family">
                 {t("periodsSourceFamily")}
               </ToggleGroupItem>
-              <ToggleGroupItem value="own" className="h-11 rounded-full px-4" data-periods-source="own">
+              <ToggleGroupItem value="own" className="min-h-11 max-w-full whitespace-normal rounded-full px-4 [overflow-wrap:anywhere]" data-periods-source="own">
                 {t("periodsSourceOwn", { name: selectedChild?.name ?? "" })}
               </ToggleGroupItem>
             </ToggleGroup>
@@ -1280,32 +1288,37 @@ export default function ScheduleSettingsPage() {
               {t("periodsIntro")}
             </p>
 
-            <ScrollArea className="h-[min(300px,30dvh)] pr-4">
+            <ScrollArea className="h-[min(300px,28dvh)] pr-3">
               <div className="flex flex-col gap-3">
                 {editingPeriods.map((period, index) => (
-                  <div key={index} className="flex items-center gap-2" data-period-edit={period.num}>
-                    <span className="w-8 text-sm font-medium text-muted-foreground">
+                  <div key={index} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:flex" data-period-edit={period.num}>
+                    <span className="row-span-2 text-sm font-medium text-muted-foreground sm:w-8">
                       {period.num}.
                     </span>
-                    <Input
-                      type="time"
-                      step={60}
-                      value={period.start}
-                      onChange={(e) => handleUpdatePeriod(index, "start", e.target.value)}
-                      className="flex-1"
-                    />
-                    <span className="text-muted-foreground">-</span>
-                    <Input
-                      type="time"
-                      step={60}
-                      value={period.end}
-                      onChange={(e) => handleUpdatePeriod(index, "end", e.target.value)}
-                      className="flex-1"
-                    />
+                    <label className="col-start-2 grid min-w-0 flex-1 gap-1 text-xs text-muted-foreground">
+                      {tCalendar("fieldStart")}
+                      <Input
+                        type="time"
+                        step={60}
+                        value={period.start}
+                        onChange={(e) => handleUpdatePeriod(index, "start", e.target.value)}
+                        className="h-11 min-w-0"
+                      />
+                    </label>
+                    <label className="col-start-2 grid min-w-0 flex-1 gap-1 text-xs text-muted-foreground">
+                      {tCalendar("fieldEnd")}
+                      <Input
+                        type="time"
+                        step={60}
+                        value={period.end}
+                        onChange={(e) => handleUpdatePeriod(index, "end", e.target.value)}
+                        className="h-11 min-w-0"
+                      />
+                    </label>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="shrink-0 text-destructive hover:text-destructive"
+                      className="col-start-3 row-start-1 row-span-2 size-11 shrink-0 text-destructive hover:text-destructive"
                       onClick={() => handleRemovePeriod(index)}
                       disabled={editingPeriods.length <= 1}
                       aria-label={t("removePeriodAria", { num: period.num })}
@@ -1317,16 +1330,16 @@ export default function ScheduleSettingsPage() {
               </div>
             </ScrollArea>
 
-            <Button variant="outline" onClick={handleAddPeriod} className="w-full">
+            <Button variant="outline" onClick={handleAddPeriod} className="min-h-11 w-full">
               <Plus className="size-4 mr-2" />
               {t("addPeriodButton")}
             </Button>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPeriodsDialogOpen(false)}>
+          <DialogFooter className="flex-row flex-wrap justify-end gap-2 sm:space-x-0">
+            <Button className="min-h-11" variant="outline" onClick={() => setPeriodsDialogOpen(false)}>
               {t("cancelButton")}
             </Button>
-            <Button onClick={handleSavePeriods} disabled={isSaving}>
+            <Button className="min-h-11" onClick={handleSavePeriods} disabled={isSaving}>
               {isSaving ? (
                 <>
                   <Loader2 className="size-4 mr-2 animate-spin" />

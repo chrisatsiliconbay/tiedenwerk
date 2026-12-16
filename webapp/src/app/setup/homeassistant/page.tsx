@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { SecretField } from "@/components/settings/secret-field";
-import { CheckCircle2, AlertCircle } from "lucide-react";
+import { House, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { WizardHeading } from "@/components/setup/wizard-heading";
 import { WizardProgress } from "@/components/setup/wizard-progress";
 import { WizardStepFooter } from "@/components/setup/wizard-step-footer";
 import {
@@ -30,14 +31,22 @@ export default function SetupHomeAssistantPage() {
   const test = useTestHomeAssistantConnection();
   const save = useSaveHomeAssistantSettings();
 
+  const revision = useRef(0);
+  const invalidateTest = () => {
+    revision.current += 1;
+    setTestResult(null);
+  };
+
   const handleTest = async () => {
+    const started = revision.current;
     setTestResult(null);
     const cleanUrl = url.replace(/\/+$/, "");
     try {
       const res = await test.mutateAsync({ url: cleanUrl, access_token: token });
       const locationName: string = res?.config?.location_name ?? "Home Assistant";
-      setTestResult({ ok: true, locationName });
+      if (started === revision.current) setTestResult({ ok: true, locationName });
     } catch (err) {
+      if (started !== revision.current) return;
       console.error("setup/homeassistant: test failed:", err);
       setTestResult({ ok: false, message: t(errorMessageKey(err, { statuses: { 401: "invalidToken" }, fallback: "fail" })) });
     }
@@ -58,9 +67,8 @@ export default function SetupHomeAssistantPage() {
   return (
     <>
       <WizardProgress current="homeassistant" />
-      <Card><CardContent className="p-6 md:p-8">
-        <h1 className="text-2xl font-display tracking-tight mb-2">{t("title")}</h1>
-        <p className="text-muted-foreground text-sm mb-6">{t("description")}</p>
+      <Card><CardContent className="p-4 sm:p-6 md:p-8">
+        <WizardHeading icon={House} title={t("title")} description={t("description")} />
 
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
@@ -70,7 +78,10 @@ export default function SetupHomeAssistantPage() {
               type="url"
               placeholder={t("urlPlaceholder")}
               value={url}
-              onChange={(e) => setUrl(e.target.value)}
+              onChange={(e) => {
+                setUrl(e.target.value);
+                invalidateTest();
+              }}
             />
           </div>
 
@@ -78,7 +89,10 @@ export default function SetupHomeAssistantPage() {
             id="ha-token"
             label={t("tokenLabel")}
             value={token}
-            onChange={setToken}
+            onChange={(value) => {
+              setToken(value);
+              invalidateTest();
+            }}
             placeholder={t("tokenPlaceholder")}
             hint={t("tokenHelp")}
             showLabel={t("showToken")}
@@ -89,19 +103,19 @@ export default function SetupHomeAssistantPage() {
             variant="outline"
             onClick={handleTest}
             disabled={!url || !token || test.isPending}
-            className="self-start"
+            className="h-auto min-h-11 w-full whitespace-normal sm:w-auto sm:self-start"
           >
             {test.isPending ? t("testing") : t("test")}
           </Button>
 
           {testResult?.ok && (
-            <div className="flex items-center gap-2 text-sm text-success">
+            <div role="status" className="flex items-center gap-2 rounded-xl bg-secondary/40 p-3 text-sm [overflow-wrap:anywhere] text-success">
               <CheckCircle2 className="size-4" />
               {t("ok", { locationName: testResult.locationName })}
             </div>
           )}
           {testResult && !testResult.ok && (
-            <div className="flex items-center gap-2 text-sm text-destructive">
+            <div role="status" className="flex items-center gap-2 rounded-xl bg-secondary/40 p-3 text-sm [overflow-wrap:anywhere] text-destructive">
               <AlertCircle className="size-4" />
               {testResult.message}
             </div>

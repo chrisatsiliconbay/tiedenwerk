@@ -97,7 +97,7 @@ test("a row is compact, and shows the whole title instead of cutting it off", ()
   expect(widget).toContain('<span className="break-words leading-snug">');
   expect(widget).not.toContain("truncate");
   // "Show larger tasks on Home" keeps its big rows.
-  expect(widget).toContain('className={large ? "min-h-[72px] [&_label]:text-lg [&_.peer]:scale-125" : undefined}');
+  expect(widget).toContain('className={large ? "min-h-[72px] [&_label]:text-lg [&_.peer]:scale-125" : "wall-portrait:[&_label]:text-base"}');
   const item = codeOnly(read("src/components/checklist-item.tsx"));
   expect(item).toContain('compact ? "min-h-[40px] gap-2.5 px-3" : "min-h-[52px] gap-3 px-4"');
   // The label fills the row's height, so the whole row is the tap target.

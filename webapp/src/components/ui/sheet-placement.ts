@@ -22,3 +22,12 @@ export const BOTTOM_SHEET = [
   "max-sm:data-[state=open]:slide-in-from-left-0 max-sm:data-[state=open]:slide-in-from-bottom-full",
   "max-sm:data-[state=closed]:slide-out-to-left-0 max-sm:data-[state=closed]:slide-out-to-bottom-full",
 ].join(" ");
+
+/** Full-bleed sheets reserve the close target at the end of the heading. */
+export const SHEET_HEADING = "pl-4 pr-14 pt-5 pb-2 text-left sm:pl-6";
+
+export const SHEET_ACTIONS = [
+  "flex flex-wrap items-center justify-end gap-2 border-t border-border bg-background px-4 py-3 sm:px-6",
+  "[&>button]:h-auto [&>button]:min-h-11 [&>button]:max-w-full [&>button]:whitespace-normal",
+  "[&>a]:h-auto [&>a]:min-h-11 [&>a]:max-w-full [&>a]:whitespace-normal [overflow-wrap:anywhere]",
+].join(" ");

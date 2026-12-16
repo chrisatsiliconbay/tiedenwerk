@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Languages } from "lucide-react";
+import { Check, Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -139,12 +139,12 @@ export default function LanguageSettingsPage() {
           transition={{ delay: 0.1 }}
           className="flex flex-col gap-4"
         >
-          <Card className="p-6">
+          <Card className="p-4 sm:p-6">
             <div className="mb-4">
               <p className="font-medium text-sm">{t("deviceLanguageLabel")}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{t("deviceLanguageDescription")}</p>
             </div>
-            <div className="space-y-3">
+            <div role="group" aria-label={t("deviceLanguageLabel")} className="grid grid-cols-2 gap-2">
               {LOCALES.map(({ code, native }) => {
                 const isCurrent = code === current;
                 return (
@@ -153,10 +153,11 @@ export default function LanguageSettingsPage() {
                     variant={isCurrent ? "default" : "outline"}
                     onClick={() => pick(code)}
                     disabled={pending !== null}
-                    className="w-full justify-between h-auto py-4 px-5"
+                    aria-pressed={isCurrent}
+                    className="h-auto min-h-14 w-full flex-wrap justify-between gap-1 whitespace-normal rounded-xl px-3 py-3"
                   >
-                    <span className="font-medium">{native}</span>
-                    {isCurrent && <span className="text-xs">{t("current")}</span>}
+                    <span lang={code} className="font-medium">{native}</span>
+                    {isCurrent && <span className="inline-flex items-center gap-1 text-xs"><Check className="size-4" aria-hidden="true" />{t("current")}</span>}
                     {pending === code && <span className="text-xs">…</span>}
                   </Button>
                 );
@@ -169,7 +170,7 @@ export default function LanguageSettingsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 }}
           >
-            <Card id="family-language" data-setting="family-language" className="p-6" data-testid="family-language-card">
+            <Card id="family-language" data-setting="family-language" className="p-4 sm:p-6" data-testid="family-language-card">
               <div className="mb-4">
                 <p className="font-medium text-sm">{t("familyLanguageLabel")}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">{t("familyLanguageDescription")}</p>
@@ -179,7 +180,7 @@ export default function LanguageSettingsPage() {
                 onValueChange={pickFamilyLocale}
                 disabled={familySaving || !family?.id}
               >
-                <SelectTrigger className="w-full" aria-label={t("familyLanguageLabel")}>
+                <SelectTrigger className="h-auto min-h-11 w-full whitespace-normal text-left [&>span]:line-clamp-none" aria-label={t("familyLanguageLabel")}>
                   <SelectValue placeholder={t("familyLanguageUnset")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -196,7 +197,7 @@ export default function LanguageSettingsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <Card className="p-6">
+            <Card className="p-4 sm:p-6">
               <p className="text-sm text-muted-foreground">
                 {t.rich("holidaysMoved", {
                   link: (chunks) => (
@@ -214,7 +215,7 @@ export default function LanguageSettingsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25 }}
           >
-            <Card id="week-start" data-setting="week-start" className="p-6">
+            <Card id="week-start" data-setting="week-start" className="p-4 sm:p-6">
               <div className="mb-4">
                 <p className="font-medium text-sm">{t("weekStartLabel")}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
@@ -226,7 +227,7 @@ export default function LanguageSettingsPage() {
                 onValueChange={(v) => pickWeekStart(v as WeekStartPreference)}
                 disabled={weekStartSaving}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="h-auto min-h-11 w-full whitespace-normal text-left [&>span]:line-clamp-none" aria-label={t("weekStartLabel")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -243,7 +244,7 @@ export default function LanguageSettingsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
           >
-            <Card id="time-zone" data-setting="time-zone" className="p-6" data-testid="time-zone-card">
+            <Card id="time-zone" data-setting="time-zone" className="p-4 sm:p-6" data-testid="time-zone-card">
               <div className="mb-4">
                 <p className="font-medium text-sm">{t("timeZoneLabel")}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">

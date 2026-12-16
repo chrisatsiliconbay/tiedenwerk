@@ -20,7 +20,7 @@ import { useTodoPoints } from "@/hooks/use-todo-points";
 import { usePointTotals } from "@/hooks/use-point-rewards";
 import { toast } from "sonner";
 import type { Person, Todo } from "@/types/database";
-import { WidgetCard } from "@/components/widget-card";
+import { WidgetStatus, WidgetCard } from "@/components/widget-card";
 import { ChecklistItem } from "@/components/checklist-item";
 import { isTodoOpen } from "@/lib/todo-recurrence";
 import { isOverdue, widgetTasks } from "@/lib/tasks-widget-groups";
@@ -231,7 +231,7 @@ export function TasksWidget({
                     // "Show larger tasks on Home" keeps its big rows; every
                     // other family gets the compact row.
                     compact={!large}
-                    className={large ? "min-h-[72px] [&_label]:text-lg [&_.peer]:scale-125" : undefined}
+                    className={large ? "min-h-[72px] [&_label]:text-lg [&_.peer]:scale-125" : "wall-portrait:[&_label]:text-base"}
                     color={person?.color}
                     label={
                       // The whole title, wrapped: a narrow card used to cut it
@@ -261,10 +261,7 @@ export function TasksWidget({
             });
           })()}
           {displayTodos.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-6 text-muted-foreground">
-              <CheckCircle2 className="mb-2 size-8 text-success/40" strokeWidth={1.75} />
-              <p className="text-sm">{t("emptyState")}</p>
-            </div>
+            <WidgetStatus message={t("emptyState")} icon={CheckCircle2} />
           )}
         </motion.div>
         {totalOpen > maxItems && (

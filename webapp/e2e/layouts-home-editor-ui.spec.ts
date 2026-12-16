@@ -206,8 +206,10 @@ test("the palette offers a child's widget once per child; one added carries the 
   await expect(page.getByTestId(`palette-add-schedule:${leo}`)).toBeVisible();
 
   const save = page.getByTestId("editor-save");
+  await expect(page.getByTestId("editor-unsaved-home")).toBeVisible();
   await save.click();
   await expect(page.getByTestId("layout-editor")).toHaveAttribute("data-dirty", "false", { timeout: 15_000 });
+  await expect(page.getByTestId("editor-unsaved-home")).toHaveCount(0);
   const home = savedHome();
   expect(home.find((i) => i.id === `schedule:${mia}`)?.options).toEqual({ personId: mia });
   expect(home.some((i) => i.widget === "weekOverview")).toBe(false);
@@ -227,12 +229,15 @@ test("undo is kept per face: a Home change is not undone from the screensaver", 
   await page.keyboard.press("Delete");
   await expect(undo).toBeEnabled();
   await page.getByTestId("editor-surface-screensaver").click();
+  await expect(page.getByTestId("editor-unsaved-home")).toBeVisible();
+  await expect(page.getByTestId("editor-unsaved-screensaver")).toHaveCount(0);
   await expect(undo).toBeDisabled();
   await expect(page.getByTestId("layout-editor")).toHaveAttribute("data-dirty", "true");
   await page.keyboard.press("Control+z");
   await toHome(page);
   await expect(page.locator(`[data-item-id="schedule:${mia}"]`)).toHaveCount(0);
   await undo.click();
+  await expect(page.getByTestId("editor-unsaved-home")).toHaveCount(0);
   await expect(page.locator(`[data-item-id="schedule:${mia}"]`)).toBeVisible();
   await expect(page.getByTestId("layout-editor")).toHaveAttribute("data-dirty", "false");
   await page.context().close();

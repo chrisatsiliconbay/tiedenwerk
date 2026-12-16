@@ -61,11 +61,12 @@ const savedItem = (widget: string) => saved().find((i) => i.widget === widget);
 async function openEditor(
   browser: Browser,
   id = layoutId,
-  { session = {}, canvas = true, touch = false }: { session?: Record<string, string>; canvas?: boolean; touch?: boolean } = {},
+  { session = {}, canvas = true, touch = false, locale = "en-US" }: { locale?: string; session?: Record<string, string>; canvas?: boolean; touch?: boolean } = {},
 ): Promise<Page> {
   const ctx = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     hasTouch: touch,
+    locale,
     serviceWorkers: "block",
     reducedMotion: "reduce",
     storageState: await api.storageState(),
@@ -189,6 +190,35 @@ test("the canvas shows the real widgets with the family's events", async ({ brow
   await expect(page.getByRole("option", { name: `${P}wall — 1080×1920` })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.context().close();
+});
+
+test("the phone editor keeps the canvas and the last palette entry reachable", async ({ browser }) => {
+  const page = await openEditor(browser, layoutId, { touch: true, locale: "de-DE" });
+  try {
+    await page.setViewportSize({ width: 320, height: 740 });
+    const list = page.getByTestId("palette").getByRole("list");
+    const canvas = page.getByTestId("editor-canvas");
+    await expect(canvas).toBeVisible();
+    expect((await canvas.boundingBox())!.y).toBeLessThan((await list.boundingBox())!.y);
+    await expect(list).toBeVisible();
+    await expect.poll(() => list.evaluate((el) => el.clientHeight)).toBeLessThan(370);
+    const last = list.getByRole("button").last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport();
+    await canvas.scrollIntoViewIfNeeded();
+    await expect(canvas).toBeInViewport();
+    await canvas.locator("[data-editor-item=clock] [data-editor-box]").tap();
+    await expect(page.getByTestId("inspector-title")).toBeVisible();
+    const inspector = page.getByTestId("inspector");
+    expect((await canvas.boundingBox())!.y).toBeLessThan((await inspector.boundingBox())!.y);
+    expect((await inspector.boundingBox())!.y).toBeLessThan((await list.boundingBox())!.y);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.getByTestId("editor-surface-home").tap();
+    await expect(page.getByTestId("layout-editor")).toHaveAttribute("data-surface", "home");
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    await page.context().close();
+  }
 });
 
 test("dragging the clock two steps right saves x+2", async ({ browser }) => {

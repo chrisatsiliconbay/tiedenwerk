@@ -73,20 +73,30 @@ export function DeviceLayoutPicker({
     <div className="flex flex-col gap-1 sm:mt-1">
       <Select value={own?.id ?? BUILT_IN} onValueChange={(v) => void change(v)} disabled={assign.isPending}>
         <SelectTrigger
-          className="h-8 w-auto min-w-0 max-w-[18rem] gap-1.5 text-sm"
+          className="h-auto min-h-11 w-full min-w-0 max-w-[min(100%,18rem)] gap-1.5 text-sm"
           aria-label={t("layoutAria", { name: device.name })}
           data-testid="device-layout"
         >
           <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">{t("layoutLabel")}</span>
           <span className="min-w-0 truncate">
-            <SelectValue />
+            <SelectValue>{own?.name ?? t("layoutBuiltIn")}</SelectValue>
           </span>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={BUILT_IN}>{t("layoutBuiltIn")}</SelectItem>
+          <SelectItem className="min-h-11" value={BUILT_IN}>{t("layoutBuiltIn")}</SelectItem>
           {layouts.map((l) => (
-            <SelectItem key={l.id} value={l.id}>
-              {l.name}
+            <SelectItem
+              key={l.id}
+              value={l.id}
+              textValue={l.name}
+              aria-labelledby={`layout-name-${device.id}-${l.id}`}
+              aria-describedby={`layout-size-${device.id}-${l.id}`}
+              className="min-h-11"
+            >
+              <span id={`layout-name-${device.id}-${l.id}`} className="block truncate">{l.name}</span>
+              <span id={`layout-size-${device.id}-${l.id}`} className="block text-xs text-muted-foreground">
+                {l.width} × {l.height} · {t(orientationOf(l.width, l.height) === "portrait" ? "screenPortrait" : "screenLandscape")}
+              </span>
             </SelectItem>
           ))}
         </SelectContent>

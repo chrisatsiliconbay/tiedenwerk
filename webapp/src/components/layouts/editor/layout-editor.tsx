@@ -508,12 +508,21 @@ export function LayoutEditor({ layout, onReload }: { layout: Layout; onReload: (
       onValueChange={(v) => v && switchSurface(v as Surface)}
       aria-label={t("surface.label")}
       data-testid="editor-surface"
-      className="w-auto"
+      className="h-auto max-w-full flex-wrap w-auto"
     >
       {SURFACES.map((s) => (
-        <SegmentedControlItem key={s} value={s} className="gap-2 px-3" data-testid={`editor-surface-${s}`}>
+        <SegmentedControlItem key={s} value={s} className="relative min-h-11 gap-1 px-1 sm:gap-2 sm:px-3" data-testid={`editor-surface-${s}`}>
           {s === "home" ? <Home className="size-4" aria-hidden="true" /> : <MonitorPlay className="size-4" aria-hidden="true" />}
           {t(`surface.${s}`)}
+          {(s === "home" ? homeHistory.dirty : saverHistory.dirty) && (
+            <span
+              className="absolute end-1 top-1 size-2 rounded-full bg-amber-500 ring-1 ring-background"
+              data-testid={`editor-unsaved-${s}`}
+              title={t("unsavedChanges")}
+            >
+              <span className="sr-only">{t("unsavedChanges")}</span>
+            </span>
+          )}
         </SegmentedControlItem>
       ))}
     </SegmentedControl>
@@ -540,8 +549,8 @@ export function LayoutEditor({ layout, onReload }: { layout: Layout; onReload: (
 
   return (
     <div className="flex flex-col gap-4" data-testid="layout-editor" data-surface={surface} data-dirty={dirty}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3 elev-sm">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           {/* In the toolbar's row, not a row of its own: the canvas keeps the height it had. */}
           {surfaceSwitch}
           <ScreenPicker own={ownSize} value={preview} onChange={setPreview} />
@@ -567,7 +576,7 @@ export function LayoutEditor({ layout, onReload }: { layout: Layout; onReload: (
             )}
           </span>
           <Select value={gridDisplay} onValueChange={(v) => setGridDisplay(v as GridDisplay)}>
-            <SelectTrigger className="h-8 w-auto gap-2" data-testid="editor-grid-display" aria-label={t("gridDisplay.label")} title={t("gridDisplay.label")}>
+            <SelectTrigger className="min-h-11 w-auto gap-2" data-testid="editor-grid-display" aria-label={t("gridDisplay.label")} title={t("gridDisplay.label")}>
               <Grid3x3 className="size-4" aria-hidden="true" />
               <SelectValue />
             </SelectTrigger>
@@ -584,7 +593,7 @@ export function LayoutEditor({ layout, onReload }: { layout: Layout; onReload: (
             <Button
               variant="outline"
               size="sm"
-              className="gap-2"
+              className="min-h-11 gap-2"
               onClick={() => previewScreensaver({ width: layout.width, height: layout.height, items: saverItems })}
               data-testid="editor-preview-screensaver"
               title={t("previewScreensaverHint")}
@@ -593,11 +602,11 @@ export function LayoutEditor({ layout, onReload }: { layout: Layout; onReload: (
               {t("previewScreensaver")}
             </Button>
           )}
-          <Button variant="outline" size="sm" className="gap-2" onClick={undo} disabled={!canUndo} data-testid="editor-undo" title={t("undoHint")}>
+          <Button variant="outline" size="sm" className="min-h-11 gap-2" onClick={undo} disabled={!canUndo} data-testid="editor-undo" title={t("undoHint")}>
             <Undo2 className="size-4" aria-hidden="true" />
             {t("undo")}
           </Button>
-          <Button variant="outline" size="sm" className="gap-2" onClick={redo} disabled={!canRedo} data-testid="editor-redo" title={t("redoHint")}>
+          <Button variant="outline" size="sm" className="min-h-11 gap-2" onClick={redo} disabled={!canRedo} data-testid="editor-redo" title={t("redoHint")}>
             <Redo2 className="size-4" aria-hidden="true" />
             {t("redo")}
           </Button>
@@ -612,12 +621,12 @@ export function LayoutEditor({ layout, onReload }: { layout: Layout; onReload: (
               commit(surface === "home" ? builtInHome(homeSize.width, homeSize.height) : builtInScreensaver(layout.width, layout.height));
             }}
           >
-            <Button variant="outline" size="sm" className="gap-2" disabled={!editable} data-testid="editor-reset">
+            <Button variant="outline" size="sm" className="min-h-11 gap-2" disabled={!editable} data-testid="editor-reset">
               <RotateCcw className="size-4" aria-hidden="true" />
               {t("reset")}
             </Button>
           </ConfirmDialog>
-          <Button size="sm" className="gap-2" onClick={() => void save()} disabled={!dirty || saveLayout.isPending || stale} data-testid="editor-save">
+          <Button size="sm" className="min-h-11 gap-2" onClick={() => void save()} disabled={!dirty || saveLayout.isPending || stale} data-testid="editor-save">
             {saveLayout.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
             {saveLayout.isPending ? t("saving") : t("save")}
           </Button>
@@ -645,7 +654,7 @@ export function LayoutEditor({ layout, onReload }: { layout: Layout; onReload: (
         <div role="alert" data-testid="editor-stale" className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
           <AlertTriangle className="size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
           <span className="flex-1">{gridChanged ? t("errors.gridChanged") : t("stale")}</span>
-          <Button size="sm" variant="outline" className="gap-2" onClick={reload} disabled={reloading} data-testid="editor-reload">
+          <Button size="sm" variant="outline" className="min-h-11 gap-2" onClick={reload} disabled={reloading} data-testid="editor-reload">
             <RefreshCw className={`size-4 ${reloading ? "animate-spin" : ""}`} aria-hidden="true" />
             {t("reload")}
           </Button>
@@ -671,7 +680,7 @@ export function LayoutEditor({ layout, onReload }: { layout: Layout; onReload: (
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[13rem_minmax(0,1fr)_16rem] lg:items-start">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[13rem_minmax(0,1fr)_16rem] lg:items-start">
         <EditorPalette
           key={surface}
           surface={on}

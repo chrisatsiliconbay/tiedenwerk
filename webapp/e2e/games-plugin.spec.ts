@@ -127,7 +127,14 @@ test.describe("games plugin", () => {
     expect(existsSync(join(WEBAPP, "public", "games", "jigsaw", "photos"))).toBe(false);
     const hub = read(join(SRC, "app", "games", "page.tsx"));
     expect(hub).not.toContain("/games/jigsaw/photos/");
-    expect(hub).toContain("/games/jigsaw/samples/");
+    const art = read(join(SRC, "plugins", "games", "game-art.tsx"));
+    const settings = read(join(SRC, "app", "settings", "games", "page.tsx"));
+    for (const page of [hub, settings]) {
+      expect(page).toContain('from "@/plugins/games/game-art"');
+      expect(page).toContain("<GameArt id={game.id} />");
+    }
+    expect(art).not.toContain("/games/jigsaw/photos/");
+    expect(art).toContain("/games/jigsaw/samples/");
     // The fallback set ships with the plugin, provenance included.
     const samplesDir = join(WEBAPP, "public", "games", "jigsaw", "samples");
     for (const n of [1, 2, 3, 4, 5]) {

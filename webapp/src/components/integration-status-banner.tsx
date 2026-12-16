@@ -98,14 +98,14 @@ export function IntegrationStatusBanner({
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         className={cn(
-          "flex items-center gap-4 rounded-2xl border border-destructive/30 bg-destructive/10 p-4",
+          "flex flex-wrap items-center gap-4 rounded-2xl border border-destructive/30 bg-destructive/10 p-4",
           className
         )}
       >
         <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-destructive/15 text-destructive">
           {icon}
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-40 [overflow-wrap:anywhere]">
           <p className="font-display font-semibold text-foreground">
             {reauthTitle ?? serviceName}
           </p>
@@ -114,7 +114,7 @@ export function IntegrationStatusBanner({
           )}
         </div>
         {onConnect && (
-          <Button onClick={onConnect} className="shrink-0">
+          <Button onClick={onConnect} className="ml-auto min-h-11 max-w-full shrink-0 whitespace-normal">
             {reauthLabel ?? connectLabel}
           </Button>
         )}
@@ -129,20 +129,20 @@ export function IntegrationStatusBanner({
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         className={cn(
-          "flex items-center gap-4 rounded-2xl border border-success/30 bg-success/10 p-4",
+          "flex flex-wrap items-center gap-4 rounded-2xl border border-success/30 bg-success/10 p-4",
           className
         )}
       >
         <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-success text-success-foreground">
           <Check className="size-6" strokeWidth={1.75} aria-hidden="true" />
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-40 [overflow-wrap:anywhere]">
           <p className="font-display font-semibold text-foreground">{connectedLabel}</p>
           {connectedSubtitle && (
-            <p className="truncate text-sm text-success">{connectedSubtitle}</p>
+            <p className="text-sm text-success">{connectedSubtitle}</p>
           )}
           {metaRows.length > 0 && (
-            <p className="mt-0.5 truncate text-sm text-success">
+            <p className="mt-0.5 text-sm text-success">
               {metaRows
                 .map((m) => (m.label ? `${m.label} ${m.value}` : m.value))
                 .join(" · ")}
@@ -158,7 +158,7 @@ export function IntegrationStatusBanner({
           >
             <Button
               variant="outline"
-              className="shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="ml-auto min-h-11 max-w-full shrink-0 whitespace-normal border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
               {disconnectLabel}
             </Button>
@@ -174,14 +174,14 @@ export function IntegrationStatusBanner({
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "flex items-center gap-4 rounded-2xl border border-border bg-card p-4 elev-sm",
+        "flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-4 elev-sm",
         className
       )}
     >
       <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
         {icon}
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-40 [overflow-wrap:anywhere]">
         <p className="font-display font-semibold text-foreground">
           {disconnectedTitle ?? serviceName}
         </p>
@@ -190,7 +190,7 @@ export function IntegrationStatusBanner({
         )}
       </div>
       {onConnect && (
-        <Button onClick={onConnect} className="shrink-0">
+        <Button onClick={onConnect} className="ml-auto min-h-11 max-w-full shrink-0 whitespace-normal">
           {connectLabel}
         </Button>
       )}

@@ -41,20 +41,20 @@ export function CalendarSyncRangeCard() {
     });
 
   return (
-    <Card id="sync-range" data-setting="sync-range" className="p-5 space-y-4">
-      <div className="flex items-center gap-4">
-        <div className="p-3 rounded-xl bg-primary/10 shrink-0">
+    <Card id="sync-range" data-setting="sync-range" className="p-4 sm:p-5 space-y-4">
+      <div className="flex items-center gap-3 sm:gap-4">
+        <div className="p-2 sm:p-3 rounded-xl bg-primary/10 shrink-0">
           <CalendarRange className="size-6 text-primary" />
         </div>
         <div className="min-w-0">
-          <h2 className="font-medium">{t("title")}</h2>
+          <h2 className="font-semibold">{t("title")}</h2>
           <p className="text-sm text-muted-foreground">{t("description")}</p>
         </div>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="calendar-sync-range">{t("label")}</Label>
         <Select value={String(current)} onValueChange={pick} disabled={update.isPending}>
-          <SelectTrigger id="calendar-sync-range" className="w-full">
+          <SelectTrigger id="calendar-sync-range" className="h-auto min-h-11 w-full whitespace-normal text-left [&>span]:line-clamp-none">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

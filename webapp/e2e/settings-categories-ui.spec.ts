@@ -308,3 +308,21 @@ test("rows are buttons with aria-expanded and aria-controls, and a keyboard can 
   await page.keyboard.press(" ");
   await expect(rows.nth(2)).toHaveAttribute("aria-expanded", "false");
 });
+
+test("connection links keep a readable status and navigation arrow on narrow phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await openSettings(page);
+  for (const [category, pages] of [
+    ["board", ["photos"]],
+    ["calendars", ["calendar"]],
+    ["connections", ["homeassistant", "bring"]],
+  ] as const) {
+    await row(page, category).click();
+    for (const name of pages) {
+      const link = page.locator(`#settings-category-${category}-panel a[href="/settings/${name}"]`);
+      await expect(link).toHaveAccessibleName(/(Connected|Not connected|Error)$/);
+      await expect(link.locator("svg.lucide-chevron-right")).toBeVisible();
+      expect(await link.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+  }
+});

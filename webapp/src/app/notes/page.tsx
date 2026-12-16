@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FAB } from "@/components/fab";
+import { LoadingStatus } from "@/components/loading-status";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { ErrorState } from "@/components/error-state";
@@ -92,7 +93,7 @@ export default function NotesPage() {
               {counts.pinned > 0 && <> · {t("subtitlePinned", { count: counts.pinned })}</>}
             </span>
           ) : undefined}
-          actions={
+          actions={!empty && (
             <Button
               size="sm"
               className="hidden min-h-11 gap-2 sm:inline-flex"
@@ -101,19 +102,19 @@ export default function NotesPage() {
               <Plus className="size-4" aria-hidden="true" />
               {t("newButton")}
             </Button>
-          }
+          )}
         />
 
         {loaded && all.length > 0 && (
           <div className="mb-6">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <Input
                 placeholder={t("searchPlaceholder")}
                 aria-label={t("searchPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="min-h-11 pl-10"
+                className="h-12 rounded-2xl bg-card pl-10 pr-12 text-base"
               />
               {searchQuery && (
                 <Button
@@ -138,7 +139,10 @@ export default function NotesPage() {
         {error ? (
           <ErrorState onRetry={refetch} message={t("errorMessage")} />
         ) : !loaded ? (
-          <NotesSkeleton />
+          <>
+            <LoadingStatus />
+            <NotesSkeleton />
+          </>
         ) : ordered.length === 0 ? (
           searchQuery ? (
             <EmptyState
@@ -162,7 +166,7 @@ export default function NotesPage() {
               if (!group.length) return null;
               return (
                 <section key={String(pinned)}>
-                  <h2 className={`mb-3 ${TYPE.section}`}>{pinned ? t("subtitlePinned", { count: group.length }) : t("otherNotes")}</h2>
+                  <h2 className={`mb-3 flex items-center gap-3 after:h-px after:flex-1 after:bg-border/70 ${TYPE.section}`}>{pinned ? t("subtitlePinned", { count: group.length }) : t("otherNotes")}</h2>
                   <div className={GRID}>
                     {group.map((note) => {
                       const author = note.person_id ? people?.find((p) => p.id === note.person_id) : undefined;

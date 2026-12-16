@@ -26,8 +26,8 @@ export function TodoQuickAdd({
       transition={{ delay: 0.08 }}
       className="mb-4"
     >
-      <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-border/30 focus-within:border-month-primary/50 focus-within:ring-1 focus-within:ring-month-primary/20 transition-all">
-        <Plus className="size-4 text-muted-foreground shrink-0" />
+      <div className="quick-entry flex items-center gap-2 px-4 py-1 rounded-2xl bg-card border border-border elev-sm">
+        <Plus className="size-5 text-primary shrink-0" />
         <input
           type="text"
           placeholder={t("quickAddPlaceholder")}
@@ -36,14 +36,14 @@ export function TodoQuickAdd({
           onKeyDown={(e) => {
             if (e.key === "Enter") handleQuickAdd();
           }}
-          className="flex-1 bg-transparent border-none outline-none text-sm placeholder:text-muted-foreground/60"
+          className="min-w-0 h-11 flex-1 bg-transparent border-none outline-none text-base placeholder:text-muted-foreground"
           aria-label={t("quickAddAria")}
         />
         {quickAddTitle.trim() && (
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 px-2 text-xs text-month-primary hover:text-month-primary"
+            className="min-h-11 px-2 text-sm text-month-primary hover:text-month-primary"
             onClick={handleQuickAdd}
             disabled={createTodo.isPending}
           >

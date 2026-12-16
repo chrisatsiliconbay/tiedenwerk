@@ -895,23 +895,24 @@ body[data-font-style-cjk="zcool-kuaile"] {
   to { opacity: 1; }
 }
 
-@keyframes screensaver-photo-fade-out {
-  0% { opacity: 1; }
-  /* Hold fully visible while the incoming image gains opacity */
-  60% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
+/* The incoming layer includes its own letterbox bars. Keep the old image
+   opaque behind it until it is completely covered, then stop painting it. */
 .screensaver-photo {
-  /* Removed will-change: opacity - causes GPU layer overhead on ARM devices */
+  background: black;
+  --photo-crossfade: 2s;
 }
 
 .screensaver-photo-in {
-  animation: screensaver-photo-fade-in 2s ease-in-out forwards;
+  animation: screensaver-photo-fade-in var(--photo-crossfade) ease-in-out both;
+}
+
+@keyframes screensaver-photo-hide {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 .screensaver-photo-out {
-  animation: screensaver-photo-fade-out 2s ease-in-out forwards;
+  animation: screensaver-photo-hide var(--photo-crossfade) step-end both;
 }
 
 /* Energy-flow marching dashes — animates a dashed stroke so flux paths read as moving.
@@ -1014,18 +1015,16 @@ body[data-font-style-cjk="zcool-kuaile"] {
 .panel-accent { color: rgb(var(--screensaver-panel-accent-rgb, 125 211 252)); }
 .panel-amber { color: rgb(var(--screensaver-panel-amber-rgb, 252 211 77)); }
 
-/* No photo source configured means DEFAULT_PHOTOS is empty and there is
-   literally nothing to draw, so the canvas was flat black — a ~1100x850px void
-   in the middle of an otherwise well-composed screen, and the ordinary state
-   of a fresh self-hosted install (audit KB-19). A warm gradient built from the
-   month's accent reads as intentional instead of broken. */
-.screensaver-canvas-empty {
+/* Clock and section labels stay white even when the app is in light mode.
+   Keep the photo-free canvas dark under every widget arrangement. */
+.screensaver-canvas-empty,
+[data-editor-canvas][data-surface="screensaver"] > .kb-editor-screen {
   background:
-    radial-gradient(120% 80% at 50% 0%, hsl(var(--month-primary) / 0.22), transparent 70%),
-    radial-gradient(100% 70% at 50% 100%, hsl(var(--month-primary) / 0.10), transparent 65%),
-    hsl(var(--background));
+    linear-gradient(rgb(9 26 26 / .66), rgb(9 26 26 / .78)),
+    radial-gradient(120% 80% at 50% 0%, hsl(var(--month-primary) / .48), transparent 70%),
+    url("/brand/contours-moor.svg") repeat,
+    #173731;
 }
-
 /* Screensaver fade-in animations (CSS-only, no JS overhead) */
 @keyframes screensaver-fade-in {
   from { opacity: 0; }
@@ -1033,34 +1032,34 @@ body[data-font-style-cjk="zcool-kuaile"] {
 }
 
 @keyframes screensaver-slide-up {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes screensaver-slide-down {
-  from { opacity: 0; transform: translateY(-20px); }
+  from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes screensaver-slide-right {
-  from { opacity: 0; transform: translateX(20px); }
+  from { opacity: 0; transform: translateX(8px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
 .screensaver-fade-in {
-  animation: screensaver-fade-in 1s ease-out forwards;
+  animation: screensaver-fade-in 1s ease-out both;
 }
 
 .screensaver-slide-up {
-  animation: screensaver-slide-up 0.8s ease-out forwards;
+  animation: screensaver-slide-up 0.8s ease-out both;
 }
 
 .screensaver-slide-down {
-  animation: screensaver-slide-down 0.8s ease-out forwards;
+  animation: screensaver-slide-down 0.8s ease-out both;
 }
 
 .screensaver-slide-right {
-  animation: screensaver-slide-right 0.8s ease-out forwards;
+  animation: screensaver-slide-right 0.8s ease-out both;
 }
 
 /* The species picker's stages (components/pocket-money/species-picker.tsx)
@@ -1180,10 +1179,11 @@ html[data-screensaver] body {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
-:root:not([data-motion="full"]) .screensaver-photo-in,
-:root:not([data-motion="full"]) .screensaver-photo-out {
+:root:not([data-motion="full"]) :is(.screensaver-fade-in, .screensaver-slide-up, .screensaver-slide-down, .screensaver-slide-right, .screensaver-photo-in, .screensaver-photo-out) {
   animation: none !important;
-  opacity: 1 !important;
+}
+:root:not([data-motion="full"]) .screensaver-photo-out {
+  opacity: 0;
 }
 :root:not([data-motion="full"]) .flow-dash,
 :root:not([data-motion="full"]) .flow-dash-reverse {
@@ -1552,4 +1552,223 @@ html[data-screensaver] body {
    ignore taps on the toaster as "outside". */
 body:has([data-toasts-reachable][data-state="open"]) [data-sonner-toast] {
   pointer-events: auto;
+}
+
+/* The built-in clock owns its branding. Custom layouts keep their full canvas. */
+.home-column {
+  max-width: calc(2200px + 4rem);
+  margin-inline: auto;
+}
+.home-signature {
+  display: none;
+}
+@media (min-width: 900px) and (forced-colors: none) {
+  .palette-tiedenwerk .home-signature {
+    --lines: url("/brand/contours-linen.svg");
+    display: block;
+    pointer-events: none;
+    position: absolute;
+    inset: 0 0 1.5rem;
+    background: url("/brand/horizontal-primary.svg") left top 1rem / clamp(140px, 12vw, 198px) auto no-repeat;
+    overflow: hidden;
+    border-radius: 1.4rem;
+  }
+  .dark.palette-tiedenwerk .home-signature {
+    background-image: url("/brand/horizontal-dark.svg");
+    --lines: url("/brand/contours-moor.svg");
+  }
+  .hero-block[data-home-layout="classic"] > .contents > div {
+    z-index: 1;
+  }
+  .home-signature::before {
+    content: "";
+    position: absolute;
+    inset: 4rem 0 0;
+    background: var(--lines) repeat;
+    mask-image: linear-gradient(90deg, black, transparent 34% 66%, black);
+    opacity: .46;
+  }
+}
+.palette-tiedenwerk .elev-md {
+  box-shadow: 0 3px 12px rgb(var(--shadow-rgb) / .055);
+}
+.palette-tiedenwerk .festival-grid .bg-card.elev-md {
+  border-color: hsl(var(--primary) / .16);
+  border-radius: 1.2rem;
+}
+.signature-tabs, .signature-dock {
+  box-shadow: 0 -3px 18px rgb(var(--shadow-rgb) / .06);
+}
+@media (min-width: 768px) {
+  /* The pinned link and the scroll area share this inset. Keep 18 touch
+     targets and the device controls in one row on a 1080px wall display. */
+  .signature-dock[data-compact] {
+    --nav-home-pin: 8.5rem;
+  }
+  .signature-dock {
+    margin: 0 auto;
+    bottom: .375rem;
+    width: fit-content;
+    max-width: calc(100% - 1.5rem);
+    padding-block: .375rem;
+    border: 1px solid hsl(var(--border) / .7);
+    border-radius: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgb(var(--shadow-rgb) / .13);
+  }
+}
+
+/* Inset edges keep authored grid sizes and panel contrast intact. */
+.screensaver-panel {
+  box-shadow: inset 0 0 0 1px rgb(var(--screensaver-panel-fg-rgb, 255 255 255) / .13);
+}
+
+/* Household pages share controls without changing custom wall layouts. */
+.household-switch {
+  border-radius: 1rem;
+  background: hsl(var(--primary) / .08);
+}
+.household-switch button {
+  border-radius: .75rem;
+}
+.household-switch button[aria-pressed="true"] {
+  background: hsl(var(--card));
+  color: hsl(var(--primary));
+  box-shadow: 0 1px 5px rgb(var(--shadow-rgb) / .12);
+}
+.quick-entry:focus-within {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.household-count, .schedule-status {
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 1rem;
+  padding: .18rem .6rem;
+  line-height: 1.4;
+  font-size: .8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: hsl(var(--primary) / .08);
+  color: hsl(var(--primary));
+}
+.household-count {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.schedule-status {
+  margin-top: .25rem;
+  background: hsl(var(--card));
+}
+[data-day-timeline] [aria-current="time"] .schedule-status {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+[data-day-timeline] [data-event-row] {
+  gap: .125rem;
+  padding-inline: .75rem;
+}
+[data-day-timeline] [data-event-row] > span {
+  max-width: 100%;
+}
+
+/* A camera tile can be narrow even on a large multi-camera display. */
+.camera-preview {
+  container-type: inline-size;
+}
+@container (max-width: 26rem) {
+  .camera-failure > button {
+    flex-basis: 100%;
+  }
+}
+.vehicle-overview {
+  background-image: radial-gradient(ellipse at 50% 30%, hsl(var(--primary) / .09), transparent 68%);
+}
+
+/* Pocket money and rewards keep both navigation buttons beside the title. */
+@media (max-width: 24rem) {
+  main[data-child] h1 {
+    font-size: clamp(1.125rem, calc(10vw - 0.875rem), 1.5rem);
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The same destination in a settings category and in search results. */
+.settings-entry {
+  @apply flex min-h-14 items-center gap-2 rounded-xl border border-border/70 bg-card px-3 py-3 transition-colors sm:gap-3 sm:px-4;
+  scroll-margin-block: 6rem;
+}
+.settings-entry:hover,
+.settings-entry:focus-visible {
+  @apply border-primary/40 bg-accent/50;
+}
+
+/* Keep the family code separate from its actions on narrow phones. */
+@media (max-width: 28rem) {
+  #join-code > div:last-child {
+    flex-direction: column;
+  }
+  #join-code .font-mono {
+    font-size: 1.5rem;
+    letter-spacing: 0.15em;
+    overflow-wrap: anywhere;
+  }
+}
+#scheduled-backup button {
+  height: auto;
+  min-height: 2.75rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#instance p {
+  overflow-wrap: anywhere;
+}
+
+/* When a section opens, bring the first options above the bottom navigation too. */
+[data-category-row][aria-expanded="true"] {
+  scroll-margin-block-start: 1rem;
+}
+
+/* A radio and its label share a full-height touch target. */
+.settings-choice {
+  @apply flex min-w-0 items-center gap-3 rounded-xl border border-border pl-3 transition-colors;
+}
+.settings-choice:hover {
+  @apply bg-accent/50;
+}
+.settings-choice:has([aria-checked="true"]) {
+  @apply border-primary/50 bg-primary/5;
+}
+.settings-choice > label {
+  @apply grid min-h-12 min-w-0 flex-1 cursor-pointer content-center gap-y-1 py-2 pr-3 leading-snug;
+}
+.settings-choice > label.settings-choice-icon {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.625rem;
+}
+.settings-choice-icon > svg {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.settings-choice-icon > span {
+  grid-column: 2;
+}
+.settings-service p {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 32rem) {
+  .settings-service {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .settings-service > button {
+    grid-column: 1 / -1;
+    min-height: 2.75rem;
+    height: auto;
+    white-space: normal;
+  }
 }

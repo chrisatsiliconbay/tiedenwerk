@@ -30,12 +30,12 @@ export function MealWeekHeader({
   const t = useTranslations("meals");
   const week = getISOWeek(new Date(weekStart + "T12:00:00"));
   return (
-    <div className="mb-4 flex items-center gap-2" data-meal-week-toolbar>
+    <div className="mb-4 flex flex-wrap items-center gap-2" data-meal-week-toolbar>
       <Button variant="outline" size="icon" className="size-11 shrink-0" onClick={goToPrevWeek} aria-label={t("prevWeekAria")}>
         <ChevronLeft className="size-4" />
       </Button>
-      <h2 className="min-w-0 text-center sm:min-w-[11rem]" aria-live="polite">
-        <span className={`block whitespace-nowrap ${TYPE.section}`}>{weekRangeDisplay}</span>
+      <h2 className="min-w-0 rounded-2xl bg-primary/10 px-3 py-1 text-center sm:min-w-[11rem]" aria-live="polite">
+        <span className={`block whitespace-nowrap text-primary ${TYPE.section}`}>{weekRangeDisplay}</span>
         <span className={`block ${TYPE.meta}`}>{t("weekNumber", { number: week })}</span>
       </h2>
       <Button variant="outline" size="icon" className="size-11 shrink-0" onClick={goToNextWeek} aria-label={t("nextWeekAria")}>

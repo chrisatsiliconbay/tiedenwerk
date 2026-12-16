@@ -235,12 +235,12 @@ export default function IntegrationsPage() {
       className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset"
     >
       <div className="relative z-10 mx-auto w-full max-w-3xl">
-      <PageHeader icon={KeyRound} title={t("title")} subtitle={t("subtitle")} className="mb-8" />
+      <PageHeader icon={KeyRound} title={t("title")} subtitle={t("subtitle")} className="mb-5 [&_h1]:whitespace-normal [&_h1]:[overflow-wrap:anywhere] [&_h1+div]:whitespace-normal" />
 
       {/* Shown once. Deliberately not a toast: a toast disappears on its own,
           and this is the only moment the value exists. */}
       {secret && (
-        <Card className="mb-8 border-primary p-6">
+        <Card className="mb-5 border-primary p-4 sm:p-6">
           <h2 className="mb-2 font-semibold">{t("secretHeading")}</h2>
           <p className="mb-4 text-sm text-muted-foreground">{t("secretWarning")}</p>
           <div className="flex items-center gap-2">
@@ -257,10 +257,10 @@ export default function IntegrationsPage() {
         </Card>
       )}
 
-      <Card id="assistants" data-setting="assistants" className="mb-8 p-6">
-        <div className="mb-3 flex items-center justify-between gap-4">
+      <Card id="assistants" data-setting="assistants" className="mb-5 p-4 sm:p-6">
+        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <h2 className="font-semibold">{t("assistantsHeading")}</h2>
-          <div className="flex items-center gap-2">
+          <div className="flex min-h-11 items-center justify-between gap-2">
             <Label htmlFor="assistants-enabled" className="text-sm font-normal">{t("assistantsToggle")}</Label>
             <Switch
               id="assistants-enabled"
@@ -274,7 +274,7 @@ export default function IntegrationsPage() {
           <>
             <p className="mb-3 text-sm text-muted-foreground">{t("assistantsBody")}</p>
             <div className="flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1.5 text-sm">{mcpUrl}</code>
+              <code className="min-w-0 flex-1 whitespace-normal rounded bg-muted [overflow-wrap:anywhere] px-2 py-1.5 text-sm">{mcpUrl}</code>
               <Button
                 variant="outline"
                 size="sm"
@@ -292,7 +292,7 @@ export default function IntegrationsPage() {
         )}
       </Card>
 
-      <Card id="create-token" data-setting="create-token" className="mb-8 p-6">
+      <Card id="create-token" data-setting="create-token" className="mb-5 p-4 sm:p-6">
         <h2 className="mb-4 font-semibold">{t("createHeading")}</h2>
 
         <div className="mb-4">
@@ -310,15 +310,15 @@ export default function IntegrationsPage() {
         <fieldset className="mb-4">
           <legend className="mb-2 text-sm font-medium">{t("scopesLabel")}</legend>
           <p className="mb-3 text-xs text-muted-foreground">{t("scopesHint")}</p>
-          <div className="space-y-2">
+          <div className="grid gap-2 sm:grid-cols-2">
             {(data?.scopes ?? []).map((scope) => (
-              <div key={scope} className="flex items-center gap-2">
+              <div key={scope} className="flex min-w-0 items-center gap-3 rounded-xl border border-border/70 pl-3 transition-colors hover:bg-accent/50 has-[:checked]:border-primary/50 has-[:checked]:bg-primary/5">
                 <Checkbox
                   id={`scope-${scope}`}
                   checked={scopes.includes(scope)}
                   onCheckedChange={() => toggleScope(scope)}
                 />
-                <Label htmlFor={`scope-${scope}`} className="font-normal">
+                <Label htmlFor={`scope-${scope}`} className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center py-2 pr-2 font-normal [overflow-wrap:anywhere]">
                   <code className="text-xs">{scope}</code>
                 </Label>
               </div>
@@ -327,6 +327,7 @@ export default function IntegrationsPage() {
         </fieldset>
 
         <Button
+          className="h-auto min-h-11 whitespace-normal"
           onClick={() => create.mutate()}
           disabled={create.isPending || name.trim() === "" || scopes.length === 0}
         >
@@ -357,7 +358,7 @@ export default function IntegrationsPage() {
             <Card key={token.id} className={`p-4 ${revoked ? "opacity-60" : ""}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-medium">
+                  <p className="font-medium [overflow-wrap:anywhere]">
                     {token.name}
                     {revoked && (
                       <span className="ml-2 text-xs text-muted-foreground">{t("revokedBadge")}</span>

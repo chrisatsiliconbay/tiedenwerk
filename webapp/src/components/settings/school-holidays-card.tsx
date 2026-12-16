@@ -104,12 +104,12 @@ export function SchoolHolidaysCard() {
   return (
     <>
       <Card id="school-holidays" data-setting="school-holidays" className="p-4">
-        <div className="flex items-center justify-between mb-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <CalendarOff className="size-4 text-muted-foreground" />
             <h2 className="font-semibold">{t("holidaysHeading")}</h2>
           </div>
-          <Button variant="outline" size="sm" onClick={openAddHolidayDialog}>
+          <Button variant="outline" size="sm" className="min-h-11" onClick={openAddHolidayDialog}>
             <Plus className="size-4 mr-1" />
             {t("addHolidayButton")}
           </Button>
@@ -122,19 +122,19 @@ export function SchoolHolidaysCard() {
             {schoolHolidays.map((holiday) => (
               <div
                 key={holiday.id}
-                className="flex items-center justify-between p-3 rounded-lg bg-muted/30 group"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/30 p-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">{holiday.name}</p>
+                  <p className="text-sm font-medium [overflow-wrap:anywhere]">{holiday.name}</p>
                   <p className="text-xs text-muted-foreground">
                     {formatHolidayRange(holiday.starts_on, holiday.ends_on, intlLocale)}
                   </p>
                 </div>
-                <div className="flex items-center gap-4 shrink-0">
+                <div className="ml-auto flex shrink-0 items-center gap-1">
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="hit-44 size-7 text-muted-foreground hover:text-foreground"
+                    className="size-11 text-muted-foreground hover:text-foreground"
                     onClick={() => openEditHolidayDialog(holiday)}
                     aria-label={t("editHolidayAria", { name: holiday.name })}
                   >
@@ -143,7 +143,7 @@ export function SchoolHolidaysCard() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="hit-44 size-7 text-destructive hover:text-destructive"
+                    className="size-11 text-destructive hover:text-destructive"
                     onClick={() => handleDeleteHoliday(holiday.id)}
                     aria-label={t("deleteHolidayAria", { name: holiday.name })}
                   >
@@ -174,8 +174,8 @@ export function SchoolHolidaysCard() {
                 autoFocus
               />
             </div>
-            <div className="flex gap-3">
-              <div className="flex flex-col gap-2 flex-1">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex min-w-0 flex-col gap-2">
                 <Label htmlFor="holiday-start">{t("holidayStartLabel")}</Label>
                 <Input
                   id="holiday-start"
@@ -184,7 +184,7 @@ export function SchoolHolidaysCard() {
                   onChange={(e) => setHolidayForm({ ...holidayForm, startsOn: e.target.value })}
                 />
               </div>
-              <div className="flex flex-col gap-2 flex-1">
+              <div className="flex min-w-0 flex-col gap-2">
                 <Label htmlFor="holiday-end">{t("holidayEndLabel")}</Label>
                 <Input
                   id="holiday-end"

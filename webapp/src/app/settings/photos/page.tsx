@@ -135,14 +135,14 @@ export default function PhotoSettingsPage() {
   if (isLoading) {
     return (
       <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-        <div className="relative z-10 max-w-2xl mx-auto flex flex-col gap-6">
+        <div className="relative z-10 max-w-3xl mx-auto [overflow-wrap:anywhere] [&_h1]:whitespace-normal [&_h1+div]:whitespace-normal max-[400px]:[&_h1]:text-lg flex flex-col gap-6">
           <PageHeader
             icon={Camera}
             title={t("title")}
             subtitle={t("subtitleLoading")}
           />
           <Card>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="flex items-center gap-3">
                 <Loader2 className="size-5 animate-spin text-muted-foreground" />
                 <span className="text-muted-foreground">{t("loadingHint")}</span>
@@ -297,7 +297,7 @@ export default function PhotoSettingsPage() {
 
   return (
     <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-      <div className="relative z-10 max-w-2xl mx-auto flex flex-col gap-6">
+      <div className="relative z-10 max-w-3xl mx-auto [overflow-wrap:anywhere] [&_h1]:whitespace-normal [&_h1+div]:whitespace-normal max-[400px]:[&_h1]:text-lg flex flex-col gap-6">
         <PageHeader
           icon={Camera}
           title={t("title")}
@@ -323,51 +323,52 @@ export default function PhotoSettingsPage() {
           animate={{ opacity: 1, y: 0 }}
         >
           <Card id="source" data-setting="source">
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <h2 className="font-medium mb-4">{t("sourceHeading")}</h2>
               <RadioGroup
                 value={photoSource}
                 onValueChange={handleSourceChange}
-                className="flex flex-col gap-3"
+                aria-label={t("sourceHeading")}
+                className="gap-2 sm:grid-cols-2"
               >
-                <div className="flex items-center space-x-3">
+                <div className="settings-choice">
                   <RadioGroupItem value="upload" id="source-upload" />
-                  <Label htmlFor="source-upload" className="flex items-center gap-2 cursor-pointer">
+                  <Label htmlFor="source-upload" className="settings-choice-icon">
                     <Upload className="size-4" />
                     {t("sourceUploadLabel")}
-                    <span className="text-xs text-muted-foreground">{t("sourceUploadSuffix")}</span>
+                    <span className="text-xs font-normal text-muted-foreground">{t("sourceUploadSuffix")}</span>
                   </Label>
                 </div>
-                <div className="flex items-center space-x-3">
+                <div className="settings-choice">
                   <RadioGroupItem value="immich" id="source-immich" />
-                  <Label htmlFor="source-immich" className="flex items-center gap-2 cursor-pointer">
+                  <Label htmlFor="source-immich" className="settings-choice-icon">
                     <Server className="size-4" />
                     {t("sourceImmichLabel")}
-                    <span className="text-xs text-muted-foreground">{t("sourceImmichSuffix")}</span>
+                    <span className="text-xs font-normal text-muted-foreground">{t("sourceImmichSuffix")}</span>
                   </Label>
                 </div>
-                <div className="flex items-center space-x-3">
+                <div className="settings-choice">
                   <RadioGroupItem value="dlna" id="source-dlna" />
-                  <Label htmlFor="source-dlna" className="flex items-center gap-2 cursor-pointer">
+                  <Label htmlFor="source-dlna" className="settings-choice-icon">
                     <HardDrive className="size-4" />
                     {t("sourceDlnaLabel")}
-                    <span className="text-xs text-muted-foreground">{t("sourceDlnaSuffix")}</span>
+                    <span className="text-xs font-normal text-muted-foreground">{t("sourceDlnaSuffix")}</span>
                   </Label>
                 </div>
-                <div className="flex items-center space-x-3">
+                <div className="settings-choice">
                   <RadioGroupItem value="icloud" id="source-icloud" />
-                  <Label htmlFor="source-icloud" className="flex items-center gap-2 cursor-pointer">
+                  <Label htmlFor="source-icloud" className="settings-choice-icon">
                     <Cloud className="size-4" />
                     {t("sourceIcloudLabel")}
-                    <span className="text-xs text-muted-foreground">{t("sourceIcloudSuffix")}</span>
+                    <span className="text-xs font-normal text-muted-foreground">{t("sourceIcloudSuffix")}</span>
                   </Label>
                 </div>
-                <div className="flex items-center space-x-3">
+                <div className="settings-choice">
                   <RadioGroupItem value="unsplash" id="source-unsplash" />
-                  <Label htmlFor="source-unsplash" className="flex items-center gap-2 cursor-pointer">
+                  <Label htmlFor="source-unsplash" className="settings-choice-icon">
                     <ImageIcon className="size-4" />
                     {t("sourceUnsplashLabel")}
-                    <span className="text-xs text-muted-foreground">{t("sourceUnsplashSuffix")}</span>
+                    <span className="text-xs font-normal text-muted-foreground">{t("sourceUnsplashSuffix")}</span>
                   </Label>
                 </div>
               </RadioGroup>
@@ -380,6 +381,7 @@ export default function PhotoSettingsPage() {
           <>
             {/* Immich Connection Status */}
             <IntegrationStatusBanner
+              className="settings-service"
               connected={immichConnected}
               icon={<Server className="size-6" strokeWidth={1.75} />}
               serviceName={t("immichConnectionTitle")}
@@ -467,7 +469,7 @@ export default function PhotoSettingsPage() {
 
             {/* Immich album details (connected only) */}
             {immichConnected && (
-              <Card className="p-6">
+              <Card className="p-4 sm:p-6">
                 <div className="flex flex-col gap-4">
                   {/* Album Selection */}
                   <div className="flex flex-col gap-2">
@@ -535,7 +537,7 @@ export default function PhotoSettingsPage() {
                 transition={{ delay: 0.1 }}
               >
                 <Card id="albums" data-setting="albums">
-                  <div className="p-6">
+                  <div className="p-4 sm:p-6">
                     <div className="flex items-center gap-3 mb-4">
                       <ImageIcon className="size-5 text-primary" />
                       <h2 className="font-medium">{t("albumsHeading")}</h2>
@@ -552,7 +554,7 @@ export default function PhotoSettingsPage() {
                           }`}
                           {...pressable(() => handleAlbumChange(album.id))} aria-pressed={selectedAlbum === album.id || (!selectedAlbum && currentMonthAlbum?.id === album.id)}
                         >
-                          <p className="font-medium text-sm truncate">{album.name}</p>
+                          <p className="font-medium text-sm [overflow-wrap:anywhere]">{album.name}</p>
                           <p className="text-xs text-muted-foreground">
                             {t("albumPhotosCount", { count: album.assetCount })}
                           </p>
@@ -584,6 +586,7 @@ export default function PhotoSettingsPage() {
           <>
             {/* Unsplash Connection Status */}
             <IntegrationStatusBanner
+              className="settings-service"
               connected={unsplashConnected}
               icon={<ImageIcon className="size-6" strokeWidth={1.75} />}
               serviceName={t("unsplashConnectionTitle")}
@@ -661,8 +664,8 @@ export default function PhotoSettingsPage() {
                 transition={{ delay: 0.1 }}
               >
                 <Card id="search-terms" data-setting="search-terms">
-                  <div className="p-6">
-                    <div className="flex items-center justify-between mb-4">
+                  <div className="p-4 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                       <div className="flex items-center gap-3">
                         <ImageIcon className="size-5 text-primary" />
                         <h2 className="font-medium">{t("termsHeading")}</h2>
@@ -717,14 +720,14 @@ export default function PhotoSettingsPage() {
                                   }
                                 }}
                                 placeholder={t("termsAddPlaceholder")}
-                                className="text-sm h-8"
+                                className="min-w-0 text-sm h-11"
                               />
                               <Button
                                 type="button"
                                 variant="outline"
                                 size="sm"
                                 onClick={() => handleAddTerm(month)}
-                                className="h-8 px-3 shrink-0"
+                                className="h-11 px-3 shrink-0"
                               >
                                 +
                               </Button>
@@ -768,7 +771,7 @@ export default function PhotoSettingsPage() {
           transition={{ delay: 0.2 }}
         >
           <Card>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <h3 className="font-medium mb-2">{t("infoHeading")}</h3>
               <ul className="text-sm text-muted-foreground flex flex-col gap-1">
                 {photoSource === "immich" ? (

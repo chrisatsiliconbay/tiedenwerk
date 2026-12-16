@@ -56,7 +56,7 @@ export function MealEntryCard({
 
   return (
     <div ref={setNodeRef} className={`group relative min-w-0 ${isDragging ? "opacity-50" : ""}`} data-meal-card={entry.id}>
-      <Card className="cursor-pointer transition-all hover:ring-1 hover:ring-primary/50">
+      <Card className="cursor-pointer border-border/60 bg-muted/25 shadow-none transition-colors hover:bg-accent/50 hover:ring-1 hover:ring-primary/50">
         <CardContent className="p-2">
           <div className="relative">
             <div

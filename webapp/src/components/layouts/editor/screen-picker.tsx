@@ -109,7 +109,7 @@ export function ScreenPicker({
   }, [devices, own, t, value, lastCustom]);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 max-w-full flex-col gap-1.5 max-sm:w-full sm:flex-row sm:items-center sm:gap-2">
       <span className="text-sm text-muted-foreground" id="screen-picker-label">
         {t("label")}
       </span>
@@ -121,7 +121,7 @@ export function ScreenPicker({
           if (o) onChange({ key: o.key, width: o.width, height: o.height });
         }}
       >
-        <SelectTrigger className="w-[min(22rem,70vw)]" data-testid="screen-picker" aria-labelledby="screen-picker-label">
+        <SelectTrigger className="min-h-11 w-full min-w-0 sm:w-[min(22rem,60vw)]" data-testid="screen-picker" aria-labelledby="screen-picker-label">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

@@ -34,22 +34,22 @@ export function VehicleCompact({
     <>
       <VehiclePicture vehicle={vehicle} className="h-16 w-24 shrink-0" decorative />
       <span className="flex min-w-0 flex-1 flex-col text-left">
-        <span className="truncate font-medium">{vehicle.nickname}</span>
+        <span className="[overflow-wrap:anywhere] font-medium">{vehicle.nickname}</span>
         {!haConnected || !configured ? (
-          <span className="truncate text-sm text-muted-foreground">{t(haConnected ? "notConfiguredShort" : "haNotConnectedShort")}</span>
+          <span className="[overflow-wrap:anywhere] text-sm text-muted-foreground">{t(haConnected ? "notConfiguredShort" : "haNotConnectedShort")}</span>
         ) : (
-          <span className="flex items-baseline gap-3">
+          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
             <span className={`text-2xl font-bold tabular-nums ${BATTERY_TEXT[batteryTone(r.battery)]}`} data-testid="vehicle-compact-battery">
               {battery === null ? "—" : battery}
               {battery !== null && <span className="text-sm text-muted-foreground">%</span>}
             </span>
             {r.charging ? (
-              <span className="flex items-center gap-1 truncate text-sm font-semibold text-energy-grid">
+              <span className="flex items-center gap-1 [overflow-wrap:anywhere] text-sm font-semibold text-energy-grid">
                 <Zap className="size-4 shrink-0" aria-label={t("charging")} />
                 {formatReading(r.power, { digits: READING_DIGITS.power, locale: intlLocale })}
               </span>
             ) : (
-              <span className="truncate text-sm text-muted-foreground">
+              <span className="[overflow-wrap:anywhere] text-sm text-muted-foreground">
                 {formatReading(r.range, { digits: READING_DIGITS.distance, locale: intlLocale })}
               </span>
             )}

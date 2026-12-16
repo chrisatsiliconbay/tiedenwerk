@@ -77,20 +77,20 @@ export function usePhotoSource(): {
   source: PhotoSourceId | undefined;
 } {
   const { data: source, isLoading: isSourceLoading } = usePhotoSourceSetting();
-  const { data: immichPhotos = [], isLoading: isImmichLoading } = useImmichMonthlyPhotos();
+  const { data: immichPhotos, isLoading: isImmichLoading } = useImmichMonthlyPhotos();
   // Gated like the two below it: nothing here falls back to Unsplash, so a
   // board set to Immich or a NAS was asking Unsplash for photos it would never
   // show — and on an instance with no Unsplash key, being told 401 for it.
-  const { data: unsplashPhotos = [], isLoading: isUnsplashLoading } =
+  const { data: unsplashPhotos, isLoading: isUnsplashLoading } =
     useUnsplashMonthlyPhotos(source === "unsplash");
   // Shuffled server-side and capped: a slideshow wants variety, not the first
   // 60 files in whatever order the NAS lists them.
-  const { data: dlnaPhotos = [], isLoading: isDlnaLoading } = useDlnaPhotos(
+  const { data: dlnaPhotos, isLoading: isDlnaLoading } = useDlnaPhotos(
     60,
     true,
     source === "dlna",
   );
-  const { data: icloudPhotos = [], isLoading: isIcloudLoading } = useIcloudPhotos(
+  const { data: icloudPhotos, isLoading: isIcloudLoading } = useIcloudPhotos(
     100,
     source === "icloud",
   );
@@ -99,6 +99,9 @@ export function usePhotoSource(): {
   // screensaver counted to 200 and the oldest photos never came round.
   const { data: uploaded, isLoading: isUploadLoading } = useFamilyPhotos(source === "upload", { all: true });
 
+  // Keep the empty fallbacks inside the memo. Disabled sources return
+  // undefined, and a fresh [] dependency on every render would reset the
+  // screensaver's preload and rotation timers even for an unchanged album.
   const photos = useMemo<ScreensaverPhoto[]>(() => {
     if (source === "upload") {
       return (uploaded?.photos ?? [])
@@ -122,7 +125,7 @@ export function usePhotoSource(): {
     }
 
     if (source === "icloud") {
-      return icloudPhotos.map((photo) => ({
+      return (icloudPhotos ?? []).map((photo) => ({
         id: photo.id,
         url: photo.url,
         takenAt: photo.dateCreated,
@@ -132,7 +135,7 @@ export function usePhotoSource(): {
     }
 
     if (source === "dlna") {
-      return dlnaPhotos.map((photo) => ({
+      return (dlnaPhotos ?? []).map((photo) => ({
         id: photo.id,
         url: photo.url,
         metadata: { description: photo.title },
@@ -140,7 +143,7 @@ export function usePhotoSource(): {
     }
 
     if (source === "unsplash") {
-      return unsplashPhotos.map((photo) => ({
+      return (unsplashPhotos ?? []).map((photo) => ({
         id: photo.id,
         url: photo.url,
         metadata: {
@@ -154,7 +157,7 @@ export function usePhotoSource(): {
     }
 
     // Default: immich
-    return immichPhotos.map((photo) => ({
+    return (immichPhotos ?? []).map((photo) => ({
       id: photo.id,
       url: photo.url,
       // Immich's localDateTime: the camera's clock as if UTC, read at offset 0.

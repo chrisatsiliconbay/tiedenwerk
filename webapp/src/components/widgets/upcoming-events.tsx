@@ -14,7 +14,7 @@ import { useHomeEvents } from "@/hooks/use-home-data";
 import { eventTaskOccurrences } from "@/lib/task-events";
 import { entryListDay, HOLIDAY_COLOR, keyToDate } from "@/lib/holiday-entries";
 import { toLocalDateKey } from "@/lib/local-date";
-import { WidgetCard } from "@/components/widget-card";
+import { WidgetStatus, WidgetCard, widgetHeaderLink } from "@/components/widget-card";
 import { EventPill } from "@/components/event-pill";
 import { useTimeFormat } from "@/hooks/use-time-format";
 import { useIntlLocale } from "@/hooks/use-intl-locale";
@@ -198,7 +198,7 @@ export function UpcomingEvents({
       headerRight={
         <Link
           href="/calendar"
-          className="rounded-lg p-1 transition-colors hover:bg-accent/50"
+          className={widgetHeaderLink}
           aria-label={t("viewAllAria")}
         >
           <ChevronRight className="size-4 text-muted-foreground" />
@@ -234,17 +234,14 @@ export function UpcomingEvents({
                     title={event.title}
                     color={event.color}
                     time={event.allDay ? undefined : formatTime(event.start)}
-                    className={event.holiday ? "bg-amber-400/10" : undefined}
+                    className={`wall-portrait:[&>.text-sm]:text-base ${event.holiday ? "bg-amber-400/10" : ""}`}
                   />
                 </motion.div>
               );
             });
           })()}
           {displayEvents.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
-              <Calendar className="mb-2 size-10 text-primary/20" strokeWidth={1.75} />
-              <p className="text-sm">{t("emptyState")}</p>
-            </div>
+            <WidgetStatus message={t("emptyState")} />
           )}
         </motion.div>
       </ScrollArea>

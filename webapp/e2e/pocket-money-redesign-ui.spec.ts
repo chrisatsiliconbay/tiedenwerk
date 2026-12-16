@@ -44,6 +44,7 @@ function purge(id: string) {
   psql(`DELETE FROM pocket_money_transactions WHERE account_id IN ${accounts}`);
   psql(`DELETE FROM pocket_money_goals WHERE account_id IN ${accounts}`);
   psql(`DELETE FROM pocket_money_accounts WHERE family_id = ${sqlText(id)}`);
+  psql(`DELETE FROM creatures WHERE family_id = ${sqlText(id)}`);
   psql(`DELETE FROM devices WHERE family_id = ${sqlText(id)}`);
   for (let i = 0; i < 2; i++) psql(`DELETE FROM people WHERE family_id = ${sqlText(id)}`);
   psql(`DELETE FROM integration_secrets WHERE family_id = ${sqlText(id)}`);
@@ -264,4 +265,32 @@ test("the allowance takes whole cents only: -5,00 €, 5,5 cents and 10 billion 
     expect(r.status(), String(weekly_allowance_cents)).toBe(400);
   }
   expect(one(`SELECT weekly_allowance_cents FROM pocket_money_accounts WHERE id = ${sqlText(accountId)}`)).toBe(before);
+});
+
+test("the child chooser keeps the linked child visible and switches with the keyboard on both pages", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 320, height: 760 });
+  const other = psqlRow(`INSERT INTO people (family_id, name, is_child)
+    VALUES ('${famId}', 'Alexandra-Marie-Magdalena', true) RETURNING id`);
+  psql(`INSERT INTO pocket_money_accounts (family_id, person_id, currency, balance_cents, weekly_allowance_cents, allowance_day_of_week)
+    VALUES ('${famId}', '${other}', 'EUR', 200, 300, 6)`);
+  psql(`INSERT INTO creatures (family_id, person_id) VALUES ('${famId}', '${other}'), ('${famId}', '${kidId}')`);
+
+  for (const route of ["pocket-money", "rewards"]) {
+    await open(page, `/${route}?child=${other}`, route);
+    const main = page.getByTestId(`${route}-page`);
+    const chooser = page.getByTestId("child-chooser");
+    const selected = chooser.locator('[data-state="on"]');
+    await expect(main).toHaveAttribute("data-child", other);
+    await expect(selected).toHaveText("Alexandra-Marie-Magdalena");
+    await expect(selected).toBeInViewport({ ratio: 0.95 });
+    await selected.press("ArrowRight");
+    await expect(chooser.locator('[data-state="off"]')).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(main).toHaveAttribute("data-child", kidId);
+    await expect(selected).toHaveText("Lena");
+    await selected.click();
+    await expect(main).toHaveAttribute("data-child", kidId);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
 });

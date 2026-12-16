@@ -4,6 +4,7 @@ import { useState } from "react";
 import { History, Check, Undo2, Plus, Pencil, Trash2, RotateCcw, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { RetentionOptions } from "@/components/settings/retention-options";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -85,22 +86,17 @@ export default function TaskLogPage() {
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col gap-6">
         <PageHeader icon={History} title={t("title")} subtitle={t("subtitle")} />
 
-        <Card id="retention" data-setting="retention" className="flex flex-col gap-3 p-6">
-          <h2 className="font-medium">{t("retentionHeading")}</h2>
+        <Card id="retention" data-setting="retention" className="flex flex-col gap-3 p-4 sm:p-6">
+          <h2 id="retention-heading" className="font-medium">{t("retentionHeading")}</h2>
           <p className="text-sm text-muted-foreground">{t("retentionBody")}</p>
-          <div className="flex flex-wrap gap-2">
-            {WINDOWS.map((d) => (
-              <Button
-                key={d}
-                variant={retentionDays === d ? "default" : "outline"}
-                className="min-h-[44px]"
-                onClick={() => void setWindow(d)}
-                aria-pressed={retentionDays === d}
-              >
-                {d === 0 ? t("keepForever") : d === 365 ? t("oneYear") : t("days", { count: d })}
-              </Button>
-            ))}
-          </div>
+          <RetentionOptions
+            labelledBy="retention-heading"
+            options={WINDOWS}
+            selected={retentionDays}
+            pending={updateSetting.isPending}
+            onSelect={setWindow}
+            label={(d) => d === 0 ? t("keepForever") : d === 365 ? t("oneYear") : t("days", { count: d })}
+          />
         </Card>
 
         {isPending && (
@@ -114,7 +110,7 @@ export default function TaskLogPage() {
         {isError && (
           <Card className="p-6">
             <p className="text-sm text-destructive">{t("loadFailed")}</p>
-            <Button variant="outline" className="mt-3" onClick={() => void refetch()}>
+            <Button variant="outline" className="mt-3 min-h-11" onClick={() => void refetch()}>
               {t("retry")}
             </Button>
           </Card>
@@ -128,7 +124,7 @@ export default function TaskLogPage() {
 
         {events && events.length > 0 && (
           <Card className="p-2">
-            <ol className="flex flex-col divide-y divide-border/30">
+            <ol className="flex flex-col divide-y divide-border/50">
               {events.map((event) => {
                 const Icon = KIND_ICONS[event.kind] ?? Pencil;
                 const turn = personName(event.person_id);
@@ -136,7 +132,7 @@ export default function TaskLogPage() {
                 return (
                   <li key={event.id} className="flex items-start gap-3 px-3 py-3">
                     <span
-                      className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full ${
+                      className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full ${
                         event.kind === "completed"
                           ? "bg-success/15 text-success"
                           : event.kind === "uncompleted" || event.kind === "deleted"
@@ -147,20 +143,19 @@ export default function TaskLogPage() {
                     >
                       <Icon className="size-4" />
                     </span>
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 space-y-1 [overflow-wrap:anywhere]">
+                      <p className="font-medium">{event.detail?.title ?? t("untitled")}</p>
                       <p className="text-sm">
-                        <span className="font-medium">{event.detail?.title ?? t("untitled")}</span>
-                        {" · "}
                         {t(`kind.${event.kind}`)}
                         {changed && <span className="text-muted-foreground"> ({changed})</span>}
                       </p>
-                      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                        <time dateTime={event.at}>{fmt(event.at)}</time>
-                        <span>· {whereFrom(event)}</span>
-                        {event.day && <span>· {t("forDay", { day: fmtDay(event.day) })}</span>}
+                      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                        <time className="tabular-nums" dateTime={event.at}>{fmt(event.at)}</time>
+                        <span>{whereFrom(event)}</span>
+                        {event.day && <span>{t("forDay", { day: fmtDay(event.day) })}</span>}
                         {turn && (
                           <span className="inline-flex items-center gap-1">
-                            · <span className="size-2 rounded-full" style={{ backgroundColor: personColor(event.person_id) }} />
+                            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: personColor(event.person_id) }} />
                             {t("turnOf", { name: turn })}
                           </span>
                         )}

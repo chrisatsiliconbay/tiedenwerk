@@ -15,10 +15,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
-import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
-import { personText, personTint } from "@/lib/person-color";
+import { ChildChips } from "@/components/child-chips";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { BOTTOM_SHEET } from "@/components/ui/sheet-placement";
+import { BOTTOM_SHEET, SHEET_HEADING } from "@/components/ui/sheet-placement";
 import { ReactingCreature } from "@/components/pocket-money/creature-reaction";
 import { CreatureLookEditor } from "@/components/pocket-money/creature-look-editor";
 import { CelebrationOverlay } from "@/components/pocket-money/celebration-overlay";
@@ -180,84 +179,6 @@ export default function RewardsPage() {
   );
 }
 
-/**
- * The children as colour chips (the people's colours, as on the calendar),
- * one chosen. With more than fit, the row scrolls inside itself and fades at the
- * edge it continues past, so "Jo|" reads as "more this way".
- */
-function ChildChips({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: Person[];
-  value: string;
-  onChange: (id: string) => void;
-}) {
-  const row = useRef<HTMLDivElement>(null);
-  const [more, setMore] = useState({ left: false, right: false });
-  const measure = useCallback(() => {
-    const el = row.current;
-    if (!el) return;
-    const left = el.scrollLeft > 2;
-    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
-    setMore((m) => (m.left === left && m.right === right ? m : { left, right }));
-  }, []);
-  // The chosen child in view: ?child= may pick one past the edge of a phone.
-  useEffect(() => {
-    row.current?.querySelector<HTMLElement>("[data-state=on]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [value]);
-  useEffect(() => {
-    measure();
-    const el = row.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [measure]);
-  const fade =
-    more.left && more.right
-      ? "[mask-image:linear-gradient(to_right,transparent,black_2rem,black_calc(100%-2rem),transparent)]"
-      : more.right
-        ? "[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)]"
-        : more.left
-          ? "[mask-image:linear-gradient(to_right,transparent,black_2.5rem)]"
-          : "";
-  return (
-    <div ref={row} onScroll={measure} className={`-mx-1 max-w-full overflow-x-auto px-1 py-0.5 [scrollbar-width:none] ${fade}`} data-testid="child-chooser">
-      {/* Radix's single toggle group, as before: radios with roving focus and
-          arrow keys; only the look changed, to the people's colour chips. */}
-      <SegmentedControl
-        value={value}
-        onValueChange={(v) => v && onChange(v)} // a second tap on the chosen chip sends "": keep it
-        aria-label={label}
-        className="h-auto justify-start gap-2 bg-transparent p-0"
-      >
-        {options.map((person) => {
-          const on = person.id === value;
-          return (
-            <SegmentedControlItem
-              key={person.id}
-              value={person.id}
-              className="min-h-11 shrink-0 gap-2 rounded-full bg-muted px-4 text-sm font-semibold text-muted-foreground data-[state=on]:bg-transparent data-[state=on]:shadow-none"
-              style={on ? { backgroundColor: personTint(person.color), color: personText(person.color) } : undefined}
-            >
-              <span
-                className="size-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: on ? person.color : "hsl(var(--muted-foreground) / 0.5)" }}
-                aria-hidden="true"
-              />
-              {person.name}
-            </SegmentedControlItem>
-          );
-        })}
-      </SegmentedControl>
-    </div>
-  );
-}
-
 type CelebrationKind = "evolution";
 
 function ChildRewards({ person, creature }: { person: Person; creature: Creature }) {
@@ -357,7 +278,7 @@ function ChildRewards({ person, creature }: { person: Person; creature: Creature
         <div className="space-y-5">
           <section className="flex flex-col items-center space-y-3 text-center" aria-labelledby="creature-heading" data-testid="rewards-creature">
             {look.name && (
-              <p className="text-2xl font-bold leading-tight" data-testid="creature-name">
+              <p className="max-w-full text-2xl font-bold leading-tight [overflow-wrap:anywhere]" data-testid="creature-name">
                 {look.name}
               </p>
             )}
@@ -414,7 +335,7 @@ function ChildRewards({ person, creature }: { person: Person; creature: Creature
             <button
               type="button"
               onClick={() => setStagesOpen(true)}
-              className="flex w-full max-w-sm flex-col items-center gap-1.5 rounded-xl border border-border/70 px-4 py-2.5 transition hover:bg-white/[0.04] hover:border-border active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-month-primary/50"
+              className="flex w-full max-w-sm flex-col items-center gap-1.5 rounded-2xl border border-border/70 bg-card px-4 py-3 transition-colors hover:bg-accent/50 hover:border-border active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-month-primary/50"
               // The visible stage and next step are the button's name; what it
               // opens is said after them, not instead of them.
               aria-haspopup="dialog"
@@ -500,11 +421,11 @@ function ChildRewards({ person, creature }: { person: Person; creature: Creature
               if ((e.target as Element | null)?.closest?.("[data-sonner-toaster]")) e.preventDefault();
             }}
           >
-            <DialogHeader className="p-5 pb-3 text-left">
+            <DialogHeader className={SHEET_HEADING}>
               <DialogTitle>{t("shopSheetTitle", { name: creatureName })}</DialogTitle>
               <DialogDescription>{tShop("intro", { name: creatureName })}</DialogDescription>
             </DialogHeader>
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5 sm:px-6">
               {/* It waits for the purchases (and the points), as Change look does:
                   before they load every item would offer "Buy", an owned one too. */}
               {ownedReady && pointsReady && (
@@ -537,11 +458,11 @@ function ChildRewards({ person, creature }: { person: Person; creature: Creature
           className={`flex max-h-[min(90vh,calc(100dvh-2rem-var(--safety-banner-offset,0px)))] flex-col gap-0 p-0 sm:max-w-2xl ${BOTTOM_SHEET} max-sm:max-h-[min(85vh,var(--bottom-sheet-ceiling))]`}
           data-testid="look-sheet"
         >
-          <DialogHeader className="p-5 pb-3 text-left">
+          <DialogHeader className={SHEET_HEADING}>
             <DialogTitle>{tPM("changeLookTitle")}</DialogTitle>
             <DialogDescription>{tPM("changeLookDescription")}</DialogDescription>
           </DialogHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-6">
             {lookOpen && (
               <CreatureLookEditor
                 species={species}

@@ -17,9 +17,9 @@ import { TYPE } from "@/components/type-scale";
 
 export function TodosSkeleton() {
   return (
-    <div className="flex flex-col gap-2 p-4" aria-hidden="true">
+    <div className="divide-y divide-border/70" aria-hidden="true">
       {[1, 2, 3, 4, 5].map((i) => (
-        <div key={i} className="flex items-center gap-3 p-4 rounded-xl bg-white/5">
+        <div key={i} className="flex items-center gap-3 px-3 py-4">
           <Skeleton className="size-6 rounded-full" />
           <div className="flex-1 flex flex-col gap-2">
             <Skeleton className="h-4 w-3/4" />
@@ -144,7 +144,7 @@ export function TodoList({
   return (
     <>
       <SegmentedControl
-        className="mb-4 h-auto"
+        className="household-switch mb-4 h-auto"
         value={byPerson ? "person" : "date"}
         onValueChange={(value) => setByPerson(value === "person")}
         aria-label={t("title")}
@@ -161,7 +161,8 @@ export function TodoList({
                 <Card key={id ?? "unassigned"} className="min-w-0 overflow-hidden p-0">
                   <h2 className={`flex items-center gap-2 border-b px-4 py-3 ${TYPE.section}`}>
                     {person && <span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: person.color }} />}
-                    <span className="break-words">{person?.name ?? t("unassigned")}</span>
+                    <span className="min-w-0 break-words">{person?.name ?? t("unassigned")}</span>
+                    <span className="household-count">{tasks.length}</span>
                   </h2>
                   <ul className="divide-y divide-border/40">
                     {tasks.map(task => (

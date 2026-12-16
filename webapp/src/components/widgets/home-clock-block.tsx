@@ -88,7 +88,9 @@ export function HomeClockBlock({ layout, showSeconds, note }: HomeClockBlockProp
       aria-label={t("ariaClock")}
       // Where a festival's fireworks go up (RFC-020 §3.3): over the clock in here.
       data-festival-anchor="clock"
+      data-home-layout={layout}
     >
+      {!compact && <div aria-hidden="true" className="home-signature" />}
       <div className={compact ? "min-w-0 text-center" : "contents"}>
         {/* One tick for the clock, the date and the greeting. */}
         <ClockProvider showSeconds={showSeconds}>

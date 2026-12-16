@@ -184,12 +184,12 @@ export default function DevicesSettingsPage() {
 
   return (
     <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-      <div className="relative z-10 max-w-2xl mx-auto">
+      <div className="relative z-10 max-w-3xl mx-auto">
         <PageHeader
           icon={Monitor}
           title={t("title")}
           subtitle={isLoading ? t("subtitleLoading") : t("subtitleCount", { online: onlineCount, total: totalCount })}
-          className="mb-8"
+          className="mb-5 [&_h1]:whitespace-normal [&_h1]:[overflow-wrap:anywhere] [&_h1+div]:whitespace-normal"
         />
 
         {/* Exit app / Leave fullscreen: only inside the desktop app (RFC-025 §5.4). */}
@@ -250,7 +250,7 @@ export default function DevicesSettingsPage() {
                     // were squeezed on top of it and the kiosk switch ended up
                     // drawn over the device name (audit KB-71). Below `sm` the
                     // controls now get their own row underneath.
-                    className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-0"
+                    className="flex flex-col gap-3 p-4"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-4">
                     {/* Icon */}
@@ -271,7 +271,7 @@ export default function DevicesSettingsPage() {
                           <Input
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="h-8"
+                            className="h-11"
                             autoFocus
                             onKeyDown={(e) => {
                               if (e.key === "Enter") handleSaveEdit(device.id);
@@ -281,7 +281,7 @@ export default function DevicesSettingsPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="shrink-0 size-8"
+                            className="shrink-0 size-11"
                             onClick={() => handleSaveEdit(device.id)}
                             disabled={updateDevice.isPending}
                             aria-label={t("saveNameAria")}
@@ -296,7 +296,7 @@ export default function DevicesSettingsPage() {
                       ) : (
                         <>
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                            <p className="min-w-0 break-words font-medium">{device.name}</p>
+                            <p className="min-w-0 text-base font-semibold [overflow-wrap:anywhere]">{device.name}</p>
                             {isCurrentDevice && (
                               <Badge variant="outline" className="text-xs">
                                 {t("thisDeviceBadge")}
@@ -344,7 +344,7 @@ export default function DevicesSettingsPage() {
                           {/* Device ID (shown when presence sensor is enabled) */}
                           {device.has_presence_sensor && (
                             <div className="flex items-center gap-1.5 mt-1">
-                              <code className="text-3xs text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded font-mono">
+                              <code className="min-w-0 text-xs [overflow-wrap:anywhere] text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded font-mono">
                                 {device.id.slice(0, 8)}...
                               </code>
                               <TooltipProvider>
@@ -353,7 +353,7 @@ export default function DevicesSettingsPage() {
                                     <Button
                                       variant="ghost"
                                       size="icon"
-                                      className="size-5"
+                                      className="size-11 shrink-0"
                                       onClick={() => handleCopyDeviceId(device.id)}
                                       aria-label={t("copyDeviceIdTooltip")}
                                     >
@@ -377,7 +377,7 @@ export default function DevicesSettingsPage() {
                     </div>
 
                     {!isEditing && (
-                    <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-4">
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-muted/40 p-2 sm:gap-3">
                     {/* Belongs to (RFC-017 §8.2): a child's own device opens
                         on their creature. A kiosk keeps the dashboard. */}
                     <Select
@@ -386,7 +386,7 @@ export default function DevicesSettingsPage() {
                       disabled={setOwner.isPending}
                     >
                       <SelectTrigger
-                        className="h-9 w-auto min-w-0 max-w-[16rem] gap-1.5"
+                        className="h-11 w-full min-w-0 gap-1.5 sm:w-auto sm:max-w-[16rem]"
                         aria-label={t("belongsToAria", { name: device.name })}
                         data-testid="device-owner"
                       >
@@ -410,7 +410,8 @@ export default function DevicesSettingsPage() {
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <div className="flex items-center">
+                            <div className="flex min-h-11 items-center gap-2">
+                              <span className="text-sm">{t("kioskBadge")}</span>
                               <Switch
                                 aria-label={t("kioskToggleAria", { name: device.name })}
                                 checked={device.is_kiosk ?? false}
@@ -450,7 +451,7 @@ export default function DevicesSettingsPage() {
 
                     {/* Actions */}
                     {!isEditing && (
-                      <div className="flex items-center gap-1">
+                      <div className="ml-auto flex items-center gap-1">
                         <Button
                           variant="ghost"
                           size="icon"

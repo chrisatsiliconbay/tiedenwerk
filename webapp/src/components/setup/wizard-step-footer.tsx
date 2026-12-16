@@ -63,32 +63,33 @@ export function WizardStepFooter({
   // hold for the longest translation rather than the shortest.
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 mt-8">
-      <div className="flex items-center gap-2">
+      <div className="flex max-w-full flex-wrap items-center gap-2">
         {backHref ? (
-          <Button variant="ghost" size="sm" onClick={() => router.push(backHref)} data-testid="wizard-back">
-            <ArrowLeft className="size-4 mr-2" />
+          <Button className="min-h-11" variant="ghost" size="sm" onClick={() => router.push(backHref)} data-testid="wizard-back">
+            <ArrowLeft className="size-4" />
             {t("back")}
           </Button>
         ) : (
           <span />
         )}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex max-w-full flex-wrap items-center gap-2">
         {showSkip && (
           <Button
+            className="min-h-11"
             variant="ghost"
             size="sm"
             onClick={leave}
             disabled={disabled}
             data-testid="wizard-skip"
           >
-            <X className="size-4 mr-2" />
+            <X className="size-4" />
             {t("skipStep")}
           </Button>
         )}
-        <Button onClick={goNext} disabled={disabled} data-testid="wizard-continue">
+        <Button className="h-auto min-h-11 max-w-full whitespace-normal" onClick={goNext} disabled={disabled} data-testid="wizard-continue">
           {nextLabel ?? t("continue")}
-          <ArrowRight className="size-4 ml-2" />
+          <ArrowRight className="size-4" />
         </Button>
       </div>
     </div>

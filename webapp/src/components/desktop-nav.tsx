@@ -57,7 +57,8 @@ export function DesktopNav() {
 
   return (
     <nav
-      className="hidden md:block fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border py-3"
+      className="signature-dock hidden md:block fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border py-3"
+      data-compact={iconsOnly ? "" : undefined}
       aria-label={tNav("main")}
     >
       {/* Scroll fade indicators */}
@@ -95,14 +96,14 @@ export function DesktopNav() {
           // covers the reserved strip exactly, leaving no gap for a scrolled
           // item to peek through.
           <div
-            className="absolute left-0 top-0 bottom-0 z-20 flex items-center overflow-hidden pl-4 pr-2 bg-card"
+            className={`absolute left-0 top-0 bottom-0 z-20 flex items-center overflow-hidden pr-2 bg-card ${iconsOnly ? "pl-2" : "pl-4"}`}
             style={{ width: "var(--nav-home-pin)" }}
           >
             <Link
               href="/"
               aria-current={isActive ? "page" : undefined}
-              className={`group relative flex min-h-[44px] flex-shrink-0 items-center gap-2 rounded-full px-4 py-2 transition-colors duration-200 lg:min-h-[48px] lg:px-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
-                isActive ? "bg-primary/[0.12] text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground"
+              className={`group relative flex min-h-[44px] flex-shrink-0 items-center gap-2 rounded-full ${iconsOnly ? "px-2" : "px-4 lg:px-5"} py-2 transition-colors duration-200 lg:min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
+                isActive ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"
               }`}
             >
               <HomeIcon className="size-4 lg:size-5" strokeWidth={1.75} />
@@ -163,7 +164,7 @@ export function DesktopNav() {
                 iconsOnly ? "min-w-[44px] flex-1 justify-center px-1" : "flex-shrink-0 px-4 lg:px-5"
               } ${
                 isActive
-                  ? "bg-primary/[0.12] text-primary"
+                  ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:bg-accent hover:text-foreground"
               }`}
             >

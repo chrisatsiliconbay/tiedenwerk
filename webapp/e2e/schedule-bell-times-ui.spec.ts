@@ -180,3 +180,25 @@ test("a lesson in a period without a bell time keeps its row in the grid", async
   // It is the first row: it rings before the 1st.
   await expect(page.locator("[data-period-row]").first()).toHaveAttribute("data-period-row", "9");
 });
+
+test("a narrow timetable keeps the hours and bell settings visible when scrolling to Friday", async ({ page }) => {
+  await open(page, "narrow", mira);
+  await page.setViewportSize({ width: 320, height: 844 });
+  const grid = page.locator("#timetable [role=region]");
+  const time = grid.locator("[data-period-row='1'] td").first();
+  const settings = page.locator("#timetable").getByRole("button", { name: "Klingelzeiten", exact: true });
+  await expect(time).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const x = (await time.boundingBox())!.x;
+  await grid.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+  await expect.poll(() => grid.evaluate(el => el.scrollLeft)).toBeGreaterThan(100);
+  await expect(grid.locator("thead th").last()).toBeInViewport();
+  expect((await time.boundingBox())!.x).toBeCloseTo(x, 0);
+  await expect(settings).toBeInViewport();
+  const dialog = await openDialog(page);
+  const first = dialog.locator("[data-period-edit='1']");
+  await expect(first.getByLabel("Beginn")).toBeVisible();
+  await expect(first.getByLabel("Ende")).toBeVisible();
+  expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

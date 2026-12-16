@@ -8,6 +8,14 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Device settings.** Camera and vehicle actions have more room on phones. Energy sensor names wrap, and adding a media player keeps the selection if saving fails.
+- **Calendar, weather, photos and Home Assistant.** Connection details wrap on phones. Location, units and photo sources have larger selectable rows, and weather units support arrow keys.
+- **Board settings.** Reorder widgets and navigation with the arrow keys. Screensaver preview and layouts are together at the top, and notification settings wrap on narrow screens.
+- **Settings.** People and devices have more space for names and actions on phones. The kiosk switch has a visible label, the active month has a check mark and integration permissions have larger targets.
+- **Settings.** Longer titles wrap in categories and search results. Use the arrow keys to browse matches and Escape to return to the search field.
+- **Family and leisure pages.** Pocket money and rewards share a colour-coded child selector. Game cards fit more compactly on phones, and video tiles distinguish available services from locked ones.
+- **Notes, photos, media and news.** Search fields leave room for their controls. Photo titles wrap, player controls fit narrow screens, and news sources can be selected with the keyboard.
+- **Nordic home screen.** The device pages share larger controls and camera retries fit narrow cards. Meal planning marks today, birthdays show the selected month’s count, and phones can switch recipe views and see names on the school schedule. The calendar highlights current events, tasks show counts per person, and shopping shows progress. The classic home screen now shows the Tiedenwerk wordmark and contour pattern on larger displays. Desktop navigation floats above the bottom edge, and the layout editor groups screen and editing controls in a toolbar.
 - **Recipe photos in AI assistants.** Assistants with meal write access can save a recipe with a photo, replace the photo or remove it while keeping the recipe.
 
 - **Energy: "House consumption includes the wallbox".** A new switch under the house-consumption sensor in the energy settings, on by default. On, the car is drawn as part of Home with its share and the house figure is unchanged; off, the cars' charging power is added on top of the house sensor. The energy page, the Home box and the assistant's energy answer all follow it (the assistant says `home_includes_wallbox: false` only when it is off). A house worked out from the other sensors already includes the car and is not changed.

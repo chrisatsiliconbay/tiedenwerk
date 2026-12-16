@@ -74,7 +74,8 @@ export function EventDetail({ event, person, calendarName, readOnly, repeatSumma
       {person && (
         <div className="flex items-center gap-3 text-muted-foreground">
           <User className="size-5 shrink-0" aria-hidden="true" />
-          <Badge variant="outline" style={{ borderColor: person.color, color: person.color }}>
+          <Badge variant="outline" className="min-w-0 gap-2 whitespace-normal [overflow-wrap:anywhere]">
+            <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: person.color }} aria-hidden="true" />
             {person.name}
           </Badge>
         </div>
@@ -96,10 +97,10 @@ export function EventDetail({ event, person, calendarName, readOnly, repeatSumma
       {readOnly && <p className="text-sm text-muted-foreground">{t("readOnlyHint")}</p>}
 
       {event.description && (
-        <p className="whitespace-pre-line break-words border-t pt-4 text-muted-foreground">{event.description}</p>
+        <p className="whitespace-pre-line [overflow-wrap:anywhere] border-t pt-4 leading-relaxed text-foreground">{event.description}</p>
       )}
 
-      {actions && <div className="flex gap-2 border-t pt-4">{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2 border-t pt-4 [&>button]:h-auto [&>button]:min-h-11 [&>button]:min-w-0 [&>button]:basis-28 [&>button]:whitespace-normal [&>button]:px-2 [&>button]:[overflow-wrap:anywhere]">{actions}</div>}
     </div>
   );
 }

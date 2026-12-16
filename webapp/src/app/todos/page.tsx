@@ -12,6 +12,7 @@ import { useFamilyTimeZone } from "@/hooks/use-creature-mood";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { LoadingStatus } from "@/components/loading-status";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { ErrorState } from "@/components/error-state";
@@ -108,6 +109,7 @@ export default function TodosPage() {
   const isLoading = !failed && (todosQuery.isLoading || peopleQuery.isLoading);
   const ready = !failed && !isLoading;
   const filtered = filterPerson !== "all" || filterStatus !== "all" || filterRecurrence !== "all";
+  const showEmptyAction = ready && !filtered && sortedTasks.length === 0;
 
   const handleRetry = () => {
     if (!todos) void todosQuery.refetch();
@@ -151,12 +153,12 @@ export default function TodosPage() {
             ) : undefined}
             backHref="/"
             className="mb-6"
-            actions={
+            actions={!showEmptyAction && (
               <Button size="sm" className="hidden min-h-11 gap-2 sm:inline-flex" onClick={form.openNew}>
                 <Plus className="size-4" aria-hidden="true" />
                 {t("newButton")}
               </Button>
-            }
+            )}
           />
 
           <TodoChildren
@@ -194,6 +196,7 @@ export default function TodosPage() {
           ) : isLoading ? (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
               <Card className="p-2">
+                <LoadingStatus />
                 <TodosSkeleton />
               </Card>
             </motion.div>
@@ -262,13 +265,9 @@ export default function TodosPage() {
 
         <TodoSheet form={form} people={people} onDelete={(id) => void handleDeleteTask(id)} />
 
-        {/* Mobile add FAB — desktop uses the header button */}
-        <FAB
-          icon={Plus}
-          onClick={form.openNew}
-          ariaLabel={t("newButton")}
-          className="sm:hidden"
-        />
+        {!showEmptyAction && (
+          <FAB icon={Plus} onClick={form.openNew} ariaLabel={t("newButton")} className="sm:hidden" />
+        )}
       </main>
     </TooltipProvider>
   );

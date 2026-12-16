@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { CalendarClock, Palette, PiggyBank, Plus, Settings2, ShoppingBag, Star } from "lucide-react";
-import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import { ChildChips } from "@/components/child-chips";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
@@ -20,7 +20,7 @@ import type { StageUp } from "@/lib/pocket-money/creature-reactions";
 import { CreatureLookEditor } from "@/components/pocket-money/creature-look-editor";
 import { hasDrawnArt, readLook, type AvatarStyle, type CreatureLook } from "@/lib/pocket-money/creatures";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { BOTTOM_SHEET } from "@/components/ui/sheet-placement";
+import { BOTTOM_SHEET, SHEET_HEADING } from "@/components/ui/sheet-placement";
 import { MoneyRequests } from "@/components/pocket-money/money-requests";
 import { HISTORY_MAX, HISTORY_PAGE, MoneyHistory } from "@/components/pocket-money/money-history";
 import { BalanceDisplay } from "@/components/pocket-money/balance-display";
@@ -398,33 +398,29 @@ export default function PocketMoneyPage() {
       {header}
 
       {accounts.length > 1 && (
-        <SegmentedControl
+        <ChildChips
+          label={t("chooseChild")}
           value={active.id}
-          // A second tap on the chosen tab sends "": keep it.
-          onValueChange={(v) => {
-            if (!v) return;
-            setActiveId(v);
+          options={accounts.map((account) => {
+            const person = people.find((p) => p.id === account.person_id);
+            return {
+              id: account.id,
+              name: person?.name ?? account.person_id.slice(0, 6),
+              color: person?.color ?? "#52736c",
+            };
+          })}
+          onChange={(id) => {
+            setActiveId(id);
             setHistoryShown(HISTORY_PAGE);
           }}
-          aria-label={t("chooseChild")}
-          className="max-w-full overflow-x-auto"
-        >
-          {accounts.map((a) => {
-            const p = people.find((pp) => pp.id === a.person_id);
-            return (
-              <SegmentedControlItem key={a.id} value={a.id} className="min-h-11 px-4">
-                {p?.name ?? a.person_id.slice(0, 6)}
-              </SegmentedControlItem>
-            );
-          })}
-        </SegmentedControl>
+        />
       )}
 
       <div className="flex flex-col items-center text-center space-y-3">
         {/* The creature's name, the child's own, above it -- shown only here,
             on the family's own screens. */}
         {creature && activeLook.name && (
-          <p className="text-2xl font-bold leading-tight" data-testid="creature-name">
+          <p className="max-w-full text-2xl font-bold leading-tight [overflow-wrap:anywhere]" data-testid="creature-name">
             {activeLook.name}
           </p>
         )}
@@ -586,14 +582,14 @@ export default function PocketMoneyPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-3">
-        <Button className="min-h-11" onClick={() => setGoalDialogOpen(true)} data-testid="add-goal">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Button className="h-auto min-h-11 whitespace-normal" onClick={() => setGoalDialogOpen(true)} data-testid="add-goal">
           <Plus className="size-4 mr-2" />
           {t("addGoal")}
         </Button>
         <Button
           variant="outline"
-          className="min-h-11"
+          className="h-auto min-h-11 whitespace-normal"
           onClick={() => setSpendDialogOpen(true)}
           data-testid="spend"
         >
@@ -675,11 +671,11 @@ export default function PocketMoneyPage() {
           className={`flex max-h-[min(90vh,calc(100dvh-2rem-var(--safety-banner-offset,0px)))] flex-col gap-0 p-0 sm:max-w-2xl ${BOTTOM_SHEET} max-sm:max-h-[min(85vh,var(--bottom-sheet-ceiling))]`}
           data-testid="look-sheet"
         >
-          <DialogHeader className="p-5 pb-3 text-left">
+          <DialogHeader className={SHEET_HEADING}>
             <DialogTitle>{t("changeLookTitle")}</DialogTitle>
             <DialogDescription>{t("changeLookDescription")}</DialogDescription>
           </DialogHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-6">
             {lookSheetOpen && creature && (
               <CreatureLookEditor
                 // A fresh draft each time the sheet opens, or per child.

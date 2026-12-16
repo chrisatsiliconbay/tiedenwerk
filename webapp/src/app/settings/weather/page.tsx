@@ -18,6 +18,7 @@ import { UNIT_LABELS, type UnitSystem } from "@/lib/weather-units";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Weather } from "@/components/widgets/weather";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { PageHeader } from "@/components/page-header";
 import { WeatherKeyCard } from "@/components/settings/install-key-cards";
 import { CityLocationPicker } from "@/components/settings/city-location-picker";
@@ -135,12 +136,12 @@ export default function WeatherSettingsPage() {
 
   return (
     <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-      <div className="relative z-10 max-w-2xl mx-auto">
+      <div className="relative z-10 max-w-3xl mx-auto [overflow-wrap:anywhere] [&_h1]:whitespace-normal [&_h1+div]:whitespace-normal max-[400px]:[&_h1]:text-lg">
         <PageHeader
           icon={Cloud}
           title={t("title")}
           subtitle={t("subtitle")}
-          className="mb-8"
+          className="mb-5"
         />
 
         {/* Without a key nothing else here works, so the card comes first. */}
@@ -158,37 +159,25 @@ export default function WeatherSettingsPage() {
           <Card className="p-4">
             <Label className="mb-1 block">{t("unitsLabel")}</Label>
             <p className="text-xs text-muted-foreground mb-3">{t("unitsHint")}</p>
-            <div
-              role="radiogroup"
+            <RadioGroup
+              value={unitSystem}
+              onValueChange={(value) => void handleUnitsChange(value as UnitSystem)}
               aria-label={t("unitsLabel")}
-              className="grid grid-cols-2 gap-2"
+              className="sm:grid-cols-2"
             >
-              {(["metric", "imperial"] as const).map((system) => {
-                const active = unitSystem === system;
-                return (
-                  <button
-                    key={system}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => handleUnitsChange(system)}
-                    className={`rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
-                      active
-                        ? "border-primary bg-primary/10"
-                        : "border-border hover:bg-muted/40"
-                    }`}
-                  >
-                    <span className="block text-sm font-medium">
-                      {t(system === "metric" ? "unitsMetric" : "unitsImperial")}
-                    </span>
-                    <span className="block text-xs text-muted-foreground tabular-nums">
+              {(["metric", "imperial"] as const).map((system) => (
+                <div key={system} className="settings-choice">
+                  <RadioGroupItem id={`units-${system}`} value={system} />
+                  <Label htmlFor={`units-${system}`}>
+                    <span>{t(system === "metric" ? "unitsMetric" : "unitsImperial")}</span>
+                    <span className="text-xs font-normal text-muted-foreground tabular-nums">
                       {UNIT_LABELS[system].temperature} · {UNIT_LABELS[system].speed} ·{" "}
                       {UNIT_LABELS[system].distance}
                     </span>
-                  </button>
-                );
-              })}
-            </div>
+                  </Label>
+                </div>
+              ))}
+            </RadioGroup>
           </Card>
         </motion.div>
 
@@ -202,7 +191,7 @@ export default function WeatherSettingsPage() {
           <Button
             onClick={handleSave}
             disabled={!hasChanges || isSaving}
-            className="w-full"
+            className="h-auto min-h-11 w-full whitespace-normal"
           >
             {isSaving ? (
               <>
@@ -236,7 +225,7 @@ export default function WeatherSettingsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
         >
-          <div className="flex items-center justify-between mb-3 px-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
             <h2 className="text-sm font-medium text-muted-foreground">
               {t("previewHeading")}
             </h2>

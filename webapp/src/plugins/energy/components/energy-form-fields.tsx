@@ -76,17 +76,17 @@ export function EntitySelector({
     <div className="flex flex-col gap-2">
       <Label>{label}</Label>
       <Select value={value || "__none__"} onValueChange={handleChange}>
-        <SelectTrigger>
+        <SelectTrigger aria-label={label} className="h-auto min-h-11 min-w-0 whitespace-normal text-left [&>span]:min-w-0 [&>span]:line-clamp-none [&>span]:[overflow-wrap:anywhere]">
           <SelectValue placeholder={t("entityPlaceholder")} />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="max-w-[calc(100vw-2rem)]">
           <div className="flex items-center px-2 pb-2">
             <Search className="size-4 mr-2 text-muted-foreground" />
             <Input
               placeholder={t("searchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-8"
+              className="h-11"
             />
           </div>
           <SelectItem value="__none__">{t("noneOption")}</SelectItem>
@@ -95,7 +95,7 @@ export function EntitySelector({
             .slice(0, 50)
             .map((entity) => (
               <SelectItem key={entity.entity_id} value={entity.entity_id}>
-                <div className="flex flex-col">
+                <div className="flex min-w-0 flex-col [overflow-wrap:anywhere]">
                   <span>{entity.name}</span>
                   <span className="text-xs text-muted-foreground">
                     {entity.entity_id}
@@ -181,12 +181,12 @@ export function ChartEntityEditor({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <Label>{label}</Label>
           <p className="text-xs text-muted-foreground">{description}</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => setShowAddDialog(true)}>
+        <Button variant="outline" size="sm" className="min-h-11" onClick={() => setShowAddDialog(true)}>
           <Plus className="size-4 mr-1" />
           {t("chartAddButton")}
         </Button>
@@ -197,19 +197,20 @@ export function ChartEntityEditor({
           {entities.map((entity, index) => (
             <div
               key={`${entity.entity_id}-${index}`}
-              className="flex items-center gap-2 p-2 rounded-lg border bg-muted/30"
+              className="flex flex-wrap items-center gap-2 rounded-xl border bg-muted/30 p-2"
             >
               <div className="size-4 rounded-full shrink-0" style={{ backgroundColor: entity.color }} />
-              <div className="flex-1 min-w-0">
+              <div className="min-w-0 flex-1 basis-36">
                 <Input
                   value={entity.label}
                   onChange={(e) => updateEntity(index, { label: e.target.value })}
-                  className="h-7 text-sm"
+                  aria-label={t("chartLabelPlaceholder")}
+                  className="h-11 text-sm"
                   placeholder={t("chartLabelPlaceholder")}
                 />
               </div>
               <Select value={entity.color} onValueChange={(v) => updateEntity(index, { color: v })}>
-                <SelectTrigger className="w-20 h-7">
+                <SelectTrigger className="ml-auto h-11 w-20" aria-label={t("chartColor")}>
                   <div className="size-3 rounded-full" style={{ backgroundColor: entity.color }} />
                 </SelectTrigger>
                 <SelectContent>
@@ -223,7 +224,7 @@ export function ChartEntityEditor({
                   ))}
                 </SelectContent>
               </Select>
-              <Button variant="ghost" size="icon" className="size-7 shrink-0" onClick={() => removeEntity(index)} aria-label={t("chartRemoveAria")}>
+              <Button variant="ghost" size="icon" className="size-11 shrink-0" onClick={() => removeEntity(index)} aria-label={t("chartRemoveAria")}>
                 <X className="size-4" />
               </Button>
             </div>
@@ -245,7 +246,7 @@ export function ChartEntityEditor({
               placeholder={t("chartEntitySearchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-8 border-0 p-0 focus-visible:ring-0"
+              className="h-11 border-0 p-0 focus-visible:ring-0"
             />
           </div>
           <div className="max-h-40 overflow-y-auto flex flex-col gap-1">
@@ -257,21 +258,21 @@ export function ChartEntityEditor({
                   newEntity.entity_id === entity.entity_id ? "bg-muted" : ""
                 }`}
               >
-                <div className="font-medium truncate">{entity.name}</div>
-                <div className="text-xs text-muted-foreground truncate">{entity.entity_id}</div>
+                <div className="font-medium [overflow-wrap:anywhere]">{entity.name}</div>
+                <div className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{entity.entity_id}</div>
               </button>
             ))}
           </div>
           {newEntity.entity_id && (
-            <div className="flex items-center gap-2 pt-2 border-t">
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t">
               <Input
                 placeholder={t("chartLabelPlaceholder")}
                 value={newEntity.label}
                 onChange={(e) => setNewEntity(prev => ({ ...prev, label: e.target.value }))}
-                className="h-8 flex-1"
+                className="h-11 min-w-0 flex-1 basis-36"
               />
               <Select value={newEntity.color} onValueChange={(v) => setNewEntity(prev => ({ ...prev, color: v }))}>
-                <SelectTrigger className="w-20 h-8">
+                <SelectTrigger className="h-11 w-20" aria-label={t("chartColor")}>
                   <div className="size-3 rounded-full" style={{ backgroundColor: newEntity.color }} />
                 </SelectTrigger>
                 <SelectContent>
@@ -287,7 +288,7 @@ export function ChartEntityEditor({
               </Select>
             </div>
           )}
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
               variant="ghost"
               size="sm"
@@ -299,7 +300,7 @@ export function ChartEntityEditor({
             >
               {t("chartCancelButton")}
             </Button>
-            <Button size="sm" onClick={addEntity} disabled={!newEntity.entity_id}>
+            <Button size="sm" className="min-h-11" onClick={addEntity} disabled={!newEntity.entity_id}>
               {t("chartAddInline")}
             </Button>
           </div>

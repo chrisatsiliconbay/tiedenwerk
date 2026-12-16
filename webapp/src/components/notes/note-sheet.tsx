@@ -29,7 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
-import { BOTTOM_SHEET } from "@/components/ui/sheet-placement";
+import { BOTTOM_SHEET, SHEET_HEADING, SHEET_ACTIONS } from "@/components/ui/sheet-placement";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import type { NoteActions } from "./use-note-actions";
 
@@ -169,23 +169,23 @@ export function NoteSheet({ sheet, actions }: { sheet: NoteSheetState; actions: 
             (event.currentTarget as HTMLElement | null)?.focus();
           }}
         >
-          <DialogHeader className="p-6 pb-2 text-left">
+          <DialogHeader className={SHEET_HEADING}>
             <DialogTitle>{editing ? t("sheetEditTitle") : t("sheetNewTitle")}</DialogTitle>
           </DialogHeader>
 
-          <div className="flex flex-col gap-5 px-6 pb-4 pt-2">
+          <div className="flex flex-col gap-5 px-4 pb-4 pt-2 sm:px-6">
             {!editing && (
               <SegmentedControl
                 value={f.mode}
                 onValueChange={(v) => switchMode(v as NoteSheetFields["mode"])}
                 aria-label={t("modeLabel")}
-                className="h-11 self-start"
+                className="h-auto max-w-full flex-wrap self-start"
               >
-                <SegmentedControlItem value="typed" className="min-h-9 gap-2 px-4">
+                <SegmentedControlItem value="typed" className="min-h-11 gap-2 px-2 sm:px-4">
                   <Type className="size-4" aria-hidden="true" />
                   {t("modeWrite")}
                 </SegmentedControlItem>
-                <SegmentedControlItem value="drawn" className="min-h-9 gap-2 px-4">
+                <SegmentedControlItem value="drawn" className="min-h-11 gap-2 px-2 sm:px-4">
                   <PenLine className="size-4" aria-hidden="true" />
                   {t("modeDraw")}
                 </SegmentedControlItem>
@@ -262,7 +262,7 @@ export function NoteSheet({ sheet, actions }: { sheet: NoteSheetState; actions: 
 
           </div>
 
-          <div className="sticky bottom-0 flex items-center justify-end gap-2 border-t bg-background px-6 py-4">
+          <div className={`sticky bottom-0 ${SHEET_ACTIONS}`}>
             {/* Delete lives here, not on the card, and in the footer so a tall
                 drawing never pushes it out of reach. It asks first and then
                 offers an undo; the question opens over the sheet, and the
@@ -271,7 +271,7 @@ export function NoteSheet({ sheet, actions }: { sheet: NoteSheetState; actions: 
             {editing && (
               <Button
                 variant="ghost"
-                className="min-h-11 min-w-11 gap-2 px-2 text-destructive hover:text-destructive sm:mr-auto"
+                className="mr-auto min-h-11 min-w-11 gap-2 px-2 text-destructive hover:text-destructive"
                 aria-label={t("deleteAria")}
                 onClick={() => actions.askDelete(editing, close)}
               >

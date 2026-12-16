@@ -170,6 +170,7 @@ test("a new layout for the kitchen screen starts from the built-in one and opens
   // No screen shows it, so the editor says so and offers the kitchen.
   await expect(page.getByTestId("editor-unused")).toBeVisible();
   await expect(page.getByTestId("editor-unused-assign")).toBeVisible();
+  await expect(page.getByTestId("editor-unused-assign")).toContainText("Küche");
 
   layoutId = psql(`SELECT id FROM layouts WHERE family_id = '${famId}' AND name = ${sqlText(NAME)}`);
   expect(layoutId).toMatch(/^[0-9a-f-]{36}$/);
@@ -195,6 +196,7 @@ test("assigned to the kitchen in Settings → Devices, the layout counts one scr
   await expect(deviceRow(page, String(deviceJson.id)).getByTestId("device-layout")).toBeVisible();
   await expect(deviceRow(page, String(deviceJson.id)).getByTestId("device-layout-no-defaults")).toHaveCount(0);
   await kitchen.getByTestId("device-layout").click();
+  await expect(page.getByRole("option", { name: NAME, exact: true })).toHaveAccessibleDescription("1080 × 1920 · portrait");
   await page.getByRole("option", { name: NAME, exact: true }).click();
   await expect.poll(() => psql(`SELECT layout_id FROM devices WHERE id = '${kitchenId}'`)).toBe(layoutId);
   await expect(kitchen.getByTestId("device-layout")).toContainText(NAME);

@@ -82,14 +82,14 @@ export function MealWeekList({
             <Card
               key={date}
               ref={isToday ? todayRef : undefined}
-              className={`scroll-mt-[calc(var(--safe-top,0px)+1rem)] ${isToday ? "ring-2 ring-primary/50" : ""}`}
+              className={`scroll-mt-[calc(var(--safe-top,0px)+1rem)] ${isToday ? "ring-2 ring-primary/60" : ""}`}
             >
               <CardContent className="p-3">
-                <div className="mb-2 flex items-center justify-between">
+                <div className="mb-3 flex items-center justify-between border-b border-border/60 pb-2">
                   <h3 className={TYPE.section} aria-current={isToday ? "date" : undefined}>
                     {d.toLocaleDateString(intlLocale, { weekday: "short", day: "numeric", month: "short" })}
                     {isToday && (
-                      <Badge variant="secondary" className="ml-2 align-middle font-sans">
+                      <Badge variant="secondary" className="ml-2 bg-primary align-middle font-sans text-primary-foreground">
                         {t("todayBadge")}
                       </Badge>
                     )}
@@ -97,7 +97,7 @@ export function MealWeekList({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-11 -my-2 -mr-2"
+                    className="size-11 -my-1 rounded-full bg-primary/10 text-primary"
                     onClick={() => handleAddClick(date, suggestedMealType(dayEntries))}
                     aria-label={t("addToDayAria", { day: d.toLocaleDateString(intlLocale, { weekday: "long", day: "numeric", month: "long" }) })}
                   >

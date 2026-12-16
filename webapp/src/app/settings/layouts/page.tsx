@@ -177,21 +177,21 @@ function LayoutRow({
                 .join(" · ")}
         </p>
       </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-1">
-        <Button variant="outline" size="sm" className="gap-1.5" asChild>
+      <div className="flex flex-wrap items-center gap-1 sm:max-w-[55%] sm:justify-end">
+        <Button variant="outline" size="sm" className="min-h-11 gap-1.5" asChild>
           <Link href={`/settings/layouts/${layout.id}`} data-testid="layout-edit" aria-label={t("editAria", { name: layout.name })}>
             <Pencil className="size-4" aria-hidden="true" />
             {t("edit")}
           </Link>
         </Button>
-        <Button variant="ghost" size="sm" className="gap-1.5" onClick={onDuplicate} data-testid="layout-duplicate" aria-label={t("duplicateAria", { name: layout.name })}>
+        <Button variant="ghost" size="sm" className="min-h-11 gap-1.5" onClick={onDuplicate} data-testid="layout-duplicate" aria-label={t("duplicateAria", { name: layout.name })}>
           <Copy className="size-4" aria-hidden="true" />
           {t("duplicate.button")}
         </Button>
         <Button
           variant="ghost"
           size="sm"
-          className="gap-1.5 text-destructive hover:text-destructive"
+          className="min-h-11 gap-1.5 text-destructive hover:text-destructive"
           onClick={onDelete}
           data-testid="layout-delete"
           aria-label={t("deleteAria", { name: layout.name })}

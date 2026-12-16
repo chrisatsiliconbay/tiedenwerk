@@ -138,8 +138,8 @@ export function AmountDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={`sm:max-w-sm ${BOTTOM_SHEET}`}>
-        <DialogHeader>
+      <DialogContent className={`sm:max-w-sm ${BOTTOM_SHEET} max-sm:px-4 max-sm:pb-[calc(1rem+var(--modal-safe-bottom,env(safe-area-inset-bottom,0px)))]`}>
+        <DialogHeader className="text-left">
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>

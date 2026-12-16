@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BOTTOM_SHEET } from "@/components/ui/sheet-placement";
+import { BOTTOM_SHEET, SHEET_HEADING, SHEET_ACTIONS } from "@/components/ui/sheet-placement";
 import { CATEGORIES } from "@/lib/shopping-categories";
 import { UNITS, canStepDown, parseAmountInput, stepAmount, unitMessageId } from "@/lib/shopping-list";
 import type { OfflineShoppingItem } from "@/hooks/use-offline-shopping";
@@ -117,7 +117,7 @@ export function ShoppingItemSheet({ item, onOpenChange, intlLocale, onSave, onDe
         }}
         data-testid="shopping-item-sheet"
       >
-        <DialogHeader className="p-6 pb-0">
+        <DialogHeader className={SHEET_HEADING}>
           <div className="flex items-center gap-3">
             {item.image_url ? (
               <div className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-muted">
@@ -144,7 +144,7 @@ export function ShoppingItemSheet({ item, onOpenChange, intlLocale, onSave, onDe
         </DialogHeader>
 
         <ScrollArea className="min-h-0 flex-1">
-          <div className="flex flex-col gap-5 p-6 pt-5">
+          <div className="flex flex-col gap-5 px-4 pb-5 pt-3 sm:px-6">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={`${ids}-name`}>{t("sheet.name")}</Label>
               <Input
@@ -162,7 +162,7 @@ export function ShoppingItemSheet({ item, onOpenChange, intlLocale, onSave, onDe
 
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={`${ids}-amount`}>{t("sheet.amount")}</Label>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
                   variant="outline"
@@ -184,7 +184,7 @@ export function ShoppingItemSheet({ item, onOpenChange, intlLocale, onSave, onDe
                     setProblem(null);
                   }}
                   aria-invalid={problem === "amount" || !parsed.ok || undefined}
-                  className="h-11 w-24 text-center tabular-nums"
+                  className="h-11 min-w-0 flex-[1_1_6rem] text-center tabular-nums"
                   autoComplete="off"
                   data-testid="shopping-sheet-amount"
                 />
@@ -200,7 +200,7 @@ export function ShoppingItemSheet({ item, onOpenChange, intlLocale, onSave, onDe
                   <Plus className="size-4" />
                 </Button>
                 <Select value={unit} onValueChange={setUnit}>
-                  <SelectTrigger className="h-11 min-w-0 flex-1" aria-label={t("sheet.unit")}>
+                  <SelectTrigger className="h-auto min-h-11 min-w-0 flex-[1_0_8rem] whitespace-normal text-left [overflow-wrap:anywhere] [&>span]:line-clamp-none" aria-label={t("sheet.unit")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -293,7 +293,7 @@ export function ShoppingItemSheet({ item, onOpenChange, intlLocale, onSave, onDe
           </div>
         </ScrollArea>
 
-        <div className="flex items-center gap-2 border-t p-4 sm:px-6">
+        <div className={SHEET_ACTIONS}>
           <Button
             type="button"
             variant="outline"

@@ -51,11 +51,9 @@ function TilesSkeleton({ count }: { count: number }) {
 }
 
 /**
- * /energy: what the house does right now (a line, then the flow of only what
- * the family has), the period's figures beside it on a landscape screen and
- * under it on a phone, then the charts, the rest of the period's figures and
- * the battery's. Money appears only where a price was entered, in the
- * family's currency.
+ * The period selector and charts come first. The live flow and the period's
+ * figures sit side by side on wide screens and stack on phones. Only show
+ * money for configured prices, in the family's currency.
  */
 export function EnergyPage() {
   const t = useTranslations("energy");
@@ -132,16 +130,16 @@ export function EnergyPage() {
     const Icon = connected ? Sun : Zap;
     return (
       <Card>
-        <CardContent className="p-8 text-center">
-          <Icon className="mx-auto mb-4 size-12 text-muted-foreground opacity-50" />
+        <CardContent className="px-4 py-8 text-center sm:px-8">
+          <Icon className="mx-auto mb-4 size-16 rounded-2xl bg-primary/10 p-4 text-primary" />
           <h2 className={`mb-2 ${TYPE.section}`}>{connected ? t("notConfiguredTitle") : t("notConnectedTitle")}</h2>
           <p className="mb-6 text-muted-foreground">{connected ? t("notConfiguredDescription") : t("notConnectedDescription")}</p>
-          <Link href={connected ? "/settings/energy" : "/settings/homeassistant"}>
-            <Button>
+          <Button asChild className="h-auto min-h-11 whitespace-normal rounded-xl">
+            <Link href={connected ? "/settings/energy" : "/settings/homeassistant"}>
               <Settings className="mr-2 size-4" />
               {connected ? t("notConfiguredAction") : t("notConnectedAction")}
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </CardContent>
       </Card>
     );
@@ -149,9 +147,9 @@ export function EnergyPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <SegmentedControl data-testid="energy-period" value={period} onValueChange={(v) => setPeriod(v as TimePeriod)} className="h-auto w-full sm:w-auto sm:self-start" aria-label={t("periodAria")}>
+      <SegmentedControl data-testid="energy-period" value={period} onValueChange={(v) => setPeriod(v as TimePeriod)} className="household-switch h-auto w-full flex-wrap sm:w-auto sm:self-start" aria-label={t("periodAria")}>
         {PERIODS.map((p) => (
-          <SegmentedControlItem key={p} value={p} className="min-h-11 flex-1 px-4">
+          <SegmentedControlItem key={p} value={p} className="min-h-11 flex-1 px-2 sm:px-4">
             {p === "today" ? t("tabToday") : p === "week" ? t("tabWeek") : p === "month" ? t("tabMonth") : t("tabYear")}
           </SegmentedControlItem>
         ))}

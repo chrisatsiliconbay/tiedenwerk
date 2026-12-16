@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
+import { MapPin } from "lucide-react";
+import { WizardHeading } from "@/components/setup/wizard-heading";
 import { WizardProgress } from "@/components/setup/wizard-progress";
 import { WizardStepFooter } from "@/components/setup/wizard-step-footer";
 import { HolidayRegionPicker } from "@/components/settings/holiday-region-picker";
@@ -90,9 +92,8 @@ export default function SetupRegionPage() {
     <>
       <WizardProgress current="region" />
       <Card>
-        <CardContent className="p-6 md:p-8">
-          <h1 className="text-2xl font-display tracking-tight mb-2">{t("title")}</h1>
-          <p className="text-muted-foreground text-sm mb-6">{t("description")}</p>
+        <CardContent className="p-4 sm:p-6 md:p-8">
+          <WizardHeading icon={MapPin} title={t("title")} description={t("description")} />
 
           <div className="mb-6" data-testid="setup-language">
             <p className="text-sm font-medium mb-2">{t("languageLabel")}</p>

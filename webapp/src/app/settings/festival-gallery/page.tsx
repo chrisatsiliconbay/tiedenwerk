@@ -66,7 +66,7 @@ export default function FestivalGalleryPage() {
             return (
               <li key={id}>
                 <Card className={`h-full p-4 ${active ? "ring-2 ring-primary" : ""}`} data-testid={`gallery-${id}`} data-drawn={kit ? (kit.draft ? "draft" : "yes") : "no"}>
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h2 className="font-display text-lg font-semibold">{theme(`festivalName.${id}` as never)}</h2>
                       <p className="text-xs text-muted-foreground">{theme(`festivalWhen.${id}` as never)}</p>
@@ -75,7 +75,7 @@ export default function FestivalGalleryPage() {
                       {kit ? (kit.draft ? t("draft") : t("drawn")) : t("notDrawn")}
                     </span>
                   </div>
-                  <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+                  <dl className="mt-3 grid grid-cols-[minmax(0,35%)_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm [overflow-wrap:anywhere]">
                     <dt className="text-muted-foreground">{t("dates")}</dt>
                     <dd data-testid={`gallery-${id}-dates`}>{windows.length ? windows.map((w) => (w.start === w.end ? w.start : `${w.start} – ${w.end}`)).join(", ") : t("noDates")}</dd>
                     <dt className="text-muted-foreground">{t("preTicked")}</dt>
@@ -85,7 +85,7 @@ export default function FestivalGalleryPage() {
                         <dt className="text-muted-foreground">{t("visitor")}</dt>
                         <dd>{kit.visitor ? kit.visitor.archetype : t("none")}</dd>
                         <dt className="text-muted-foreground">{t("wash")}</dt>
-                        <dd className="flex items-center gap-3">
+                        <dd className="flex flex-wrap items-center gap-3">
                           <Swatches label={t("light")} colours={kit.wash.light} />
                           <Swatches label={t("dark")} colours={kit.wash.dark} />
                         </dd>
@@ -107,7 +107,7 @@ export default function FestivalGalleryPage() {
                           label={`${theme(`festivalName.${id}` as never)}: ${t("outfit")}`}
                         />
                       )}
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-2 [&>button]:min-h-11">
                         <Button
                           type="button"
                           size="sm"

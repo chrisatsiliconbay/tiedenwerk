@@ -390,12 +390,12 @@ export default function PeopleSettingsPage() {
   if (isLoading) {
     return (
       <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-        <div className="relative z-10 max-w-2xl mx-auto">
+        <div className="relative z-10 max-w-3xl mx-auto">
           <PageHeader
             icon={Users}
             title={t("title")}
             subtitle={<Skeleton className="h-4 w-20" />}
-            className="mb-8"
+            className="mb-5 max-[400px]:[&_h1]:text-lg [&_h1]:whitespace-normal [&_h1]:[overflow-wrap:anywhere] [&_h1+div]:whitespace-normal"
           />
           <Card className="divide-y divide-border/50">
             {[1, 2, 3].map((i) => (
@@ -417,7 +417,7 @@ export default function PeopleSettingsPage() {
   if (error) {
     return (
       <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-        <div className="relative z-10 max-w-2xl mx-auto">
+        <div className="relative z-10 max-w-3xl mx-auto">
           <Card className="p-8 text-center">
             <Users className="size-12 mx-auto mb-3 text-destructive opacity-50" />
             <p className="text-destructive font-medium">{t("loadErrorTitle")}</p>
@@ -440,24 +440,24 @@ export default function PeopleSettingsPage() {
 
   return (
     <main id="main-content" className="min-h-page p-4 md:p-8 md:pt-20 relative safe-area-inset">
-      <div className="relative z-10 max-w-2xl mx-auto">
+      <div className="relative z-10 max-w-3xl mx-auto">
         {/* Header + Add Dialog */}
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
           <PageHeader
             icon={Users}
             title={t("title")}
             subtitle={t("subtitleCount", { count: people.length })}
-            className="mb-8"
+            className="mb-5 max-[400px]:[&_h1]:text-lg [&_h1]:whitespace-normal [&_h1]:[overflow-wrap:anywhere] [&_h1+div]:whitespace-normal"
             actions={
               <DialogTrigger asChild>
-                <Button size="sm" className="flex-shrink-0">
+                <Button size="sm" className="min-h-11 flex-shrink-0">
                   <Plus className="size-4 mr-1" />
                   {t("addButton")}
                 </Button>
               </DialogTrigger>
             }
           />
-            <DialogContent className="max-w-md">
+            <DialogContent className="max-h-[85dvh] max-w-md overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>{t("addDialogTitle")}</DialogTitle>
                 <DialogDescription>
@@ -553,7 +553,7 @@ export default function PeopleSettingsPage() {
                   transition={{ delay: index * 0.05 }}
                   // The birthdays page links a member's birthday here (#person-<id>).
                   id={`person-${person.id}`}
-                  className="flex scroll-mt-24 items-center gap-4 p-4 target:bg-primary/10"
+                  className="grid scroll-mt-24 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 p-4 target:bg-primary/10 min-[460px]:grid-cols-[auto_minmax(0,1fr)_auto]"
                 >
                   {/* Avatar */}
                   <div
@@ -582,8 +582,8 @@ export default function PeopleSettingsPage() {
 
                   {/* Name */}
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="font-medium text-lg">{person.name}</p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <p className="min-w-0 text-lg font-semibold leading-snug [overflow-wrap:anywhere]">{person.name}</p>
                       {person.is_child && (
                         <Badge variant="secondary" className="text-xs gap-1">
                           <GraduationCap className="size-3" />
@@ -620,7 +620,7 @@ export default function PeopleSettingsPage() {
                       phone puts a destructive action inside the same thumb sweep
                       as the common one (audit KB-15). A separator and a wider
                       gap before delete make the two distinct targets. */}
-                  <div className="flex items-center gap-1">
+                  <div className="col-span-full flex items-center justify-end gap-1 min-[460px]:col-span-1">
                     <Dialog
                       open={editingPerson?.id === person.id}
                       onOpenChange={(open) => {
@@ -637,7 +637,7 @@ export default function PeopleSettingsPage() {
                           <Pencil className="size-4" />
                         </Button>
                       </DialogTrigger>
-                      <DialogContent className="max-w-md">
+                      <DialogContent className="max-h-[85dvh] max-w-md overflow-y-auto">
                         <DialogHeader>
                           <DialogTitle>{t("editDialogTitle")}</DialogTitle>
                         </DialogHeader>
@@ -722,7 +722,7 @@ export default function PeopleSettingsPage() {
                       confirmLabel={t("deleteConfirm")}
                       onConfirm={() => handleDeletePerson(person.id)}
                     >
-                      <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" aria-label={t("deleteAria")}>
+                      <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" aria-label={`${t("deleteAria")} · ${person.name}`}>
                         <Trash2 className="size-4" />
                       </Button>
                     </ConfirmDestructive>

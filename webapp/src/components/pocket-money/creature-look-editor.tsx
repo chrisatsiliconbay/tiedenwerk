@@ -212,10 +212,10 @@ export function CreatureLookEditor({ species, tier, style, look, owned, childNam
   const defaultHair = species === "princess" ? "long" : "short";
 
   return (
-    <div className="grid gap-5 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:items-start" data-testid="look-editor">
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:items-start" data-testid="look-editor">
       {/* The preview stays in view while the choices scroll past. */}
-      <div className="sticky top-0 z-10 -mx-1 flex flex-col items-center gap-1 rounded-2xl bg-background px-1 pb-2 pt-1 sm:top-2">
-        <p className="min-h-7 text-xl font-bold" data-testid="look-preview-name">
+      <div className="[@media(min-height:640px)]:sticky top-0 z-10 -mx-1 flex flex-col items-center gap-1 rounded-2xl bg-background px-1 pb-2 pt-1 sm:top-2">
+        <p className="min-h-7 max-w-full text-center text-xl font-bold [overflow-wrap:anywhere]" data-testid="look-preview-name">
           {cleanName(draft.name ?? "")}
         </p>
         <span ref={preview} className="creature-body" style={{ width: 140, height: 140 }} onAnimationEnd={(e) => e.currentTarget.classList.remove("creature-pop")}>
@@ -306,7 +306,7 @@ export function CreatureLookEditor({ species, tier, style, look, owned, childNam
           </Button>
         </div>
 
-        <div className="sticky bottom-0 -mx-1 flex gap-2 bg-background px-1 py-3">
+        <div className="sticky bottom-0 -mx-1 flex flex-wrap gap-2 border-t border-border bg-background px-1 py-3 [&>button]:h-auto [&>button]:min-h-11 [&>button]:whitespace-normal">
           <Button type="button" variant="ghost" className="flex-1" onClick={onCancel}>
             {t("lookEditor.cancel")}
           </Button>

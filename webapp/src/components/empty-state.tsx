@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import { Loader2, Plus, type LucideIcon } from "lucide-react";
+import { TYPE } from "@/components/type-scale";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +15,7 @@ interface EmptyStateProps {
     disabled?: boolean;
     loading?: boolean;
   };
+  children?: ReactNode;
   className?: string;
 }
 
@@ -21,28 +24,32 @@ export function EmptyState({
   title,
   description,
   action,
+  children,
   className,
 }: EmptyStateProps) {
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/40 px-6 py-12 text-center",
+        "flex flex-col items-center justify-center min-w-0 gap-3 rounded-2xl border border-border/70 bg-card/70 px-4 py-8 text-center [overflow-wrap:anywhere] sm:px-6 sm:py-12",
         className
       )}
     >
-      <span className="icon-badge" style={{ background: "hsl(var(--primary) / 0.10)" }}>
+      <span className="rounded-2xl bg-month-primary/10 p-3 text-primary ring-1 ring-inset ring-month-primary/10">
         <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
       </span>
-      <p className="font-display text-lg font-semibold">{title}</p>
-      {description && (
-        <p className="max-w-[30ch] text-sm text-muted-foreground">{description}</p>
-      )}
+      <div className="max-w-full space-y-1.5">
+        <p className={cn(TYPE.section, "text-balance")}>{title}</p>
+        {description && (
+          <p className={cn(TYPE.meta, "mx-auto max-w-[42ch] text-pretty leading-relaxed")}>{description}</p>
+        )}
+      </div>
       {action && (
         <Button
           variant={action.variant || "link"}
           onClick={action.onClick}
           disabled={action.disabled || action.loading}
-          className="mt-1"
+          aria-busy={action.loading || undefined}
+          className="mt-1 h-auto min-h-11 max-w-full whitespace-normal"
         >
           {action.loading ? (
             <Loader2 className="size-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
@@ -51,9 +58,10 @@ export function EmptyState({
               <Plus className="size-4" strokeWidth={1.75} aria-hidden="true" />
             )
           )}
-          {action.label}
+          <span className="min-w-0">{action.label}</span>
         </Button>
       )}
+      {children}
     </div>
   );
 }
