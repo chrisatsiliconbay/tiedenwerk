@@ -198,7 +198,7 @@ export function NotesWidget({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="mt-1 size-11 shrink-0 opacity-70 transition-opacity can-hover:opacity-0 can-hover:group-hover:opacity-100 can-hover:group-focus-within:opacity-100"
+                      className="hit-44 mt-1 size-11 shrink-0 opacity-70 transition-opacity can-hover:opacity-0 can-hover:group-hover:opacity-100 can-hover:group-focus-within:opacity-100"
                       data-testid="notes-widget-delete"
                       onClick={() => actions.askDelete(note)}
                       aria-label={t("deleteAria")}

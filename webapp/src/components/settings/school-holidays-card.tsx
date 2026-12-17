@@ -134,7 +134,7 @@ export function SchoolHolidaysCard() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-11 text-muted-foreground hover:text-foreground"
+                    className="hit-44 size-11 text-muted-foreground hover:text-foreground"
                     onClick={() => openEditHolidayDialog(holiday)}
                     aria-label={t("editHolidayAria", { name: holiday.name })}
                   >
@@ -143,7 +143,7 @@ export function SchoolHolidaysCard() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-11 text-destructive hover:text-destructive"
+                    className="hit-44 size-11 text-destructive hover:text-destructive"
                     onClick={() => handleDeleteHoliday(holiday.id)}
                     aria-label={t("deleteHolidayAria", { name: holiday.name })}
                   >
