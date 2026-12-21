@@ -93,6 +93,8 @@ const NOT_SCREENS: Record<string, string> = {
 
 /** Screens that show the family's days and times: check 4 applies to every line. */
 const SCREENS = [
+  // Gravitt family fork: the category views and the "coming up" peek read events here.
+  "hooks/use-family-items.ts",
   "app/calendar/page.tsx",
   "components/calendar/week-view.tsx",
   "components/calendar/month-view.tsx",
