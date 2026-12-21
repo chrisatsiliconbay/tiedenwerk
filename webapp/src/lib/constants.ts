@@ -42,7 +42,8 @@ import {
  * on the page that's the nav's own target traps users without a way
  * out (no back button on a kiosk).
  */
-export const NO_NAV_PATHS = ["/join", "/einkaufen", "/setup"] as const;
+// "/tv": Gravitt family fork, the living-room TV board (app/tv): full screen, and it is what the TV shows, so no screensaver over it either.
+export const NO_NAV_PATHS = ["/join", "/einkaufen", "/setup", "/tv"] as const;
 
 /**
  * True when the given pathname matches any NO_NAV_PATHS entry exactly,

@@ -213,3 +213,18 @@ html.palette-tampabay body {
 @media (min-width: 1024px) and (orientation: landscape) {
   .palette-tiedenwerk .family-sign:not([data-note]) { top: 3.5rem; }
 }
+
+/* Gravitt family fork: the TV board's clock (app/tv, tv-board-view.tsx) as the
+   same scoreboard, yellow numbers on a dark tile. */
+.palette-tampabay .tv-clock {
+  display: flex;
+  align-items: center;
+}
+.palette-tampabay .tv-clock-time {
+  padding: 0.06em 0.12em 0.02em 0.16em;
+  border: 3px solid hsl(var(--rays-blue));
+  border-radius: 0.09em;
+  background: linear-gradient(hsl(215 80% 11%) 49.4%, hsl(215 80% 4%) 49.4% 50.6%, hsl(215 80% 9%) 50.6%);
+  color: hsl(var(--rays-yellow));
+  letter-spacing: 0;
+}
