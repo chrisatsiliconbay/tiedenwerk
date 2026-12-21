@@ -1,0 +1,106 @@
+name: Fire TV app
+
+# Builds the Fire TV wrapper app (firetv/). Every push and pull request that
+# touches firetv/ builds the APK and keeps it as a workflow artifact. A tag
+# named firetv-v* (for example firetv-v0.1.0) also publishes it as a GitHub
+# Release, so the TV can download it with the Downloader app from
+#   https://github.com/<owner>/<repo>/releases/latest/download/family-board-firetv.apk
+#
+# Signing: add the repository secrets ANDROID_KEYSTORE_BASE64,
+# ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD
+# (see firetv/README.md). Without them the APK is debug-signed.
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["firetv-v*"]
+    paths: ["firetv/**", ".github/workflows/firetv.yml"]
+  pull_request:
+    paths: ["firetv/**", ".github/workflows/firetv.yml"]
+  workflow_dispatch:
+    inputs:
+      board_url:
+        description: "Board address baked into the APK"
+        required: false
+        default: "http://192.168.1.240:3001"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: firetv
+    env:
+      BOARD_URL: ${{ inputs.board_url || 'http://192.168.1.240:3001' }}
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Version name
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/firetv-v* ]]; then
+            echo "VERSION_NAME=${GITHUB_REF#refs/tags/firetv-v}" >> "$GITHUB_ENV"
+          else
+            echo "VERSION_NAME=0.0.${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            {
+              echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks"
+              echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+              echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "Signing with the release key."
+          else
+            echo "::warning::No signing secrets set; the APK is debug-signed (updates need an uninstall first)."
+          fi
+
+      - name: Build
+        run: gradle --no-daemon assembleRelease
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk family-board-firetv.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: family-board-firetv
+          path: firetv/family-board-firetv.apk
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/firetv-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" family-board-firetv.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Fire TV app $VERSION_NAME" \
+            --notes "Fire TV wrapper app for the family board. Install with Downloader from https://github.com/$GITHUB_REPOSITORY/releases/latest/download/family-board-firetv.apk"

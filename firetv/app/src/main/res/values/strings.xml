@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Family Board</string>
+    <string name="dream_name">Family Board screensaver</string>
+    <string name="settings_title">Family Board settings</string>
+    <string name="settings_url_label">Board address</string>
+    <string name="settings_keep_awake">Keep the TV awake while the board is open</string>
+    <string name="settings_dream_photos">Screensaver shows the board\'s photo screensaver (off: the board itself)</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_reset">Reset address</string>
+    <string name="offline_message">Can\'t reach the board at %1$s\n\nTrying again in %2$d seconds. Press Menu for settings.</string>
+</resources>
