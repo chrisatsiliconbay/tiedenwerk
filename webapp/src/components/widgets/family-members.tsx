@@ -1,5 +1,6 @@
 "use client";
 
+import { isEventFor } from "@/lib/family-event-person";
 import { useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -178,9 +179,8 @@ export function FamilyMembers({ className = "", events: givenEvents, variant = "
       (t) => todayPerson(t, todayKey) === personId && !t.completed
     );
     // Check event's person_id first, then fall back to calendar's person_id
-    const personEvents = upcomingEvents?.filter(
-      (e) => (e.person_id || e.calendar?.person_id) === personId
-    );
+    // ... or the title names them (Gravitt fork, lib/family-event-person.ts).
+    const personEvents = upcomingEvents?.filter((e) => isEventFor(e, personId, people));
     return {
       todos: personTodos?.length || 0,
       events: personEvents?.length || 0,
@@ -277,7 +277,7 @@ export function FamilyMembers({ className = "", events: givenEvents, variant = "
       <PersonDetailsDialog
         person={selectedPerson}
         todos={todos?.filter((t) => todayPerson(t, todayKey) === selectedPerson?.id && !t.completed) || []}
-        events={upcomingEvents?.filter((e) => (e.person_id || e.calendar?.person_id) === selectedPerson?.id) || []}
+        events={selectedPerson ? upcomingEvents?.filter((e) => isEventFor(e, selectedPerson.id, people)) ?? [] : []}
         petAvatar={(() => {
           // The child's creature, in their own look, growing with what it
           // grows with -- the same lookup as the points tile.
