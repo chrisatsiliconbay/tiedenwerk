@@ -3,6 +3,7 @@
 import type { ReactNode, RefObject } from "react";
 import { format } from "date-fns";
 import { AlarmClock, CalendarDays, CheckSquare, Sun } from "lucide-react";
+import { Baseball } from "@/components/family/baseball";
 import { FamilyItemRow, ItemsSkeleton } from "@/components/family/family-items";
 import { PEEK_GROUPS, type FamilyItem } from "@/lib/family-categories";
 import { TV_TILES, TV_TILE_TITLES, type TvLists, type TvTile } from "@/lib/tv-board";
@@ -23,6 +24,7 @@ export interface TvChip {
  * hands it. The page owns the remote, the idle rotation and the dimming.
  */
 export function TvBoardView({
+  familyName,
   lists,
   people,
   today,
@@ -38,6 +40,8 @@ export function TvBoardView({
   onFocusTile,
   onOpenTile,
 }: {
+  /** The family's name as Home shows it (familySignName); empty for none. */
+  familyName: string;
   lists: TvLists;
   people: Map<string, Person>;
   today: string;
@@ -60,14 +64,34 @@ export function TvBoardView({
     <main
       id="main-content"
       data-testid="tv-board"
-      className="relative flex h-dvh flex-col overflow-hidden bg-background px-12 pb-10 pt-8 text-foreground transition-[filter] duration-1000"
-      style={dim ? { filter: "brightness(0.35)" } : undefined}
+      className="relative flex h-dvh flex-col overflow-hidden px-12 pb-10 pt-8 text-foreground"
     >
       <div className="page-gradient" />
+      {/* Bedtime dimming covers the page's background too (body::after on the
+          Rays palette), so it is a shade over everything, not a filter. */}
+      <div
+        aria-hidden="true"
+        data-testid="tv-dim"
+        className="pointer-events-none fixed inset-0 z-40 bg-black transition-opacity duration-1000"
+        style={{ opacity: dim ? 0.65 : 0 }}
+      />
       <header className="relative z-10 mb-8 flex items-end justify-between gap-8">
         <div>
-          <p className="font-display text-8xl font-light leading-none tabular-nums">{format(now, "h:mm")}
-            <span className="ml-3 text-4xl text-muted-foreground">{format(now, "a")}</span>
+          {familyName && (
+            /* The jersey lettering and the small ball come from tampabay.css
+               (family-sign-*); the corner placing of Home's .family-sign and
+               its large .rays-ball would sit on the countdowns, so not here. */
+            <div data-testid="tv-family-name" className="mb-4 flex items-center gap-4">
+              <Baseball className="family-sign-ball size-14 shrink-0" />
+              <div className="min-w-0">
+                <p className="family-sign-name font-display text-4xl font-semibold leading-tight tracking-tight">{familyName}</p>
+                <div className="family-sign-bar mt-1.5 h-1 w-20 rounded-full bg-primary" aria-hidden="true" />
+              </div>
+            </div>
+          )}
+          <p className="tv-clock font-display text-8xl font-light leading-none tabular-nums">
+            <span className="tv-clock-time">{format(now, "h:mm")}</span>
+            <span className="tv-clock-ampm ml-3 text-4xl text-muted-foreground">{format(now, "a")}</span>
           </p>
           <p className="mt-2 text-3xl text-muted-foreground">{format(now, "EEEE, MMMM d")}</p>
         </div>

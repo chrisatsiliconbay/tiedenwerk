@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useLocale } from "next-intl";
 import { TvBoardView } from "@/components/family/tv-board-view";
 import { useCountdowns } from "@/components/widgets/countdown-widget";
 import { useFamilyItems } from "@/hooks/use-family-items";
@@ -12,6 +13,8 @@ import { useWakeLock } from "@/hooks/use-wake-lock";
 import { isSleepyTime } from "@/lib/creature-mood";
 import { MINUTE_MS } from "@/lib/minute-clock";
 import { scrollBehavior } from "@/lib/motion";
+import { familySignName } from "@/lib/family-sign";
+import { useFamilyStore } from "@/stores/family-store";
 import {
   TV_IDLE_MS,
   TV_ROTATE_MS,
@@ -59,6 +62,8 @@ export default function TvPage() {
   const { items, peopleById, todayKey, isLoading } = useFamilyItems({ back: 30, ahead: 14 });
   const lists = useMemo(() => tvLists(items, todayKey), [items, todayKey]);
   const { sorted: countdowns, daysLeft } = useCountdowns();
+  const locale = useLocale();
+  const familyName = familySignName(useFamilyStore((s) => s.family?.name), locale);
 
   const [focus, setFocus] = useState(0);
   const [rotating, setRotating] = useState<TvTile | null>(null);
@@ -173,6 +178,7 @@ export default function TvPage() {
 
   return (
     <TvBoardView
+      familyName={familyName}
       lists={lists}
       people={peopleById}
       today={todayKey}
