@@ -88,12 +88,12 @@ const PALETTES: { id: Palette; light: Swatch; dark: Swatch }[] = [
     light: { bg: "45 33.3% 95.3%", card: "0 0% 100%", border: "107 8.7% 79.8%", text: "165 4.4% 17.6%" },
     dark: { bg: "162 21.3% 12%", card: "158 18.6% 16.9%", border: "147 11.8% 36.5%", text: "45 33.3% 95.3%" },
   },
-  // Gravitt family fork (tampabay.css): navy, light blue and sun yellow. It
+  // Gravitt family fork (tampabay.css): navy, Columbia blue and yellow. It
   // brings its own accent too.
   {
     id: "tampabay",
-    light: { bg: "207 55% 93%", card: "0 0% 100%", border: "208 38% 80%", text: "215 60% 14%" },
-    dark: { bg: "215 75% 11%", card: "214 64% 17%", border: "211 45% 33%", text: "208 60% 95%" },
+    light: { bg: "209 64% 88%", card: "0 0% 100%", border: "209 45% 74%", text: "215 60% 14%" },
+    dark: { bg: "215 82% 20%", card: "215 80% 13%", border: "211 50% 40%", text: "208 60% 95%" },
   },
 ];
 

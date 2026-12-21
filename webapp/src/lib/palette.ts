@@ -22,7 +22,7 @@ export const PALETTE_CLASSES: Record<Palette, string | null> = {
   warmgrey: "palette-warmgrey",
   graphite: "palette-graphite",
   tiedenwerk: "palette-tiedenwerk",
-  // Gravitt family fork: src/app/tampabay.css.
+  // Gravitt family fork, "Rays baseball": src/app/tampabay.css.
   tampabay: "palette-tampabay",
 };
 

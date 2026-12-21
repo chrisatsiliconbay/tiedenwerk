@@ -106,10 +106,12 @@ test("the fonts ship with their OFL, NOTICE names them, and the image carries th
     "bricolage-grotesque",
     "fraunces",
     "fredoka",
+    "graduate",
     "hanken-grotesk",
     "inter",
     "noto-sans-sc",
     "noto-serif-sc",
+    "oleo-script",
     "quicksand",
     "space-mono",
     "zcool-kuaile",
@@ -134,6 +136,8 @@ test("the fonts ship with their OFL, NOTICE names them, and the image carries th
     "Noto Sans SC",
     "Noto Serif SC",
     "ZCOOL KuaiLe",
+    "Graduate",
+    "Oleo Script",
   ])
     expect(notice).toContain(name);
   expect(notice).toContain("SIL Open Font License, Version 1.1");
