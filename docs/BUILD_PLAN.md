@@ -89,6 +89,8 @@ Every event and task gets one category tag. Each category has a color/icon on th
 | **Dr. appts** | Doctor, dentist, ortho, vision per person | Forms to fill, fasting, prescription refills, "book 6-month cleaning" follow-ups | Appointment card or portal screenshot |
 | **Sports** | Practices, games, tournaments, location | Registration and payment deadlines, uniform/equipment, snack duty, carpool assignment | Team schedule PDF/photo, league email |
 
+**Built (PR "category views and deadlines peek"):** the category is the title prefix (`Sports: …`), not a database column, so no migration and nothing new for the MCP tools to learn; `/categories` shows each category's next 30 days and flags Sports/Dr. events with no `Driver:` line. Deadlines are open tasks with a due day plus calendar entries whose title says something is due. Steps 1-3 below were the original plan, kept for reference.
+
 Build steps:
 1. Add a `category` field to events and tasks (enum above), with defaults per Google sub-calendar if we split them.
 2. Add a `deadlines` table: title, category, person, due date, linked event, done flag. Deadlines are separate from events so a form due Friday for a game Sunday shows both.
@@ -96,6 +98,8 @@ Build steps:
 4. Sports and Dr. events get a "who drives" field, shown on the TV and checked by the gap finder.
 
 ## Phase 9: "Coming up" deadlines peek
+**Built:** `/coming-up` (phones) and `/coming-up?display=tv` (10-foot, three columns), with countdown chips from the board's countdowns. Steps 3-4 (daily email, screensaver rotation, Sunday gap check) wait for Phases 4 and 5.
+
 1. A TV tile and phone view showing the next 14 days of deadlines, grouped Overdue / This week / Next week, colored by category, with the person's avatar.
 2. Countdown chips for big dates ("5 days to winter break", birthdays, tournaments).
 3. Included in the daily summary email and in the screensaver rotation.

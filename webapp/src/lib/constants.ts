@@ -23,6 +23,8 @@ import {
   Gift,
   Gamepad2,
   Clapperboard,
+  LayoutList,
+  AlarmClock,
 } from "lucide-react";
 
 /**
@@ -100,6 +102,9 @@ export const NAV_ITEMS = [
   { href: "/calendar", icon: CalendarDays, labelKey: "calendar" },
   { href: "/schedule", icon: GraduationCap, labelKey: "schedule" },
   { href: "/todos", icon: CheckSquare, labelKey: "todos" },
+  // Gravitt family fork: category views and the deadlines peek (docs/BUILD_PLAN.md, Phases 8-9).
+  { href: "/categories", icon: LayoutList, labelKey: "categories" },
+  { href: "/coming-up", icon: AlarmClock, labelKey: "comingUp" },
   // Shown only once a child has a creature (RFC-017 §8.1, useVisibleNavItems).
   { href: "/rewards", icon: Gift, labelKey: "rewards" },
   { href: "/shopping", icon: ShoppingCart, labelKey: "shopping" },

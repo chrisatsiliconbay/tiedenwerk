@@ -505,6 +505,8 @@
     "calendar": "Calendar",
     "schedule": "Schedule",
     "todos": "Tasks",
+    "categories": "Categories",
+    "comingUp": "Coming up",
     "shopping": "Shopping",
     "recipes": "Recipes",
     "meals": "Meals",
