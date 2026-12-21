@@ -54,6 +54,8 @@ Gravitt family plan for our fork, `chrisatsiliconbay/tiedenwerk`. Kinboard is no
 Reference: the open-source Aerial Views screensaver uses this same method on Fire TV.
 
 ## Phase 4: TV layout and remote control
+**Built:** `/tv` (Today, This week, Tasks, Coming up tiles; arrows/OK/Back; idle rotation every 20 s after 2 min; dims during the Creatures bedtime). Point the Fire TV app at `http://192.168.1.240:3001/tv` (remote Menu button) to use it.
+
 1. A "TV mode" route (`/tv` or `?display=tv`) with a 1920x1080, 10-foot layout: today, the week ahead, tasks.
 2. D-pad focus navigation: visible focus ring, arrow keys move between tiles, OK opens, Back closes.
 3. Auto-rotate between views when idle, and dim at night.
