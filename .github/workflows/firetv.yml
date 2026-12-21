@@ -100,7 +100,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" family-board-firetv.apk \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "Fire TV app $VERSION_NAME" \
-            --notes "Fire TV wrapper app for the family board. Install with Downloader from https://github.com/$GITHUB_REPOSITORY/releases/latest/download/family-board-firetv.apk"
+          # The release may already exist when it was made on GitHub's
+          # "Draft a new release" page, which creates the tag too.
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" family-board-firetv.apk --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$GITHUB_REF_NAME" family-board-firetv.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Fire TV app $VERSION_NAME" \
+              --notes "Fire TV wrapper app for the family board. Install with Downloader from https://github.com/$GITHUB_REPOSITORY/releases/latest/download/family-board-firetv.apk"
+          fi

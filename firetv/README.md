@@ -30,8 +30,11 @@ GitHub Actions builds it (`.github/workflows/firetv.yml`):
 
 - Every push or pull request that touches `firetv/` builds the APK and keeps it
   as an artifact on the workflow run (`family-board-firetv`).
-- Pushing a tag `firetv-v<version>` (for example `firetv-v0.1.0`) also
-  publishes a GitHub Release with `family-board-firetv.apk`.
+- A tag `firetv-v<version>` (for example `firetv-v0.1.0`) also publishes the
+  APK on a GitHub Release. Easiest from the browser: Releases > Draft a new
+  release > "Choose a tag", type `firetv-v0.1.0`, "Create new tag on publish",
+  target `main`, then Publish. The build attaches `family-board-firetv.apk`
+  to that release a few minutes later. Pushing the tag with git works too.
 
 Actions must be turned on for the fork first: on GitHub, open the repository's
 **Actions** tab and press "I understand my workflows, go ahead and enable them".
