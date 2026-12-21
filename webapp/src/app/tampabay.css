@@ -1,0 +1,107 @@
+/* Gravitt family fork: the "Tampa Bay" palette (Settings -> Design -> Neutral
+   tone), and at the end the family's name on Home, in a file of its own so upstream merges stay clean. Navy, light blue
+   and sun yellow with a sunburst behind the page. Colours and style only: no
+   team logo, lettering or name.
+
+   Same tokens as the palettes in globals.css, which this is loaded after
+   (layout.tsx). Like .palette-tiedenwerk it sets the accent as well, so it
+   wins over the month's. The picker's swatches in settings/theme/page.tsx
+   repeat background, card and border (palette-tint.spec.ts compares them). */
+.palette-tampabay {
+  --background:207 55% 93%; --foreground:215 60% 14%;
+  --card:0 0% 100%; --card-foreground:215 60% 14%;
+  --popover:0 0% 100%; --popover-foreground:215 60% 14%;
+  --primary:215 82% 20%; --primary-foreground:0 0% 100%;
+  --secondary:207 52% 88%; --secondary-foreground:215 60% 14%;
+  --muted:207 52% 88%; --muted-foreground:213 30% 34%; --label-foreground:213 38% 27%;
+  --accent:207 52% 88%; --accent-foreground:215 60% 14%;
+  --border:208 38% 80%; --input:210 22% 48%; --ring:215 82% 20%;
+  --month-primary:215 82% 20%; --month-secondary:207 52% 88%; --month-accent:215 82% 20%;
+  --chart-1:215 82% 20%;
+  --priority-low:213 30% 34%;
+  --shadow-rgb:9 44 92;
+
+  /* This palette's own: the yellow accent and the sunburst's two colours. */
+  --sun:49 91% 57%;
+  --burst-ray:208 63% 60%; --burst-ray-strength:0.16; --burst-glow-strength:0.4;
+}
+.dark.palette-tampabay {
+  --background:215 75% 11%; --foreground:208 60% 95%;
+  --card:214 64% 17%; --card-foreground:208 60% 95%;
+  --popover:214 64% 17%; --popover-foreground:208 60% 95%;
+  --primary:208 63% 73%; --primary-foreground:215 75% 11%;
+  --secondary:213 52% 23%; --secondary-foreground:208 60% 95%;
+  --muted:213 52% 23%; --muted-foreground:209 45% 77%; --label-foreground:208 52% 82%;
+  --accent:213 52% 23%; --accent-foreground:208 60% 95%;
+  --border:211 45% 33%; --input:209 35% 52%; --ring:49 91% 57%;
+  --month-primary:208 63% 73%; --month-secondary:213 52% 23%; --month-accent:208 63% 73%;
+  --chart-1:208 63% 73%;
+  --priority-low:209 45% 77%;
+
+  --burst-ray:208 63% 73%; --burst-ray-strength:0.07; --burst-glow-strength:0.2;
+}
+
+/* The sunburst: rays from the top right corner, fading out toward the middle.
+   Painted over the wash (body::before, globals.css) and under everything
+   else, in the same stacking context. It never moves, so a wall panel draws
+   it once. */
+.palette-tampabay body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 100% 0%, hsl(var(--sun) / var(--burst-glow-strength)), transparent 32vmax),
+    repeating-conic-gradient(from 180deg at 100% 0%,
+      hsl(var(--burst-ray) / var(--burst-ray-strength)) 0deg 5deg,
+      transparent 5.15deg 9.85deg,
+      hsl(var(--burst-ray) / var(--burst-ray-strength)) 10deg);
+  -webkit-mask-image: radial-gradient(circle at 100% 0%, #000 20vmax, transparent 85vmax);
+  mask-image: radial-gradient(circle at 100% 0%, #000 20vmax, transparent 85vmax);
+}
+@media print {
+  .palette-tampabay body::after { display: none; }
+}
+
+/* Yellow accents. The bar under the current page's pill in the navigation,
+   and the clock's colon in dark mode (yellow on the light page is too faint). */
+.palette-tampabay .signature-dock a[aria-current="page"] > div {
+  background-color: hsl(var(--sun));
+}
+.dark.palette-tampabay .clock-colon {
+  color: hsl(var(--sun));
+  opacity: 0.9;
+}
+.palette-tampabay .festival-grid .bg-card.elev-md {
+  border-color: hsl(var(--primary) / .22);
+  border-radius: 1.2rem;
+}
+
+/* The family's name (components/family/family-name-sign.tsx). */
+.family-sign-sun {
+  display: none;
+}
+.palette-tampabay .family-sign-sun {
+  display: block;
+  color: hsl(var(--sun));
+}
+.palette-tampabay .family-sign-bar {
+  background-color: hsl(var(--sun));
+}
+/* Where the name stands, on every palette: in the corner beside the clock on a
+   landscape screen, unless a pinned note has that place (from 1024px up). */
+@media (min-width: 900px) and (max-width: 1023px) and (orientation: landscape) {
+  .family-sign { position: absolute; left: 0; top: 0; z-index: 1; margin: 0; max-width: 30%; }
+}
+@media (min-width: 1024px) and (orientation: landscape) {
+  .family-sign:not([data-note]) { position: absolute; left: 0; top: 0; z-index: 1; margin: 0; max-width: 32%; }
+}
+/* The Tiedenwerk palette draws its wordmark in that corner (.home-signature):
+   the name goes under it. */
+@media (min-width: 900px) and (max-width: 1023px) and (orientation: landscape) {
+  .palette-tiedenwerk .family-sign { top: 3.5rem; }
+}
+@media (min-width: 1024px) and (orientation: landscape) {
+  .palette-tiedenwerk .family-sign:not([data-note]) { top: 3.5rem; }
+}

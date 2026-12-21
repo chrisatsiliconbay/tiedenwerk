@@ -88,6 +88,13 @@ const PALETTES: { id: Palette; light: Swatch; dark: Swatch }[] = [
     light: { bg: "45 33.3% 95.3%", card: "0 0% 100%", border: "107 8.7% 79.8%", text: "165 4.4% 17.6%" },
     dark: { bg: "162 21.3% 12%", card: "158 18.6% 16.9%", border: "147 11.8% 36.5%", text: "45 33.3% 95.3%" },
   },
+  // Gravitt family fork (tampabay.css): navy, light blue and sun yellow. It
+  // brings its own accent too.
+  {
+    id: "tampabay",
+    light: { bg: "207 55% 93%", card: "0 0% 100%", border: "208 38% 80%", text: "215 60% 14%" },
+    dark: { bg: "215 75% 11%", card: "214 64% 17%", border: "211 45% 33%", text: "208 60% 95%" },
+  },
 ];
 
 // Per-device text scale (localStorage, not the database theme blob above —
@@ -325,7 +332,7 @@ export default function ThemeSettingsPage() {
               </h2>
               <Card className="p-4">
                 <p className="text-sm text-muted-foreground mb-4">{t("paletteIntro")}</p>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 [overflow-wrap:anywhere]">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 [overflow-wrap:anywhere]">
                   {PALETTES.map(({ id, light, dark }) => ({ id, ...(isDarkMode ? dark : light) })).map((p) => (
                     <button
                       key={p.id}
