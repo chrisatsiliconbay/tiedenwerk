@@ -190,6 +190,11 @@ RUN echo '#!/bin/sh' > /usr/local/bin/purge-domain-events && \
     echo 'exec /app/cron-call.sh purge-domain-events' >> /usr/local/bin/purge-domain-events && \
     chmod +x /usr/local/bin/purge-domain-events
 
+# Gravitt family fork: the daily summary email (src/lib/daily-summary/).
+RUN echo '#!/bin/sh' > /usr/local/bin/daily-summary && \
+    echo 'exec /app/cron-call.sh daily-summary' >> /usr/local/bin/daily-summary && \
+    chmod +x /usr/local/bin/daily-summary
+
 ENV NODE_ENV production
 ENV NEXT_TELEMETRY_DISABLED 1
 

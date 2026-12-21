@@ -460,6 +460,10 @@ test("a route that still takes family_id checks it against the session", () => {
     // bare GET with nothing but the session cookie
     // (e2e/realtime-change-feed.spec.ts pins that it reads no family id).
     "realtime/route.ts",
+    // Gravitt family fork, the daily summary: the regex matches
+    // auth.session.familyId, the only family it reads; the requests carry
+    // `download` or nothing (no address either: those are the server's).
+    "daily-summary/route.ts",
   ]);
 
   const missing: string[] = [];
