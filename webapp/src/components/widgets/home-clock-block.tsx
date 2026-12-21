@@ -8,6 +8,7 @@ import { DateAndWeek } from "@/components/widgets/date-week";
 import { Greeting } from "@/components/widgets/greeting";
 import { FamilyMembers } from "@/components/widgets/family-members";
 import { TodayStrip } from "@/components/widgets/today-strip";
+import { FamilyNameSign } from "@/components/family/family-name-sign";
 import type { HomeLayout } from "@/hooks/use-home-layout";
 
 interface HomeClockBlockProps {
@@ -91,6 +92,8 @@ export function HomeClockBlock({ layout, showSeconds, note }: HomeClockBlockProp
       data-home-layout={layout}
     >
       {!compact && <div aria-hidden="true" className="home-signature" />}
+      {/* Gravitt family fork: the family's name, in the corner where there is room, else above the clock. */}
+      <FamilyNameSign note={!compact && !!note} className={clockShift} />
       <div className={compact ? "min-w-0 text-center" : "contents"}>
         {/* One tick for the clock, the date and the greeting. */}
         <ClockProvider showSeconds={showSeconds}>

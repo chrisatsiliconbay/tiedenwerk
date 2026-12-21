@@ -4,6 +4,7 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { localeEntry } from "@/i18n/locales";
 import "./globals.css";
 import "./brand.css";
+import "./tampabay.css";
 import { Providers } from "./providers";
 import { getMonthTheme } from "@/lib/utils";
 import { ChunkErrorRecovery } from "@/components/chunk-error-recovery";

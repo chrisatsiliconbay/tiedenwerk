@@ -11,7 +11,7 @@
  * Plain module, no "use client", so the server layout can read the default
  * and the init script as values.
  */
-export type Palette = "salbei" | "sand" | "warmgrey" | "graphite" | "tiedenwerk";
+export type Palette = "salbei" | "sand" | "warmgrey" | "graphite" | "tiedenwerk" | "tampabay";
 
 export const DEFAULT_PALETTE: Palette = "tiedenwerk";
 
@@ -22,6 +22,8 @@ export const PALETTE_CLASSES: Record<Palette, string | null> = {
   warmgrey: "palette-warmgrey",
   graphite: "palette-graphite",
   tiedenwerk: "palette-tiedenwerk",
+  // Gravitt family fork, "Rays baseball": src/app/tampabay.css.
+  tampabay: "palette-tampabay",
 };
 
 /**
@@ -30,7 +32,7 @@ export const PALETTE_CLASSES: Record<Palette, string | null> = {
  * check each applied class is here, and tailwind.config.ts scans it so the
  * light rules are not compiled away.
  */
-export const ALL_PALETTE_CLASSES = ["palette-salbei", "palette-warmgrey", "palette-graphite", "palette-tiedenwerk"];
+export const ALL_PALETTE_CLASSES = ["palette-salbei", "palette-warmgrey", "palette-graphite", "palette-tiedenwerk", "palette-tampabay"];
 
 /** The palette a stored theme setting asks for; the default when it names none (or one that no longer exists). */
 export function paletteOf(stored: unknown): Palette {

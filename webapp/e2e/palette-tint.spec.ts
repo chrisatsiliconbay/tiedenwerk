@@ -13,13 +13,15 @@ import { join } from "node:path";
  */
 const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
 const css = read("src/app/globals.css");
+// The Gravitt fork's palette lives in a file of its own.
+const paletteCss = css + read("src/app/tampabay.css");
 const themePage = read("src/app/settings/theme/page.tsx");
 
 /** The custom properties of the first rule with exactly this selector. */
 function tokens(selector: string): Record<string, string> {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const match = new RegExp(`(^|\\n)\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css);
-  expect(match, `${selector} is defined in globals.css`).not.toBeNull();
+  const match = new RegExp(`(^|\\n)\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(paletteCss);
+  expect(match, `${selector} is defined in globals.css or tampabay.css`).not.toBeNull();
   return Object.fromEntries(
     [...match![2].matchAll(/--([a-z-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
   );
@@ -64,6 +66,7 @@ const DARK: Record<string, string> = {
   warmgrey: ".dark.palette-warmgrey",
   graphite: ".dark.palette-graphite",
   tiedenwerk: ".dark.palette-tiedenwerk",
+  tampabay: ".dark.palette-tampabay",
 };
 const LIGHT: Record<string, string> = {
   sand: ":root",
@@ -71,6 +74,7 @@ const LIGHT: Record<string, string> = {
   warmgrey: ".palette-warmgrey",
   graphite: ".palette-graphite",
   tiedenwerk: ".palette-tiedenwerk",
+  tampabay: ".palette-tampabay",
 };
 
 test("in dark mode no two palettes look alike", () => {
@@ -85,7 +89,7 @@ test("in dark mode no two palettes look alike", () => {
 });
 
 test("the tinted dark palettes keep their text readable", () => {
-  for (const id of ["sand", "salbei", "warmgrey", "tiedenwerk"]) {
+  for (const id of ["sand", "salbei", "warmgrey", "tiedenwerk", "tampabay"]) {
     const t = tokens(DARK[id]);
     for (const surface of ["background", "card", "secondary", "muted"]) {
       expect(contrast(t.foreground, t[surface]), `${id}: foreground on ${surface}`).toBeGreaterThanOrEqual(7);
