@@ -59,6 +59,8 @@ Reference: the open-source Aerial Views screensaver uses this same method on Fir
 3. Auto-rotate between views when idle, and dim at night.
 
 ## Phase 5: Daily summary (chris's feature)
+**Built:** steps 1-3, as a plain template (today, tomorrow, coming-up deadlines by category). The morning email goes to the addresses in the server's `summary.env`; `/daily-summary` prints, saves as PDF, downloads or emails it now. Setup: `family/daily-summary/README.md`. Step 4 (a Claude-written "gaps and conflicts") is still open.
+
 1. A morning job in the existing cron container builds the day: events by person, tasks, tomorrow's early items.
 2. Sends it by email over SMTP to each family member's address.
 3. "Download today's summary" button produces a printable page/PDF.

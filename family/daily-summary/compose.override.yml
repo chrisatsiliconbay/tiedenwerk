@@ -1,0 +1,10 @@
+# Gravitt family fork: hands the daily summary's settings to the webapp.
+#
+# Goes next to compose.yml on the server (/opt/tiedenwerk). Docker Compose
+# reads a file with this name by itself, so compose.yml stays as upstream
+# ships it. The settings, the Gmail app password among them, are in
+# summary.env in the same folder.
+services:
+  webapp:
+    env_file:
+      - summary.env
