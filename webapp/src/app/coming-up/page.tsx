@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { format } from "date-fns";
-import { AlarmClock, CheckCircle2, LayoutList } from "lucide-react";
+import { AlarmClock, CheckCircle2, LayoutList, Mail } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { ErrorState } from "@/components/error-state";
 import { LoadingStatus } from "@/components/loading-status";
@@ -65,11 +65,18 @@ export default function ComingUpPage() {
             backHref="/"
             backLabel="Home"
             actions={
-              <Button asChild variant="outline">
-                <Link href="/categories">
-                  <LayoutList className="size-4" aria-hidden="true" /> Categories
-                </Link>
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button asChild variant="outline">
+                  <Link href="/daily-summary">
+                    <Mail className="size-4" aria-hidden="true" /> Daily summary
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/categories">
+                    <LayoutList className="size-4" aria-hidden="true" /> Categories
+                  </Link>
+                </Button>
+              </div>
             }
           />
         )}

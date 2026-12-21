@@ -64,7 +64,7 @@ test.describe("fixed times are UTC, across DST changes", () => {
 
   test("every fixed-time job gives the same instants whatever the server's TZ", () => {
     const fixed = JOBS.filter((j) => !j.schedule.startsWith("@"));
-    expect(fixed.length).toBe(10);
+    expect(fixed.length).toBe(11);
     for (const job of fixed) {
       const utc = inZone("UTC", () => runs(job.schedule, "2026-03-28T00:00:00Z", 30));
       for (const zone of ["Europe/Berlin", "America/New_York", "Australia/Lord_Howe", "Asia/Kolkata"]) {

@@ -70,4 +70,7 @@ export const JOBS: readonly ScheduledJob[] = [
   job("close-task-days", "@every 15m"),
   job("purge-recycle-bin", "0 30 3 * * *"),
   job("purge-domain-events", "0 45 3 * * *"),
+  // Gravitt family fork: the daily summary email. Often, because the route
+  // decides by the family's own clock (SUMMARY_EMAIL_TIME) and tries again.
+  job("daily-summary", "0 */15 * * * *"),
 ];

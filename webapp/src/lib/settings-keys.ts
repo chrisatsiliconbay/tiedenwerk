@@ -87,4 +87,7 @@ export const SETTINGS_KEYS = {
   assistantsEnabled: "assistants_enabled",
   // Per family, JSON { portrait, landscape }: the layout id a kiosk shows by default per orientation.
   layoutDefaults: "layout_defaults",
+  // Gravitt family fork: { day, status, attempts, at }, the last daily summary
+  // email. Written only by the server (lib/daily-summary/send.ts).
+  dailySummaryState: "daily_summary_state",
 } as const;
