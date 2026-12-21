@@ -11,6 +11,7 @@ import { useCreatureBedtime, useMinuteClock } from "@/hooks/use-creature-mood";
 import { useWakeLock } from "@/hooks/use-wake-lock";
 import { isSleepyTime } from "@/lib/creature-mood";
 import { MINUTE_MS } from "@/lib/minute-clock";
+import { scrollBehavior } from "@/lib/motion";
 import {
   TV_IDLE_MS,
   TV_ROTATE_MS,
@@ -133,7 +134,7 @@ export default function TvPage() {
           router.back();
         } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
-          scroller.current?.scrollBy({ top: event.key === "ArrowDown" ? 240 : -240, behavior: "smooth" });
+          scroller.current?.scrollBy({ top: event.key === "ArrowDown" ? 240 : -240, behavior: scrollBehavior() });
         }
         return;
       }
