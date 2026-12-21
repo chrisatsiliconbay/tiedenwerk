@@ -80,10 +80,9 @@ export function FamilyItemRow({
   ].filter(Boolean).join(" · ");
   return (
     <li
-      tabIndex={large ? 0 : undefined}
       className={cn(
         "flex items-center gap-3 rounded-xl border border-border/70 bg-card py-2 pl-0 pr-3 outline-none",
-        large && "gap-4 py-3 pr-4 focus-visible:ring-4 focus-visible:ring-primary",
+        large && "gap-4 py-3 pr-4",
       )}
       data-testid="family-item"
     >
