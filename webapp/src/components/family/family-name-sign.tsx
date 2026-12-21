@@ -1,0 +1,39 @@
+"use client";
+
+import { useLocale } from "next-intl";
+import { useFamilyStore } from "@/stores/family-store";
+import { familySignName } from "@/lib/family-sign";
+import { Baseball } from "./baseball";
+import { cn } from "@/lib/utils";
+
+/**
+ * Gravitt family fork: the family's name on the built-in Home, as set in
+ * Settings (renaming it there renames it here). A landscape screen has it in
+ * the empty corner beside the clock, where it takes no height from the
+ * widgets; portrait and narrow screens have it centred above the clock. From
+ * lg up a pinned note stands beside the clock (`note`), so there the name goes
+ * above the clock too, taking the clock's step to the right (`className`).
+ * The placing is in tampabay.css, and so are the baseballs: a small one before
+ * the name and a large one in the corner, on the Rays baseball palette only.
+ */
+export function FamilyNameSign({ note, className }: { note: boolean; className?: string }) {
+  const locale = useLocale();
+  const name = familySignName(useFamilyStore((s) => s.family?.name), locale);
+  if (!name) return null;
+  return (
+    <>
+      <Baseball className="rays-ball" />
+      <div
+        data-testid="family-name-sign"
+        data-note={note ? "" : undefined}
+        className={cn("family-sign mb-4 flex max-w-full items-center justify-center gap-3 md:pt-4 portrait:md:col-span-2", className)}
+      >
+        <Baseball className="family-sign-ball size-10 shrink-0 lg:size-14" />
+        <div className="min-w-0">
+          <p className="family-sign-name font-display text-2xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] lg:text-4xl">{name}</p>
+          <div className="family-sign-bar mt-1.5 h-1 w-16 rounded-full bg-primary" aria-hidden="true" />
+        </div>
+      </div>
+    </>
+  );
+}

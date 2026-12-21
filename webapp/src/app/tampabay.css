@@ -1,0 +1,215 @@
+/* Gravitt family fork: the "Rays baseball" palette (Settings -> Design ->
+   Neutral tone), and at the end the family's name on Home, in a file of its own
+   so upstream merges stay clean. The Tampa Bay Rays' navy #092C5C, Columbia
+   blue #8FBCE6 and yellow #F5D130, a ballpark behind the page, a scoreboard
+   clock and baseball stitching. No team logo or wordmark.
+
+   Same tokens as the palettes in globals.css, which this is loaded after
+   (layout.tsx). Like .palette-tiedenwerk it sets the accent as well, so it
+   wins over the month's. The picker's swatches in settings/theme/page.tsx
+   repeat background, card and border (palette-tint.spec.ts compares them). */
+@font-face {
+  font-family: "Rays Block"; /* Graduate, OFL */
+  src: url("../assets/fonts/graduate/Graduate-Regular.woff2") format("woff2");
+  size-adjust: 90%; /* it runs wider than the face it stands in for */
+  font-display: swap;
+}
+@font-face {
+  font-family: "Rays Script"; /* Oleo Script Bold, OFL */
+  src: url("../assets/fonts/oleo-script/OleoScript-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+.palette-tampabay {
+  --background:209 64% 88%; --foreground:215 82% 14%;
+  --card:0 0% 100%; --card-foreground:215 82% 14%;
+  --popover:0 0% 100%; --popover-foreground:215 82% 14%;
+  --primary:215 82% 20%; --primary-foreground:0 0% 100%;
+  --secondary:209 58% 85%; --secondary-foreground:215 82% 14%;
+  --muted:209 58% 85%; --muted-foreground:213 36% 30%; --label-foreground:213 45% 25%;
+  --accent:209 58% 85%; --accent-foreground:215 82% 14%;
+  --border:209 45% 74%; --input:210 24% 46%; --ring:215 82% 20%;
+  --month-primary:215 82% 20%; --month-secondary:209 58% 85%; --month-accent:215 82% 20%;
+  --chart-1:215 82% 20%;
+  --priority-low:213 36% 30%;
+  --shadow-rgb:9 44 92;
+
+  /* This palette's own. */
+  --rays-navy:215 82% 20%; --rays-blue:209 64% 73%; --rays-yellow:49 91% 57%;
+  --burst-ray:0 0% 100%; --burst-ray-strength:0.4; --burst-glow-strength:0.5;
+  --ballpark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Cg opacity='.16' fill='none' stroke='%23092C5C' stroke-width='4'%3E%3Cpath d='M800 860L-100 -40M800 860L1700 -40'/%3E%3Cpath d='M0 60A1131 1131 0 0 1 1600 60' stroke-width='10' opacity='.6'/%3E%3Cpath d='M490 550A380 380 0 0 1 1110 550' opacity='.8'/%3E%3Cpath d='M800 860L1012 648L800 436L588 648Z' fill='%23092C5C' fill-opacity='.25'/%3E%3Ccircle cx='800' cy='656' r='26'/%3E%3C/g%3E%3Cg opacity='.3' fill='%23092C5C'%3E%3Cpath d='M1012 634l14 14l-14 14l-14-14zM800 422l14 14l-14 14l-14-14zM588 634l14 14l-14 14l-14-14zM786 846h28v14l-14 14l-14-14z'/%3E%3C/g%3E%3C/svg%3E");
+  --stitching:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M0 5H16' stroke='%23c8202f' stroke-opacity='.45'/%3E%3Cpath d='M4 1l5 4l-5 4M12 1l5 4l-5 4M-4 1l5 4l-5 4' fill='none' stroke='%23c8202f' stroke-width='1.8'/%3E%3C/svg%3E");
+  /* The large ball's middle, where the rays start: the corner itself where there is no ball. */
+  --ball:0rem; --ball-x:100%; --ball-y:0%;
+}
+.dark.palette-tampabay {
+  --background:215 82% 20%; --foreground:209 64% 96%;
+  --card:215 80% 13%; --card-foreground:209 64% 96%;
+  --popover:215 80% 13%; --popover-foreground:209 64% 96%;
+  --primary:209 64% 73%; --primary-foreground:215 82% 14%;
+  --secondary:214 64% 25%; --secondary-foreground:209 64% 96%;
+  --muted:214 64% 25%; --muted-foreground:209 50% 79%; --label-foreground:209 64% 84%;
+  --accent:214 64% 25%; --accent-foreground:209 64% 96%;
+  --border:211 50% 40%; --input:209 38% 56%; --ring:49 91% 57%;
+  --month-primary:209 64% 73%; --month-secondary:214 64% 25%; --month-accent:209 64% 73%;
+  --chart-1:209 64% 73%;
+  --priority-low:209 50% 79%;
+
+  --burst-ray:209 64% 73%; --burst-ray-strength:0.1; --burst-glow-strength:0.28;
+  --ballpark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Cg opacity='.28' fill='none' stroke='%238FBCE6' stroke-width='4'%3E%3Cpath d='M800 860L-100 -40M800 860L1700 -40'/%3E%3Cpath d='M0 60A1131 1131 0 0 1 1600 60' stroke-width='10' opacity='.6'/%3E%3Cpath d='M490 550A380 380 0 0 1 1110 550' opacity='.8'/%3E%3Cpath d='M800 860L1012 648L800 436L588 648Z' fill='%238FBCE6' fill-opacity='.25'/%3E%3Ccircle cx='800' cy='656' r='26'/%3E%3C/g%3E%3Cg opacity='.5' fill='%238FBCE6'%3E%3Cpath d='M1012 634l14 14l-14 14l-14-14zM800 422l14 14l-14 14l-14-14zM588 634l14 14l-14 14l-14-14zM786 846h28v14l-14 14l-14-14z'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* College block lettering for headings, whatever the family's font style. */
+html.palette-tampabay body {
+  --font-display: "Rays Block";
+}
+
+/* Behind every page: a ballpark seen from above, home plate at the bottom, and
+   the sun's rays from the corner (from behind the ball on Home). Painted over
+   the wash (body::before, globals.css) and under everything else. It never
+   moves, so a wall panel draws it once. */
+.palette-tampabay body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--ball-x) var(--ball-y), hsl(var(--rays-yellow) / var(--burst-glow-strength)), transparent 30vmax),
+    var(--ballpark) center / cover no-repeat,
+    repeating-conic-gradient(from 180deg at var(--ball-x) var(--ball-y),
+      hsl(var(--burst-ray) / var(--burst-ray-strength)) 0deg 7.5deg,
+      transparent 7.7deg 14.8deg,
+      hsl(var(--burst-ray) / var(--burst-ray-strength)) 15deg);
+}
+@media print {
+  .palette-tampabay body::after { display: none; }
+}
+
+/* The clock as a scoreboard: yellow numbers on dark tiles, in both modes. */
+.palette-tampabay .hero-block time.clock-glow {
+  align-items: center;
+  margin-top: 0.75rem;
+  text-shadow: none;
+}
+.palette-tampabay .hero-block time > .clock-display:not(.ml-2) {
+  padding: 0.06em 0.1em 0.02em 0.14em;
+  border: 3px solid hsl(var(--rays-blue));
+  border-radius: 0.09em;
+  background: linear-gradient(hsl(215 80% 11%) 49.4%, hsl(215 80% 4%) 49.4% 50.6%, hsl(215 80% 9%) 50.6%);
+  color: hsl(var(--rays-yellow));
+  letter-spacing: 0;
+}
+.palette-tampabay .hero-block .clock-colon {
+  color: hsl(var(--foreground));
+  opacity: 0.9;
+}
+
+/* The current page in the navigation is yellow; a baseball's seam runs along
+   the bar's top edge. */
+.palette-tampabay .signature-dock a[aria-current="page"] {
+  background-color: hsl(var(--rays-yellow));
+  color: hsl(var(--rays-navy));
+}
+.palette-tampabay .signature-dock a[aria-current="page"] > div {
+  display: none;
+}
+@media (min-width: 768px) {
+  .palette-tampabay .signature-dock::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 30;
+    height: 10px;
+    background: var(--stitching) left center repeat-x #f6f2e8;
+  }
+  /* Room for the seam: the bar is taller by half a rem, and so is what pages leave free for it. */
+  .palette-tampabay { --desktop-nav-height: 4.75rem; }
+  .palette-tampabay .signature-dock { padding-top: 0.875rem; }
+  .palette-tampabay .signature-dock > .absolute.z-20 { padding-top: 0.5rem; }
+}
+@media (min-width: 1024px) {
+  .palette-tampabay { --desktop-nav-height: 5rem; }
+}
+.palette-tampabay .festival-grid .bg-card.elev-md {
+  border-color: hsl(var(--rays-blue) / .55);
+  border-width: 2px;
+  border-radius: 1rem;
+}
+
+/* The family's name (components/family/family-name-sign.tsx), as on a jersey:
+   script lettering with an outline, over a seam. */
+.family-sign-ball, .rays-ball {
+  display: none;
+}
+.palette-tampabay .family-sign-ball {
+  display: block;
+}
+.palette-tampabay .family-sign-name {
+  font-family: "Rays Script", cursive;
+  font-weight: 700;
+  font-size: 2rem;
+  letter-spacing: 0;
+  color: hsl(var(--rays-navy));
+  text-shadow: 0.06em 0.06em 0 hsl(var(--rays-yellow));
+}
+.dark.palette-tampabay .family-sign-name {
+  color: #fff;
+  text-shadow: 0.06em 0.06em 0 hsl(209 64% 50%);
+}
+.palette-tampabay .family-sign-bar {
+  width: 100%;
+  height: 10px;
+  background: var(--stitching) left center repeat-x #f6f2e8;
+}
+/* In the corner it has to fit beside the clock's tiles. */
+@media (min-width: 900px) and (max-width: 1279px) and (orientation: landscape) {
+  .palette-tampabay .family-sign { gap: 0.5rem; }
+  .palette-tampabay .family-sign-name { font-size: 1.35rem; }
+  .palette-tampabay .family-sign-ball { width: 2rem; height: 2rem; }
+  .palette-tampabay .hero-block[data-home-layout="classic"] time > :is(.clock-display:not(.ml-2), .clock-colon) { font-size: 5.5rem; }
+}
+/* The narrowest four-column Home: card titles in the usual face, or they break mid-word. */
+@media (min-width: 1024px) and (max-width: 1199px) and (orientation: landscape) {
+  .palette-tampabay .festival-grid { --font-display: var(--font-sans); }
+}
+@media (min-width: 1280px) and (max-width: 1599px) and (orientation: landscape) {
+  .palette-tampabay .hero-block[data-home-layout="classic"] time > :is(.clock-display:not(.ml-2), .clock-colon) { font-size: 7.5rem; }
+}
+@media (min-width: 1280px) and (orientation: landscape) {
+  .palette-tampabay .family-sign-name { font-size: clamp(1.75rem, 2.7vw, 3.25rem); }
+}
+/* The large ball: in the free corner of a landscape Home. It stays put while
+   the widgets scroll over it, so the rays always start behind it. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .palette-tampabay:has(.rays-ball) {
+    --ball: clamp(9rem, 15vw, 17rem);
+    --ball-x: calc(100% - 2rem - var(--ball) / 2);
+    --ball-y: calc(1.25rem + var(--ball) / 2);
+  }
+  .palette-tampabay .rays-ball {
+    display: block;
+    position: fixed;
+    top: 1.25rem;
+    right: 2rem;
+    width: var(--ball);
+    height: var(--ball);
+    pointer-events: none;
+  }
+}
+/* Where the name stands, on every palette: in the corner beside the clock on a
+   landscape screen, unless a pinned note has that place (from 1024px up). */
+@media (min-width: 900px) and (max-width: 1023px) and (orientation: landscape) {
+  .family-sign { position: absolute; left: 0; top: 0; z-index: 1; margin: 0; max-width: 30%; }
+}
+@media (min-width: 1024px) and (orientation: landscape) {
+  .family-sign:not([data-note]) { position: absolute; left: 0; top: 0; z-index: 1; margin: 0; max-width: 32%; }
+}
+/* The Tiedenwerk palette draws its wordmark in that corner (.home-signature):
+   the name goes under it. */
+@media (min-width: 900px) and (max-width: 1023px) and (orientation: landscape) {
+  .palette-tiedenwerk .family-sign { top: 3.5rem; }
+}
+@media (min-width: 1024px) and (orientation: landscape) {
+  .palette-tiedenwerk .family-sign:not([data-note]) { top: 3.5rem; }
+}
