@@ -81,7 +81,7 @@ and is not distributed with Tiedenwerk.
 
 Fonts
 -----
-Tiedenwerk ships ten typefaces, each under the SIL Open Font License,
+Tiedenwerk ships twelve typefaces, each under the SIL Open Font License,
 Version 1.1 (https://openfontlicense.org). The AGPL does not apply to them. The full license text sits next to each font in
 webapp/src/assets/fonts/<family>/OFL.txt (in the Docker image:
 /app/licenses/fonts/<family>-OFL.txt).
@@ -106,6 +106,10 @@ webapp/src/assets/fonts/<family>/OFL.txt (in the Docker image:
   (https://github.com/notofonts/noto-cjk)
   ZCOOL KuaiLe — Copyright 2018 The ZCOOL KuaiLe Project Authors
   (https://github.com/googlefonts/zcool-kuaile)
+  Graduate — Copyright 2012 Eduardo Tunni, with Reserved Font Name "Graduate"
+  (http://www.tipo.net.ar)
+  Oleo Script — Copyright 2012 Soytutype, with Reserved Font Name 'Oleo'
+  (soytutype@gmail.com)
 
 The files are woff2 conversions, subset to the characters Google Fonts serves
 for these families, of the fonts in https://github.com/google/fonts.

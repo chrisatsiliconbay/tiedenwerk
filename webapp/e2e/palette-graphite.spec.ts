@@ -8,7 +8,7 @@ import { join } from "node:path";
  * Graphite is the untinted one. These pin what makes it that, and that it
  * stays readable.
  */
-const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+const css = ["src/app/globals.css", "src/app/tampabay.css"].map((f) => readFileSync(join(process.cwd(), f), "utf8")).join("\n");
 // The palette classes and the list of removable ones live in lib/palette.ts.
 const hook = readFileSync(join(process.cwd(), "src/lib/palette.ts"), "utf8");
 const themePage = readFileSync(join(process.cwd(), "src/app/settings/theme/page.tsx"), "utf8");
