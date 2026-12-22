@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { localeEntry } from "@/i18n/locales";
@@ -29,6 +30,7 @@ import { FESTIVAL_INIT_SCRIPT } from "@/lib/festival-settings";
 import { FESTIVAL_CSS } from "@/lib/festivals/kits";
 import { DEFAULT_PALETTE_CLASS, PALETTE_INIT_SCRIPT } from "@/lib/palette";
 import { STORAGE_MIGRATION_INIT_SCRIPT } from "@/lib/storage-keys";
+import { TV_VIEWPORT_WIDTH, isTvUserAgent } from "@/lib/tv-viewport";
 
 export const metadata: Metadata = {
   title: "Tiedenwerk",
@@ -55,7 +57,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
+const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   // No maximumScale/userScalable: pinch-to-zoom stays available (WCAG 1.4.4).
@@ -72,6 +74,16 @@ export const viewport: Viewport = {
   ],
   viewportFit: "cover",
 };
+
+/**
+ * On the family's TV the page is 1920 wide (lib/tv-viewport.ts). No
+ * initialScale there: a scale of 1 would show only the top left quarter, and
+ * without one the browser fits the whole width on the screen.
+ */
+export async function generateViewport(): Promise<Viewport> {
+  if (!isTvUserAgent((await headers()).get("user-agent"))) return viewport;
+  return { ...viewport, width: TV_VIEWPORT_WIDTH, initialScale: undefined };
+}
 
 export default async function RootLayout({
   children,
